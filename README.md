@@ -14,7 +14,7 @@ The current build uses `scripts/retail_case.py` for the data and analyses, `reta
 
 ## One website for reading and teaching
 
-Choose **Present lesson** on a main lesson or technical continuation. Slides use short teaching points, charts, tables, equations, and worked code. **Notes** supplies full paragraph explanations drawn from the reading content. Notes are visible on the same screen, not a private presenter window.
+Choose **View as slides** on a main lesson or technical continuation. Slides use short teaching points, charts, tables, equations, and worked code. **Notes** supplies full paragraph explanations drawn from the reading content. Notes are visible on the same screen, not a private presenter window.
 
 Each teaching block pairs its audience cues with its explanation. `presentation_content.py` supplies concise cues for the narrative sections; the build embeds them beside the original prose in HTML templates. The browser reads both from the same lesson page, so there is no separate deck to maintain. Reading paragraphs remain available in full, including the detailed reasoning behind answer reveals. New narrative sections should have an explicit outline; prose is not automatically chopped into slide bullets.
 
@@ -23,6 +23,12 @@ Arrow keys, Page Up/Down, Home/End, the slide menu, and Previous/Next navigate t
 Original datasets and repeated code/output screenshots are replaced by worked retail examples. Core concepts, calculations, discussion exercises, and technical continuations are retained and expanded. Historical quotations and unsupported time-allocation slogans are omitted rather than presented as evidence.
 
 Slide titles state the takeaway or the decision question, so the slide menu reads as the lesson's argument. `slide_headlines.py` authors the sequence for each lesson section; `slide_titles.py` embeds it in that same HTML and checks it against the actual visual frames. Give table and code continuations their own specific titles. Preserve discussion and known-answer questions until their reveals. The build rejects missing, duplicate, overlong, or misaligned titles.
+
+## Student navigation
+
+The course map links directly to the ten lessons and their three assignments. Each lesson opens in reading view. A persistent strip links to reading, the worked example, practice, self-check and the next task. The last slide offers the same practice and onward routes. Legacy guide URLs still provide the full reading page.
+
+Edit the shared links, examples and feedback in `scripts/student_route.py`. Keep the exercise inputs aligned with `course_practice.py`. Each question includes a worked answer that opens without JavaScript. Feedback is local to the page. No student answer is sent or saved by the course. Course materials and notebook setup are on the resources page. After Lessons 3 and 6 the primary link opens the corresponding brief. After Lesson 10 it opens the capstone before the worked recommendation.
 
 ## Reproduce
 

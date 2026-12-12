@@ -3,6 +3,48 @@
 (() => {
   const start = document.querySelector('[data-present-start]');
   if (!start) return;
+  const pathway=document.querySelector('.study-path');
+  if(pathway){
+    const items=[...pathway.querySelectorAll('a[href^="#"]')];
+    const sections=items.map(item=>document.getElementById(item.hash.slice(1)));
+    let queued=false;
+    function highlight(){
+      queued=false;
+      const boundary=pathway.offsetHeight+Math.min(160,innerHeight*0.28);
+      let current=0;
+      sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=boundary)current=i;});
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)current=items.length-1;
+      items.forEach((item,i)=>{
+        if(i===current)item.setAttribute('aria-current','step');
+        else item.removeAttribute('aria-current');
+      });
+    }
+    function update(){if(!queued){queued=true;requestAnimationFrame(highlight);}}
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',update);
+    window.addEventListener('pageshow',update);
+    document.addEventListener('toggle',update,true);
+    highlight();
+    const quiz=document.getElementById('practice');
+    document.querySelector('[data-retry]').addEventListener('click',()=>{
+      quiz.querySelectorAll('input').forEach(choice=>{choice.checked=false;});
+      quiz.querySelector('details').open=false;
+      quiz.querySelector('.reply').textContent='';
+      document.querySelector('#check details').open=false;
+    });
+    quiz.addEventListener('change',event=>{
+      const choice=event.target;
+      if(!choice.matches('input[type=radio]'))return;
+      const reply=quiz.querySelector('.reply');
+      const right=choice.dataset.correct==='1';
+      reply.classList.toggle('correct',right);
+      reply.textContent=(right?'Correct. ':'Try again. ')+choice.dataset.feedback;
+    });
+    window.addEventListener('pageshow',()=>{
+      const selected=quiz.querySelector('input:checked');
+      if(selected)selected.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+  }
   const dialog = document.getElementById('lesson-presentation');
   const stage = dialog.querySelector('.slide-card');
   const body = dialog.querySelector('.slide-body');
@@ -13,6 +55,9 @@
   const notes = dialog.querySelector('.slide-notes');
   const notesButton = dialog.querySelector('[data-slide-notes]');
   const frames = [];
+  const lastLinks=dialog.querySelector('.deck-end');
+  const nextButton=dialog.querySelector('[data-slide-next]');
+  const appendix=dialog.dataset.route==='appendix';
   const clean = node => {
     const copy = node.cloneNode(true);
     copy.removeAttribute('id');
@@ -120,19 +165,34 @@
     body.scrollTop=0;notes.innerHTML='<h3>Teaching notes</h3>'+frame.notes;notes.scrollTop=0;
     notes.hidden=!showNotes;notesButton.setAttribute('aria-pressed',String(showNotes));chooser.value=String(index);
     counter.textContent=`${index+1} / ${frames.length}`;stage.dataset.slide=String(index+1);stage.dataset.source=frame.source;
-    dialog.querySelector('[data-slide-prev]').disabled=index===0;dialog.querySelector('[data-slide-next]').disabled=index===frames.length-1;
+    dialog.querySelector('[data-slide-prev]').disabled=index===0;
+    const last=index===frames.length-1;
+    lastLinks.hidden=!last;
+    nextButton.classList.toggle('at-end',last);
+    nextButton.textContent=last?(appendix?'Back to lesson →':'Practise Lesson '+dialog.dataset.lesson+' →'):'Next →';
     address();fit();
   }
   function open(){if(!dialog.open)dialog.showModal();document.documentElement.classList.add('presenting');render(index);stage.focus();}
-  function close(){
+  function close(destination){
     if(closing)return;closing=true;
     if(ownsFullscreen && document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
     dialog.close();document.documentElement.classList.remove('presenting');
-    const u=new URL(location.href);u.searchParams.delete('present');u.searchParams.delete('slide');u.hash=frames[index].source;history.replaceState(null,'',u);
-    const source=document.getElementById(frames[index].source);source?.scrollIntoView({block:'start'});start.focus({preventScroll:true});closing=false;
+    const u=new URL(location.href);u.searchParams.delete('present');u.searchParams.delete('slide');const id=typeof destination==='string'?destination:frames[index].source;
+    u.hash=id;history.replaceState(null,'',u);
+    const source=document.getElementById(id);
+    if(source){
+      source.tabIndex=-1;
+      source.focus({preventScroll:true});
+      source.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    closing=false;
   }
   start.hidden=false;start.addEventListener('click',open);
-  dialog.querySelector('[data-slide-next]').addEventListener('click',()=>render(index+1));
+  nextButton.addEventListener('click',()=>{
+    if(index<frames.length-1)render(index+1);
+    else if(appendix)location.assign('lesson-'+dialog.dataset.lesson+'.html#calculate');
+    else close('practice');
+  });
   dialog.querySelector('[data-slide-prev]').addEventListener('click',()=>render(index-1));
   chooser.addEventListener('change',()=>render(Number(chooser.value)));
   dialog.querySelector('[data-slide-close]').addEventListener('click',close);

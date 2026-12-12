@@ -109,8 +109,13 @@ def validate(execute=False):
             if u.scheme or u.netloc:continue
             dest=(path.parent/urllib.parse.unquote(u.path)).resolve() if u.path else path.resolve()
             assert dest.is_relative_to(SITE.resolve()) and dest.is_file(),(path,'Missing file',url)
-            if u.fragment and dest.suffix=='.html':assert urllib.parse.unquote(u.fragment) in Page(dest.read_text(encoding='utf-8')).ids,(path,'Missing anchor',url)
+            if u.fragment and dest.suffix=='.html':assert urllib.parse.unquote(u.fragment) in pages[dest].ids,(path,'Missing anchor',url)
         assert not re.search(r'lodging|powered fixtures|calibration rigs|dispatch.cost|online quote',texts[path],re.I),(path,'Unrelated legacy case')
+    home=texts[SITE/'index.html']
+    assert home.count('class="map-row"')==10 and home.count('class="map-task"')==3
+    assert 'index.html#learning-map' in pages[SITE/'index.html'].links
+    final=texts[SITE/'synthesis.html']
+    assert final.index('id="capstone"') < final.index('<details class="model-answer">') < final.index('id="decision"')
     lengths={}
     for n in range(1,11):
         text=texts[SITE/f'lesson-{n}.html'];page=pages[SITE/f'lesson-{n}.html']
@@ -128,6 +133,16 @@ def validate(execute=False):
         assert observed_phases.count('Business motivation')==2 and observed_phases.count('General theory')>=7
         assert text==texts[SITE/f'lesson-{n}-guide.html'],(n,'Guide bookmark must retain the full lesson')
         assert all(k in page.ids for k in ['decision-brief','read-data','calculate','interpret','act','memo','big-picture'])
+        # The reading page, slide exit and course map agree on the next task.
+        assignment={3:'study-guide.html#assignment-3',6:'study-guide.html#assignment-6',10:'synthesis.html#capstone'}
+        onward=assignment.get(n,f'lesson-{n+1}.html')
+        assert f'data-onward href="{onward}"' in text
+        assert f'<a href="{onward}">' in text.split('<div class="deck-end"',1)[1].split('</div>',1)[0]
+        assert f'href="{onward}"' in home
+        assert all(key in page.ids for key in ['practice','independent-practice','check','finish'])
+        assert text.count('data-correct="1"')==1 and text.count('data-feedback=')==3
+        assert 'class="exercise-input"' in text
+        assert f'assets/lesson{n}-practice.ipynb' in page.links
         assert '<table>' in text and f'lesson-{n}-appendix.html#calculation' in text
         assert 'data-present-start' in text and 'data-present-source' in text and 'teaching-block' in text
         main=text.split('<main',1)[1].split('</main>')[0];lengths[n]=len(re.sub('<[^>]+>',' ',main).split())
