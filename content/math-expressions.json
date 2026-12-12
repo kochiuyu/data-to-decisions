@@ -712,5 +712,36 @@
   ],
   "Break-even reduction = 20 ÷ 8.4 = 2.38 percentage points": [
     "\\text{Break-even reduction}=\\frac{20}{8.4}=2.38\\text{ percentage points}"
+  ],
+  "(2 + 3) ÷ (10 + 40) = 5 ÷ 50 = 10%": [
+    "\\frac{2+3}{10+40}=\\frac{5}{50}=10\\%"
+  ],
+  "Among late deliveries, 4 ÷ 20 = 20%": [
+    "\\frac{4}{20}=20\\%"
+  ],
+  "(1.96 × 5 ÷ 2)² = 24.01": [
+    "\\left(\\frac{1.96\\times 5}{2}\\right)^2=24.01"
+  ],
+  "Prediction = 6% + 3 × 2% = 12%": [
+    "6\\%+3\\times 2\\%=12\\%"
+  ],
+  "Urban slope = 1.5 + 0.3 = 1.8 points per day": [
+    "1.5+0.3=1.8\\ \\text{points per day}"
+  ],
+  "A finds 7 + 5 = 12 days. B finds 6 + 3 = 9 days.": [
+    "\\text{A}\\quad 7+5=12\\ \\text{days}",
+    "\\text{B}\\quad 6+3=9\\ \\text{days}"
+  ],
+  "Estimated reduction = 14% − 11% = 3 percentage points": [
+    "14\\%-11\\%=3\\ \\text{percentage points}"
+  ],
+  "Adoption ← delivery time → stockouts": [
+    "\\text{Adoption}\\leftarrow\\text{Delivery time}\\rightarrow\\text{Stockouts}"
+  ],
+  "Matched control mean = (12% + 12% + 9%) ÷ 3 = 11%": [
+    "\\frac{12\\%+12\\%+9\\%}{3}=11\\%"
+  ],
+  "Estimated reduction = 15% − 11% = 4 percentage points": [
+    "15\\%-11\\%=4\\ \\text{percentage points}"
   ]
 }

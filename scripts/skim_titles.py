@@ -30,6 +30,9 @@ def add_skim_outline(body, number, appendix=False):
     filename=f'lesson-{number}'+('-appendix' if appendix else '')+'.html'
     links=''.join(f'<li><a href="{filename}?present=1&amp;slide={i}">{escape(title)}</a></li>' for i,title in enumerate(names,1))
     outline='<div class="wrap"><details class="skim-outline"><summary>Read the lesson in its slide titles</summary><p>Follow the argument in order. Open any title to study its evidence, calculation and explanation.</p><ol>'+links+'</ol></details></div>'
-    anchor='<div class="content wrap">' if appendix else '<div class="lesson-layout wrap">'
+    if not appendix:
+        assert '<!--outline-->' in body
+        return body.replace('<!--outline-->','<details class="skim-outline"><summary>Slide titles</summary><ol>'+links+'</ol></details>',1)
+    anchor='<div class="content wrap">'
     assert anchor in body
     return body.replace(anchor,outline+anchor,1)

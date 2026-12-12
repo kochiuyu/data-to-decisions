@@ -153,3 +153,70 @@ html:has(.student-lesson){scroll-padding-top:74px}
 .study-check .solution-copy{padding:17px 20px;background:var(--soft);border-radius:8px}
 .study-check .solution-copy p{padding:0;background:transparent;line-height:1.55}
 .study-check .solution-copy p+p{margin-top:12px}
+
+/* A short reading path. Opening a topic keeps the full course in place. */
+.student-lesson .hero{padding-block:32px 20px}
+.student-lesson .hero h1{font-size:clamp(2.2rem,4.4vw,3.8rem);max-width:32ch}
+.student-lesson .hero .lead{max-width:70ch;margin-bottom:16px}
+.student-lesson .present-launch{margin:0}
+.student-lesson .present-launch button[hidden]{display:none}
+.student-lesson .brief{margin:0;max-width:none;padding:20px 26px}
+.student-lesson .brief h2{font-size:clamp(1.35rem,2.35vw,1.75rem)}
+.student-lesson .brief p,.short-example p,.case-background p{max-width:74ch;line-height:1.58}
+.student-lesson .roadmap{padding:3px 0 0}
+.student-lesson .roadmap>details{margin:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+.student-lesson .roadmap>details>summary{padding:13px 5px;color:var(--green)}
+.student-lesson .roadmap .skim-outline ol{list-style:decimal;padding-left:1.65em}
+.student-lesson .roadmap .skim-outline li{margin:0}
+.student-lesson .roadmap .skim-outline a{padding-left:4px}
+.student-lesson details.lesson-depth{border-bottom:1px solid var(--line);margin:0 0 22px}
+.lesson-depth>summary{color:var(--green);font-size:.94rem;padding:14px 5px;line-height:1.45}
+.lesson-depth>summary:hover,.roadmap summary:hover,.hint summary:hover{text-decoration:underline;text-underline-offset:4px}
+.lesson-depth[open]>summary{border-bottom:1px solid var(--line)}
+.case-background{padding:18px 0 0}
+.short-example{padding:7px 0 2px}
+.short-example .eyebrow{color:var(--green);margin-bottom:7px}
+.short-example h2,#independent-practice h2,#memo h2,#big-picture h2{font-size:clamp(1.45rem,2.65vw,2rem);margin-bottom:14px}
+.short-example p:last-child{margin:0}
+.short-example:focus{outline:none}
+.short-example .calculation{padding:7px 15px;margin:10px 0 16px;max-width:none}
+.short-example .math-line math{font-size:1.22em;margin:auto}
+.quick-study .hint,.quick-study .worked-answer{font-size:16px;margin:6px 0}
+.quick-study .hint{margin-top:12px}
+.hint summary,.method-sources summary{color:var(--green)}
+.quick-study .action-row{margin-top:9px}
+#independent-practice,#memo,#big-picture{border-top:none;padding:6px 0 23px}
+#independent-practice .lecture-phase,#independent-practice .teaching-block>h3,#independent-practice .teaching-explanation{display:none}
+#independent-practice .teaching-block,#independent-practice .teaching-visual{margin:0;padding:0;border:none;background:none}
+#independent-practice ol,.solution-copy ol{margin:0;padding-left:1.6em}
+#independent-practice li,.solution-copy li{padding-left:.35em;margin:9px 0;line-height:1.55}
+#independent-practice li::marker,.solution-copy li::marker{font-weight:750;color:var(--green)}
+#independent-practice .exercise-input{max-width:none;margin-bottom:14px}
+#independent-practice .action-row{display:block;margin:8px 0}
+#independent-practice .hint{font-weight:400;margin:0 0 12px;font-size:1rem}
+#independent-practice .hint p{margin:4px 0 16px;padding:14px 18px;background:var(--soft)}
+.study-check .extra-files{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.study-check .extra-files .file-list{margin:0;border:0;padding-top:0}
+.study-check .solution-copy li p{padding:0}
+#memo .check{margin-block:15px}
+#memo .memo{padding-block:6px}
+#big-picture{border-top:1px solid var(--line);padding-top:20px}
+#big-picture details{margin:0}
+@media(max-width:720px){
+ .student-lesson .hero{padding:20px 18px 16px}
+ .student-lesson .hero h1{font-size:clamp(1.9rem,8vw,2.45rem)}
+ .student-lesson .present-launch{display:flex;flex-wrap:wrap;gap:6px 14px}
+ .student-lesson .present-launch .button{display:none}
+ .student-lesson .present-launch button{font-size:14px;padding:10px 12px}
+ .student-lesson .roadmap{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:15px;border:none;border-top:1px solid var(--line)}
+ .student-lesson .roadmap>details{border:0}
+ .student-lesson .roadmap>details[open]{width:100%}
+ .student-lesson .roadmap>details>summary{padding:9px 0;font-size:14px}
+ .student-lesson .brief{padding:16px 18px}
+ .student-lesson article{font-size:16px}
+ .short-example .calculation{padding:6px}
+ .short-example .math-line math{font-size:clamp(.86rem,4.2vw,1.15rem)}
+ .short-example .math-line{padding-block:.6em}
+ .study-check .solution-copy{padding:8px 14px}
+}
+@media print{.lesson-depth>summary,.hint,.extra-files{display:none}}

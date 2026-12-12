@@ -14,6 +14,8 @@ The current build uses `scripts/retail_case.py` for the data and analyses, `reta
 
 ## One website for reading and teaching
 
+Each lesson opens with a short explanation and a worked example. Learners can reveal hints before checking their work, then use the case evidence to make a decision. **Show full lesson** expands both the method and the retail analysis. The slide menu and existing section links still reach the complete material. The homepage can resume the last reading position in the same browser. It stores only a lesson number and a section ID locally. The examples and prompts live in `scripts/self_study.py`.
+
 Choose **View as slides** on a main lesson or technical continuation. Slides use short teaching points, charts, tables, equations, and worked code. **Notes** supplies full paragraph explanations drawn from the reading content. Notes are visible on the same screen, not a private presenter window.
 
 Each teaching block pairs its audience cues with its explanation. `presentation_content.py` supplies concise cues for the narrative sections; the build embeds them beside the original prose in HTML templates. The browser reads both from the same lesson page, so there is no separate deck to maintain. Reading paragraphs remain available in full, including the detailed reasoning behind answer reveals. New narrative sections should have an explicit outline; prose is not automatically chopped into slide bullets.

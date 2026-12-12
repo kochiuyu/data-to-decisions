@@ -23,6 +23,11 @@ def check(execute=False):
     Z=np.column_stack([np.ones(len(s)),s.urban,s.baseline_demand-100,s.promotion_share,x*s.urban])
     residual_x=x-Z@np.linalg.lstsq(Z,x,rcond=None)[0]
     residual_y=y-Z@np.linalg.lstsq(Z,y,rcond=None)[0]
+    assert round(residual_x@residual_y,3)==134.282 and round(residual_x@residual_x,3)==87.715
+    assert np.isclose(sum(evidence(5)['variance_parts'])**.5,.105,atol=.0005)
+    assert np.isclose((1.96*5/2)**2,24.01)
+    assert np.isclose((12+12+9)/3,11)
+    assert (18-11)-(13-10)==4
     assert np.isclose(residual_x@residual_y/(residual_x@residual_x),evidence(5)['partial'],atol=1e-7)
     # Independently rebuild the new score design from rounded public covariates.
     from sklearn.pipeline import make_pipeline

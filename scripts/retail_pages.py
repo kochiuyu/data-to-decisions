@@ -20,8 +20,8 @@ def publish_pages(write,r):
     <div class="course-intro">
         <div><p class="eyebrow">Business statistics · 10 lessons</p>
         <h1>How can data improve business decisions?</h1>
-        <p class="lead">A retailer wants fewer empty shelves. Use the data to decide whether replenishment alerts are worth their cost.</p>
-        <div class="action-row"><a class="button" href="lesson-1.html">Start Lesson 1 →</a>
+        <p class="lead">Should a retailer pay for alerts to keep shelves stocked? Work through an example in each lesson, then try a question on your own.</p>
+        <div class="action-row"><a class="button" data-start-course href="lesson-1.html">Start Lesson 1 →</a>
         <a href="#learning-map">View course map ↓</a></div></div>
         <nav class="jump-lessons" aria-label="Jump to a lesson">
         <h2>Jump to a lesson</h2>'''

@@ -11,6 +11,7 @@ from slide_titles import apply_titles
 from skim_titles import add_skim_outline
 from lecture_structure import reorganize
 import student_route as route
+from self_study import STUDY, DECISIONS, example, depth_start
 from practice_notebooks import worked_cells,publish_practice
 
 ROOT=Path(__file__).resolve().parents[1];DIST=ROOT/'dist';ASSETS=DIST/'assets'
@@ -23,22 +24,30 @@ def publish_lesson(n,result):
     if c.get('authored_sections'):
         for item in sections: main_points.pop(item['id'],None)
     main_points.update(c.get('presentation_points',{}))
+    study=STUDY[n]
     roadmap=''.join(f'<li><a href="#{s["id"]}">{esc(s["title"])}</a></li>' for s in sections)
+    roadmap=roadmap.replace('<li><a href="#read-data">','<li><a href="#example">Worked example</a></li><li><a href="#read-data">')
     practice_link='<li><a href="#independent-practice">'
     roadmap=roadmap.replace(practice_link,'<li><a href="#practice">Quick question</a></li>'+practice_link)
-    body=f'<main id="main" class="student-lesson">{route.steps(n)}<div class="hero wrap" data-teaching-phase="Business motivation"><p class="eyebrow">Lesson {n} of 10 · {esc(MAP[n-1][2])}</p><h1>{esc(c["title"])}</h1><p class="lead">{esc(c["inherited"])}</p><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(MAP[n-1][0])}</h2>{p(c["brief"])}</div></div>'
-    body=body.replace('<div class="brief"',presentation_launch()+'<div class="brief"',1)
-    body+=f'<div class="lesson-layout wrap"><aside class="roadmap"><details open><summary>Lesson contents</summary><ol>{roadmap}<li><a href="#check">Check your work</a></li><li><a href="#memo">Your decision</a></li><li><a href="#big-picture">Key takeaway</a></li><li><a href="#finish">What’s next</a></li></ol></details></aside><article>'
+    body=f'''<main id="main" class="student-lesson" data-number="{n}">{route.steps(n)}
+    <div class="hero wrap" data-teaching-phase="Business motivation"><p class="eyebrow">Lesson {n} of 10 · {esc(MAP[n-1][2])}</p><h1>{esc(c["title"])}</h1><p class="lead">{esc(study.goal)}</p>
+    {presentation_launch()}</div>
+    <div class="lesson-layout wrap"><aside class="roadmap"><details><summary>Lesson contents</summary>
+    <ol><li><a href="#decision-brief">The idea</a></li>{roadmap}<li><a href="#check">Check your work</a></li><li><a href="#memo">Your decision</a></li><li><a href="#big-picture">Key takeaway</a></li><li><a href="#finish">What’s next</a></li></ol></details><!--outline--></aside>
+    <article><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(MAP[n-1][0])}</h2>{p(study.idea)}</div>'''
+    body+=depth_start(n,'method')+f'<div class="case-background">{p(c["inherited"],c["brief"])}</div>'
     for s in sections:
+        if s['id']=='read-data':
+            body+='</details>'+example(n)+depth_start(n,'case')
         if s['id']=='independent-practice':
-            body+=route.practice(n)
+            body+='</details>'+route.practice(n)
         content=route.exercise(n,s['body']) if s['id']=='independent-practice' else s['body']
         body+=f'<section class="lesson-step" data-present-source data-teaching-phase="{s["phase"]}" id="{s["id"]}"><h2>{esc(s["title"])}</h2><p class="lecture-phase">{s["phase"]}</p>{content}</section>'
     body+=route.self_check(n,c['practice_criteria'])
     if n==9:
-        body+='<aside class="notice"><h2>Further reading for the implementation</h2><p>The score uses the documented inverse penalty setting in <a href="https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html">scikit-learn LogisticRegression</a>. For why ordinary bootstrap inference can fail for fixed-neighbor matching, see <a href="https://www.nber.org/papers/t0325">Abadie and Imbens, On the Failure of the Bootstrap for Matching Estimators</a>.</p></aside>'
-    body+=f'<section class="lesson-step" id="memo"><h2>Your decision</h2><div class="memo">{p(c["memo"])}</div><aside class="check"><h3>What would you do?</h3>{p(c["question"])}<details><summary>Compare your reasoning</summary><div>{p(c["answer"])}</div></details></aside></section>'
-    body+=f'<section class="lesson-step" id="big-picture"><h2>Key takeaway</h2>{p(c["bigger"])}<details><summary>Compare with the simulated result</summary><div>{p(c["truth"])}</div></details></section>{route.finish(n)}</article></div></main>'
+        body+='<details class="method-sources"><summary>Sources for the matching method</summary><p>The score uses the documented inverse penalty setting in <a href="https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html">scikit-learn LogisticRegression</a>. For why ordinary bootstrap inference can fail for fixed-neighbor matching, see <a href="https://www.nber.org/papers/t0325">Abadie and Imbens, On the Failure of the Bootstrap for Matching Estimators</a>.</p></details>'
+    body+=f'<section class="lesson-step" id="memo"><h2>Your decision</h2><div class="memo">{p(DECISIONS[n][0])}</div><aside class="check"><h3>What would you do?</h3>{p(DECISIONS[n][1])}<details><summary>Compare your reasoning</summary><div>{p(c["answer"],c["memo"])}</div></details></aside></section>'
+    body+=f'<section class="lesson-step" id="big-picture"><h2>Key takeaway</h2>{p(study.takeaway)}<details><summary>Compare with the simulated result</summary><div>{p(c["truth"],c["bigger"])}</div></details></section>{route.finish(n)}</article></div></main>'
     body=body.replace('class="lesson-step" id="memo"','class="lesson-step" data-present-source data-teaching-phase="Decision and synthesis" id="memo"').replace('class="lesson-step" id="big-picture"','class="lesson-step" data-present-source data-teaching-phase="Synthesis" id="big-picture"')
     body=annotate_sections(body,main_points)
     body=body.replace('<p class="lead">',outline(c['scope'])+'<p class="lead">',1)

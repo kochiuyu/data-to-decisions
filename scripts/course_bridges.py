@@ -142,13 +142,17 @@ def revise(n,c):
         by_id={s['id']:s for s in c['sections'] if s['phase']=='Worked application'}
         assert set(order)==set(by_id)
         c['sections']=[s for s in c['sections'] if s['phase']=='General theory']+[by_id[key] for key in order]
-    prompt,flaw,transfer,criteria=TASKS[n]
+    from self_study import EXERCISES
+    task=EXERCISES[n]
+    criteria=TASKS[n][3]
     practice=[
-        item('Reconstruct the calculation before inspecting the worked answer',bullets(prompt,flaw),
-             'State the unit and the population your calculation describes. Explain why your method fits the question.'),
-        item('Transfer the method and defend the decision',bullets(transfer,'Write down your calculation, one assumption and a justified next step'),
-             'What would change your recommendation? Identify one assumption and explain what you would do if it failed.')]
-    insert('independent-practice','Apply the method',practice,'Decision and synthesis',len(c['sections']))
+        item('Reconstruct the calculation before inspecting the worked answer',
+             f'<ol><li>{esc(task.first)}</li><li>{esc(task.second)}</li></ol>',
+             task.data+' '+task.hint),
+        item('Transfer the method and defend the decision',
+             f'<ol start="3"><li>{esc(task.third)}</li></ol>',
+             task.data+' '+TASKS[n][2])]
+    insert('independent-practice','Try it yourself',practice,'Decision and synthesis',len(c['sections']))
     # Reading-only answer disclosure is kept outside presentation source frames.
     c['practice_criteria']=criteria
     return c

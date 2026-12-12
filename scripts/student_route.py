@@ -2,6 +2,7 @@
 from retail_ui import esc
 from theory_content import TITLES
 from retail_content import MAP
+from self_study import STUDY, EXERCISES
 
 CHECKPOINT = {
     3: ('Measurement and audit memo', 'Write a one-page memo explaining the measurement, data repairs and audit plan.'),
@@ -37,7 +38,7 @@ def course_map(questions):
 
 
 def steps(n):
-    items=[('decision-brief','Read'),('read-data','Example'),('practice','Practice'),
+    items=[('decision-brief','Read'),('example','Example'),('practice','Practice'),
            ('check','Check'),('memo','Decide')]
     links=''.join(f'<a href="#{key}">{label}</a>' for key,label in items)
     return (f'<nav class="study-path" aria-label="Lesson {n} steps"><div class="wrap">'
@@ -122,9 +123,10 @@ def practice(n):
     <p>{esc(scenario)}</p>
     <fieldset><legend>{esc(question)}</legend>{options}</fieldset>
     <p class="reply" role="status" aria-live="polite"></p>
-    <details><summary>Show the worked answer</summary><p>{esc(solution)}</p></details>
-    <nav class="action-row" aria-label="After the question"><a class="button" href="#independent-practice">Apply the method ↓</a>
-    <a href="#{anchor}">Review the example</a><button type="button" class="reset-quiz" hidden>Try again</button></nav>
+    <details class="hint"><summary>Hint</summary><p>{esc(STUDY[n].hint)}</p></details>
+    <details class="worked-answer"><summary>Show the worked answer</summary><p>{esc(solution)}</p></details>
+    <nav class="action-row" aria-label="After the question"><a class="button" href="#independent-practice">Try it yourself ↓</a>
+    <a href="#example">Review the example</a><button type="button" class="reset-quiz" hidden>Try again</button></nav>
     </aside>'''
 
 
@@ -142,14 +144,37 @@ def files(n):
 def self_check(n,criteria):
     parts=criteria.split('\n\n')
     assert len(parts)==3
-    feedback=''.join(f'<p>{esc(part)}</p>' for part in parts)
+    if n==3:
+        parts[0]='(1.96 × 4 ÷ 1)² = 61.47, so plan for 62 stores at a cost of 1,550. The budget covers 40 stores. Their margin is about 1.96 × 4 ÷ √40 = 1.24 points.'
+        parts[2]='Two equal groups need about 2 × [(1.96 + 0.84) × 4 ÷ 2]² = 62.72 stores each. Round up to 63. Shared delivery teams could make store outcomes move together, reducing the independent information.'
+    elif n==4:
+        parts[0]='The pairs at opposite X values have identical outcomes, so the slope is zero. The intercept is their overall mean, 2. The three squared error totals are 34, 14 and 24. The horizontal line at 2 wins.'
+    elif n==5:
+        parts[0]='134.282 ÷ 87.715 ≈ 1.531 points per day, matching the nonurban slope. For an urban store, add 0.228 to get 1.759 points per day.'
+        parts[1]='The variance of the sum is 0.01471 + 0.02593 − 0.02965 = 0.01099. Its square root is about 0.105. The covariance accounts for how the two estimates move together.'
+    elif n==6:
+        parts[2]='Rank tomorrow’s cases using only information available today. Count events among each rule’s top five. To test whether review helps, randomly assign eligible teams to the review policy or usual practice and compare outcomes.'
+    elif n==7:
+        parts[0]='The offered mean is 9.6 + 0.2 × the missing mean, in percent. Subtract it from 15. The reduction ranges from −14.6 to 5.4 points. With the narrower assumptions it ranges from 1.4 to 3.0 points.'
+        parts[2]='For example, randomly offer training to half the eligible teams. Compare errors after four weeks by original assignment, follow up absences and record missing outcomes. Set a minimum worthwhile reduction, such as 2 points, before the trial.'
+    elif n==9:
+        parts[0]='26 − 8 = 18 adopters remain. Their mean starting rate is 0.079 standard deviations below the comparison mean. Similar measured averages still leave room for unmeasured differences.'
+        parts[1]='The control supplies one outcome. Tripling its weight multiplies its variance contribution by nine, all else equal. Ten distinct controls give less independent information than eighteen separate controls of similar variability.'
+    elif n==10:
+        parts[0]='The selected stores drop 4 points. The others rise 4, so the apparent reduction is 4 − (−4) = 8 points. Selecting temporary highs and lows can produce this pattern as both groups return to normal.'
+        parts[1]='The reported mean rises from (20% + 10%) ÷ 2 = 15% to 18%, up 3 points. A alone falls 2 points. Losing B changes the comparison.'
+        parts[2]='Try a pretend rollout date in the earlier weeks and check for a spurious effect. Compare store IDs across weeks and investigate any event that affected one group. Similar past trends cannot guarantee future ones.'
+    feedback=''.join(f'<li><p>{esc(part)}</p></li>' for part in parts)
+    rebuild={5:'Recreate the two sums using the 150 stores. Remove urban status, demand, promotions and the delivery-by-urban interaction from both variables first. Include an intercept.',
+             9:'Recreate the matches using delivery time, urban status and baseline rate. Match within urban status with replacement, allowing a distance of 0.2 standard deviations of the fitted log odds.'}
+    extra=f'<p>{esc(rebuild[n])}</p>' if n in rebuild else ''
     return f'''<aside id="check" class="study-check" tabindex="-1">
     <p class="eyebrow">Lesson {n} · Exercise</p><h2>Check your work</h2>
     
-    <details data-exercise-answer><summary>Compare your answer</summary><div class="solution-copy">{feedback}</div></details>
+    <details data-exercise-answer><summary>Compare your answer</summary><div class="solution-copy"><ol>{feedback}</ol></div></details>
     <nav class="action-row" aria-label="After self-check"><a class="button" href="#memo">Make your decision ↓</a>
     <a href="#independent-practice" data-retry>Try the exercise again</a></nav>
-    {files(n)}</aside>'''
+    <details class="extra-files"><summary>Practise in Python</summary>{extra}{files(n)}</details></aside>'''
 
 
 def finish(n):
@@ -181,23 +206,9 @@ def deck_end(n,appendix=False):
             f'<a href="{url}">{label} →</a></div>')
 
 
-# Include the inputs at the point of use, including for students arriving from slides.
-INPUTS = {
-    1: 'In this separate extract, A reports 10 stockouts in 100 opportunities. B has 50 opportunities and a missing count. C reports 8 or 12 stockouts for the same 40 opportunities.',
-    2: 'Use 100 product-days. Short delivery has 54 available days and 6 stockout days. Long delivery has 28 available days and 12 stockout days.',
-    3: 'Use 1.96 for the 95% interval and 0.84 for 80% power. For the two-arm calculation assume equal variances, independent stores and no loss to follow-up.',
-    4: 'Use X = −2, −1, 0, 1, 2 with mean outcomes 4, 1, 0, 1, 4. Compare total squared errors for predictions 0, 2 and 2 + X.',
-    5: 'Use the 150 stores in the practice notebook. Regress both delivery time and baseline stockout rate separately on a constant, urban status, baseline demand minus 100, promotion share and delivery time × urban status.',
-    6: 'In weeks 14–16 the model has RMSE 2.96 and captures 352 stockout days. Last week’s rate has RMSE 4.16 and captures 305. Each rule selects five stores weekly.',
-    7: 'In a separate trial, 40 of 50 offered stores report a mean rate of 12%. All 50 controls report a mean of 15%. Let the missing offered-store mean range from 0% to 100%, then from 12% to 20%.',
-    8: 'In story A, workload W causes both offer D and outcome Y. D also affects Y. Story B adds unobserved ability U as a second cause of both D and Y.',
-    9: 'Use the voluntary cohort in the practice notebook. Estimate adoption from delivery time, urban status and baseline rate. Match within urban status, with replacement, using a maximum distance of 0.2 standard deviations of the fitted log odds.',
-    10: 'No rollout occurs. High stores go from 18% to 14%, comparisons from 10% to 14%. In a separate file, two stores start at 20% and 10%. Only the first reports a follow-up rate, 18%.',
-}
-
-
 def exercise(n,body):
-    resource=(f' <a href="assets/lesson{n}-practice.ipynb" download>Practice notebook (.ipynb)</a>'
-              ' · <a href="resources.html#notebooks">Opening instructions</a>' if n in (5,9) else '')
-    return (f'<p class="exercise-input">{esc(INPUTS[n])}{resource}</p>'
-            +body+'<nav class="action-row"><a class="button" href="#check">Show solution ↓</a></nav>')
+    task=EXERCISES[n]
+    return (f'<p class="exercise-input">{esc(task.data)}</p>'
+            +body+f'<nav class="action-row" aria-label="Exercise help">'
+            f'<details class="hint"><summary>Hint</summary><p>{esc(task.hint)}</p></details>'
+            '<a class="button" href="#check">Show solution ↓</a></nav>')

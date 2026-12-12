@@ -1,10 +1,88 @@
 'use strict';
 // The lesson DOM is the only content source. No separate slide manuscript.
 (() => {
+  // A bookmark is a lesson and a section only. Never persist answers or infer completion.
+  const bookmarkKey='data-to-decisions.place.v1';
+  const resume=document.querySelector('[data-start-course]');
+  if(resume){
+    function restoreLink(){
+      try{
+        const place=JSON.parse(localStorage.getItem(bookmarkKey));
+        if(!place || !Number.isInteger(place.lesson) || place.lesson<1 || place.lesson>10 ||
+           !/^[a-z][a-z0-9-]{0,65}$/.test(place.section))return;
+        resume.setAttribute('href','lesson-'+place.lesson+'.html#'+place.section);
+        resume.textContent='Resume Lesson '+place.lesson+' →';
+      }catch{/* Private browsing can disable storage. Start Lesson 1 still works. */}
+    }
+    restoreLink();
+    window.addEventListener('pageshow',restoreLink);
+    window.addEventListener('storage',restoreLink);
+  }
   const start = document.querySelector('[data-present-start]');
   if (!start) return;
   const pathway=document.querySelector('.study-path');
+  function revealSection(id){
+    const target=document.getElementById(id);
+    const parent=target?.closest('details.lesson-depth');
+    if(parent && parent!==target && !parent.open)parent.open=true;
+    return target;
+  }
   if(pathway){
+    const lesson=document.querySelector('main.student-lesson');
+    const depths=[...lesson.querySelectorAll('.lesson-depth')];
+    const full=lesson.querySelector('[data-full-study]');
+    function syncReading(){
+      const expanded=depths.every(node=>node.open);
+      full.textContent=expanded?'Show short lesson':'Show full lesson';
+      full.setAttribute('aria-expanded',String(expanded));
+    }
+    full.hidden=false;
+    full.addEventListener('click',()=>{
+      const expand=!depths.every(node=>node.open);
+      depths.forEach(node=>{node.open=expand;});
+      syncReading();
+      const index=lesson.querySelector('.roadmap details');
+      index.open=expand && matchMedia('(min-width:721px)').matches;
+      if(!expand && location.hash && document.getElementById(location.hash.slice(1))?.closest('.lesson-depth')){
+        history.replaceState(null,'',location.pathname+location.search+'#decision-brief');
+      }
+    });
+    depths.forEach(node=>node.addEventListener('toggle',syncReading));
+    syncReading();
+    lesson.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{
+      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)revealSection(link.hash.slice(1));
+    }));
+    function fromHash(){if(location.hash)revealSection(location.hash.slice(1));}
+    fromHash();
+    window.addEventListener('hashchange',fromHash);
+    const stops=[...lesson.querySelectorAll('#decision-brief, .lesson-depth .lesson-step, #example, #practice, #independent-practice, #memo, #big-picture, #finish')];
+    function rememberPlace(){
+      if(document.documentElement.classList.contains('presenting') || document.body.classList.contains('printing-slides'))return;
+      const edge=pathway.offsetHeight+Math.min(160,innerHeight*0.28);
+      let section='decision-brief';
+      for(const node of stops){
+        if(node.getClientRects().length && node.getBoundingClientRect().top<=edge)section=node.id;
+      }
+      // Returning to the header or centering a sticky link can scroll the last
+      // selected section down the screen just before the page is hidden.
+      const target=document.getElementById(location.hash.slice(1));
+      if(stops.includes(target) && target.getClientRects().length){
+        const rect=target.getBoundingClientRect();
+        if(scrollY<2 || (rect.top<innerHeight*.72 && rect.bottom>edge))section=target.id;
+      }
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)section='finish';
+      try{localStorage.setItem(bookmarkKey,JSON.stringify({lesson:Number(lesson.dataset.number),section}));}
+      catch{/* A bookmark is optional. */}
+    }
+    window.addEventListener('pagehide',rememberPlace);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)rememberPlace();});
+    let forPrint=[];
+    window.addEventListener('beforeprint',()=>{
+      if(document.body.classList.contains('printing-slides'))return;
+      forPrint=depths.filter(node=>!node.open);
+      forPrint.forEach(node=>{node.open=true;});
+    });
+    window.addEventListener('afterprint',()=>{forPrint.forEach(node=>{node.open=false;});forPrint=[];});
     const items=[...pathway.querySelectorAll('a[href^="#"]')];
     const sections=items.map(item=>document.getElementById(item.hash.slice(1)));
     let queued=false;
@@ -35,10 +113,13 @@
     document.querySelectorAll('a[href="#check"]').forEach(link=>link.addEventListener('click',event=>{
       if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)solution.open=true;
     }));
-    document.querySelector('[data-retry]').addEventListener('click',()=>{solution.open=false;});
+    document.querySelector('[data-retry]').addEventListener('click',()=>{
+      solution.open=false;
+      document.querySelector('#independent-practice .hint').open=false;
+    });
     reset.addEventListener('click',()=>{
       quiz.querySelectorAll('input').forEach(choice=>{choice.checked=false;});
-      quiz.querySelector('details').open=false;
+      quiz.querySelectorAll('details').forEach(detail=>{detail.open=false;});
       quiz.querySelector('.reply').textContent='';
       reset.hidden=true;
       quiz.querySelector('input').focus();
@@ -191,7 +272,7 @@
     dialog.close();document.documentElement.classList.remove('presenting');
     const u=new URL(location.href);u.searchParams.delete('present');u.searchParams.delete('slide');const id=typeof destination==='string'?destination:frames[index].source;
     u.hash=id;history.replaceState(null,'',u);
-    const source=document.getElementById(id);
+    const source=revealSection(id);
     if(source){
       source.tabIndex=-1;
       source.focus({preventScroll:true});

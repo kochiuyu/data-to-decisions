@@ -144,6 +144,15 @@ def validate(execute=False):
         assert f'href="{onward}"' in home
         assert all(key in page.ids for key in ['practice','independent-practice','check','finish'])
         assert text.count('data-correct="1"')==1 and text.count('data-feedback=')==3
+        assert text.count('class="lesson-depth"')==2 and 'data-full-study' in text
+        assert all(key in page.ids for key in ['full-method','example','full-case'])
+        path=['decision-brief','full-method','example','full-case','practice','independent-practice','check','memo','finish']
+        assert [page.ids.index(k) for k in path]==sorted(page.ids.index(k) for k in path)
+        assert text.count('class="hint"')==2 and '<details data-exercise-answer>' in text
+        assert '<math' in text.split('id="example"',1)[1].split('</section>',1)[0]
+        for key in ['independent-practice','check']:
+            content=text.split('id="'+key+'"',1)[1].split('<nav',1)[0]
+            assert content.count('<li>')==3,(n,key,'Expected three numbered items')
         assert 'class="exercise-input"' in text and 'data-exercise-answer' in text
         assert f'assets/lesson{n}-practice.ipynb' in page.links
         assert '<table>' in text and f'lesson-{n}-appendix.html#calculation' in text
