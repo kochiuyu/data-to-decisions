@@ -54,7 +54,7 @@ def shell(title,body,canonical=''):
 def presentation_launch(appendix=False):
     link='<a class="button" href="#data">Read the appendix ↓</a>' if appendix else '<a class="button" href="#decision-brief">Start reading ↓</a>'
     return ('<div class="present-launch">'+link+'<button type="button" data-present-start hidden>View as slides</button>'
-            '<span>Same lesson, two views. Choose one.</span></div>')
+            '</div>')
 
 def presentation_dialog(n,appendix=False):
     from student_route import deck_end

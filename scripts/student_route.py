@@ -38,7 +38,7 @@ def course_map(questions):
 
 def steps(n):
     items=[('decision-brief','Read'),('read-data','Example'),('practice','Practice'),
-           ('check','Check'),('finish','Finish')]
+           ('check','Check'),('memo','Decide')]
     links=''.join(f'<a href="#{key}">{label}</a>' for key,label in items)
     return (f'<nav class="study-path" aria-label="Lesson {n} steps"><div class="wrap">'
             f'<a href="index.html#learning-map" class="path-index" aria-label="Lesson {n} of 10, return to course map"><span>Lesson </span>{n}<span> of </span><i>/</i>10</a>{links}</div></nav>')
@@ -117,15 +117,15 @@ def practice(n):
         f'data-correct="{int(i==correct)}"><span>{esc(label)}</span></label>'
         for i,(label,feedback) in enumerate(choices))
     return f'''<aside class="quick-study" id="practice" tabindex="-1" aria-labelledby="practice-title">
-    <p class="eyebrow">Lesson {n} · Practice example</p>
-    <h2 id="practice-title">Try it yourself</h2>
+    <p class="eyebrow">Lesson {n} · Practice</p>
+    <h2 id="practice-title">Quick question</h2>
     <p>{esc(scenario)}</p>
     <fieldset><legend>{esc(question)}</legend>{options}</fieldset>
     <p class="reply" role="status" aria-live="polite"></p>
     <details><summary>Show the worked answer</summary><p>{esc(solution)}</p></details>
-    <nav class="action-row" aria-label="After the question"><a class="button" href="#independent-practice">Try the full exercise ↓</a>
-    <a href="#{anchor}">Review the example</a></nav>
-    <p class="guidance">Keep your answers in your own notes. This site does not save or submit them.</p></aside>'''
+    <nav class="action-row" aria-label="After the question"><a class="button" href="#independent-practice">Apply the method ↓</a>
+    <a href="#{anchor}">Review the example</a><button type="button" class="reset-quiz" hidden>Try again</button></nav>
+    </aside>'''
 
 
 def files(n):
@@ -140,18 +140,15 @@ def files(n):
 
 
 def self_check(n,criteria):
-    extra={
-        5:'The delivery coefficient is about 1.53. The urban slope is about 1.76 and its standard error is 0.105.',
-        6:'The model captures 47 more stockout days with the same 15 reviews and reduces RMSE by 1.20 points.',
-        9:'The redesign retains 18 adopters and uses 10 controls, with one used three times. Standardised differences are 0 for delivery, 0 for urban status and about −0.079 for baseline rate.',
-    }
-    criteria=(extra.get(n,'')+' '+criteria).strip()
+    parts=criteria.split('\n\n')
+    assert len(parts)==3
+    feedback=''.join(f'<p>{esc(part)}</p>' for part in parts)
     return f'''<aside id="check" class="study-check" tabindex="-1">
-    <p class="eyebrow">Lesson {n} · Self-check</p><h2>Check your work</h2>
-    <p>Compare your calculation and reasoning. Note one assumption and explain how it affects your recommendation.</p>
-    <details><summary>Check the full exercise</summary><p>{esc(criteria)}</p></details>
-    <nav class="action-row" aria-label="After self-check"><a class="button" href="#memo">Update your decision memo ↓</a>
-    <a href="#practice" data-retry>Try again</a></nav>
+    <p class="eyebrow">Lesson {n} · Exercise</p><h2>Check your work</h2>
+    
+    <details data-exercise-answer><summary>Compare your answer</summary><div class="solution-copy">{feedback}</div></details>
+    <nav class="action-row" aria-label="After self-check"><a class="button" href="#memo">Make your decision ↓</a>
+    <a href="#independent-practice" data-retry>Try the exercise again</a></nav>
     {files(n)}</aside>'''
 
 
@@ -161,14 +158,14 @@ def finish(n):
     if n in CHECKPOINT:
         title,task=CHECKPOINT[n]
         heading=f'Assignment · {title}'
-        alternative=(f'<a href="lesson-{n+1}.html">Already done? Continue to Lesson {n+1} →</a>'
+        alternative=(f'<a href="lesson-{n+1}.html">Continue to Lesson {n+1} →</a>'
                      if n<10 else '<a href="index.html#learning-map">Back to the course map</a>')
     else:
         heading=f'Up next · {TITLES[n+1]}'
         task=MAP[n][0]
         alternative='<a href="#practice">Return to practice</a>'
     return f'''<section id="finish" tabindex="-1" class="finish-panel">
-    <p class="eyebrow">After Lesson {n} of 10</p><h2>{esc(heading)}</h2><p>{esc(task)}</p>
+    <p class="eyebrow">Next step</p><h2>{esc(heading)}</h2><p>{esc(task)}</p>
     <nav class="action-row" aria-label="Continue the course">
     <a class="button" data-onward href="{url}">{label} →</a>{alternative}</nav></section>
     <nav class="route-foot" aria-label="Review and further study">
@@ -180,7 +177,7 @@ def deck_end(n,appendix=False):
     url,label=next_step(n)
     if appendix:
         return f'<div class="deck-end" hidden><a href="lesson-{n}.html#practice">Go to Lesson {n} practice →</a></div>'
-    return (f'<div class="deck-end" hidden><p>Already finished the practice?</p>'
+    return (f'<div class="deck-end" hidden>'
             f'<a href="{url}">{label} →</a></div>')
 
 
@@ -202,5 +199,5 @@ INPUTS = {
 def exercise(n,body):
     resource=(f' <a href="assets/lesson{n}-practice.ipynb" download>Practice notebook (.ipynb)</a>'
               ' · <a href="resources.html#notebooks">Opening instructions</a>' if n in (5,9) else '')
-    return (f'<p class="exercise-input"><strong>Use these inputs.</strong> {esc(INPUTS[n])}{resource}</p>'
-            +body+'<nav class="action-row"><a class="button" href="#check">Check your work ↓</a></nav>')
+    return (f'<p class="exercise-input">{esc(INPUTS[n])}{resource}</p>'
+            +body+'<nav class="action-row"><a class="button" href="#check">Show solution ↓</a></nav>')

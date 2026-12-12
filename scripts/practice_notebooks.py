@@ -56,7 +56,7 @@ STARTERS={
 
 def publish_practice(write,n,source,metadata):
     prompt,flaw,transfer,criteria=TASKS[n]
-    intro=f'# Lesson {n}: independent practice\n\nExplain → reconstruct → diagnose → transfer. These tasks are not submitted or stored. Labelled exercise extracts are separate from the main case. Install the course requirements before running. Attempt the tasks before opening the companion solution notebook.\n'
+    intro=f'# Lesson {n}: independent practice\n\nRun the setup cells, then try each problem before opening the solutions. Exercises labelled as separate examples use their own data.\n'
     cells=[md(f'p-intro-{n}',intro),
            md(f'p-explain-{n}','## 1. Explain\n\nWrite the target population, outcome unit and main assumption in your own words. State what a successful calculation would establish—and what it would leave unresolved.\n'),
            md(f'p-explain-response-{n}','Your explanation: …\n'),

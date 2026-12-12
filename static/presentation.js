@@ -26,15 +26,27 @@
     document.addEventListener('toggle',update,true);
     highlight();
     const quiz=document.getElementById('practice');
-    document.querySelector('[data-retry]').addEventListener('click',()=>{
+    const reset=quiz.querySelector('.reset-quiz');
+    const solution=document.querySelector('[data-exercise-answer]');
+    // A deliberate jump to Check reveals the result. Scrolling past it never does.
+    function showSolution(){if(location.hash==='#check')solution.open=true;}
+    window.addEventListener('hashchange',showSolution);
+    showSolution();
+    document.querySelectorAll('a[href="#check"]').forEach(link=>link.addEventListener('click',event=>{
+      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)solution.open=true;
+    }));
+    document.querySelector('[data-retry]').addEventListener('click',()=>{solution.open=false;});
+    reset.addEventListener('click',()=>{
       quiz.querySelectorAll('input').forEach(choice=>{choice.checked=false;});
       quiz.querySelector('details').open=false;
       quiz.querySelector('.reply').textContent='';
-      document.querySelector('#check details').open=false;
+      reset.hidden=true;
+      quiz.querySelector('input').focus();
     });
     quiz.addEventListener('change',event=>{
       const choice=event.target;
       if(!choice.matches('input[type=radio]'))return;
+      reset.hidden=false;
       const reply=quiz.querySelector('.reply');
       const right=choice.dataset.correct==='1';
       reply.classList.toggle('correct',right);

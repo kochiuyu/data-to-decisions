@@ -145,10 +145,10 @@ def revise(n,c):
     prompt,flaw,transfer,criteria=TASKS[n]
     practice=[
         item('Reconstruct the calculation before inspecting the worked answer',bullets(prompt,flaw),
-             'Work independently or explain your reasoning to a partner. State the target, units and assumptions before calculating. The student notebook provides runnable setup and separate task cells; the companion solution checks the calculation. The lesson’s completed lab remains available as a reference, with its steps separated into smaller cells.'),
+             'State the unit and the population your calculation describes. Explain why your method fits the question.'),
         item('Transfer the method and defend the decision',bullets(transfer,'Write down your calculation, one assumption and a justified next step'),
-             'An acceptable answer can recommend more information, a narrower claim or no action. It must connect the method to the target and explain the consequence of a failed assumption. Use the assessment criteria after attempting the task; matching a supplied recommendation is not the grading objective.')]
-    insert('independent-practice','Full exercise · Apply the method',practice,'Decision and synthesis',len(c['sections']))
+             'What would change your recommendation? Identify one assumption and explain what you would do if it failed.')]
+    insert('independent-practice','Apply the method',practice,'Decision and synthesis',len(c['sections']))
     # Reading-only answer disclosure is kept outside presentation source frames.
     c['practice_criteria']=criteria
     return c

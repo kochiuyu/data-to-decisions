@@ -26,7 +26,7 @@ Slide titles state the takeaway or the decision question, so the slide menu read
 
 ## Student navigation
 
-The course map links directly to the ten lessons and their three assignments. Each lesson opens in reading view. A persistent strip links to reading, the worked example, practice, self-check and the next task. The last slide offers the same practice and onward routes. Legacy guide URLs still provide the full reading page.
+The course map links directly to the ten lessons and their three assignments. Each lesson opens in reading view. A persistent strip links to reading, the worked example, practice, self-check and the decision. Jumping to Check reveals the exercise solution. Scrolling past it leaves it closed. The homepage includes direct links to all ten topics. The last slide offers the same practice and onward routes. Legacy guide URLs still provide the full reading page.
 
 Edit the shared links, examples and feedback in `scripts/student_route.py`. Keep the exercise inputs aligned with `course_practice.py`. Each question includes a worked answer that opens without JavaScript. Feedback is local to the page. No student answer is sent or saved by the course. Course materials and notebook setup are on the resources page. After Lessons 3 and 6 the primary link opens the corresponding brief. After Lesson 10 it opens the capstone before the worked recommendation.
 

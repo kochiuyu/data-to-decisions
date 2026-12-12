@@ -14,13 +14,6 @@ main .hero .eyebrow,.course-intro .eyebrow{color:var(--green);margin-bottom:12px
 main .button{padding:13px 21px}
 .course-intro{display:grid;grid-template-columns:1.5fr 1fr;gap:7%;align-items:center;padding:48px 0}
 .course-intro .action-row{margin-top:26px}
-.how-to{background:var(--soft);padding:26px 30px;border-radius:14px}
-.how-to h2{font-size:1.34rem;margin:0}
-.how-to ol{list-style:none;padding:0;counter-reset:steps;display:grid;gap:16px;margin:20px 0}
-.how-to li{position:relative;padding-left:42px;line-height:1.4;font-size:16px}
-.how-to li:before{counter-increment:steps;content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:1px;border:1px solid #a9c5b1;border-radius:50%;width:28px;height:28px;font-size:14px;color:var(--green);font-weight:700}
-.how-to li span{display:block;font-size:14px;color:var(--muted);margin-top:3px}
-.how-to a{font-size:14px;font-weight:650}
 .study-map{border-top:2px solid var(--ink);padding-top:22px}
 .study-map>h2{font:500 clamp(2.1rem,3.7vw,3rem)/1.12 Georgia,serif;margin:0 0 24px}
 .map-group{display:grid;grid-template-columns:1fr 2.35fr;gap:6%;padding:28px 0;border-top:1px solid var(--line)}
@@ -52,8 +45,6 @@ html:has(.student-lesson){scroll-padding-top:74px}
 .present-launch button{background:transparent;color:var(--green);border:1px solid #92ad9d}
 .present-launch button:hover{background:var(--soft);color:var(--ink)}
 .present-launch{gap:12px 18px}
-.present-launch span{font-size:14px;color:var(--muted)}
-.present-launch:has([hidden]) span{display:none}
 .student-lesson .brief{max-width:82ch}
 .student-lesson .skim-outline{padding:5px 20px}
 .quick-study,.study-check,.finish-panel{padding:clamp(20px,3vw,32px);background:var(--surface);border:1px solid #bbcec0;border-radius:12px;margin:16px 0 30px;line-height:1.55}
@@ -69,7 +60,6 @@ html:has(.student-lesson){scroll-padding-top:74px}
 .reply:empty{margin:0}
 .reply:not(:empty){margin:14px 0 0;padding:14px 16px;background:#fdf0de;border-left:3px solid var(--rust);color:#723717;font-size:16px}
 .reply.correct{background:var(--soft);border-color:var(--green);color:var(--ink)}
-.quick-study .guidance{font-size:14px;color:var(--muted);margin:16px 0 0}
 .quick-study details,.study-check details{color:var(--ink);margin:12px 0}
 .quick-study summary,.study-check summary,.file-list summary,.model-answer>summary,.coverage-info>summary{color:var(--green)}
 .quick-study details p,.study-check details p{padding:12px 16px;margin:0;background:var(--soft);border-radius:6px}
@@ -92,7 +82,6 @@ html:has(.student-lesson){scroll-padding-top:74px}
 .exercise-input a{display:inline-block}
 @media(max-width:960px){
  .course-intro{gap:4%;grid-template-columns:1.2fr 1fr}
- .how-to{padding:22px}
  .study-path .path-index{width:auto;margin-right:auto}
  .map-group{gap:3%}
  .map-row,.map-task{grid-template-columns:90px minmax(0,1fr) auto;gap:8px;padding:14px 10px}
@@ -109,10 +98,6 @@ html:has(.student-lesson){scroll-padding-top:74px}
  .course-intro h1,main .hero h1{font-size:clamp(2rem,8.6vw,2.7rem);overflow-wrap:anywhere}
  .course-intro .lead,main .hero .lead{font-size:16px}
  .course-intro .action-row{margin-top:18px}
- .how-to{margin-top:24px;padding:18px}
- .how-to ol{gap:12px;margin:14px 0}
- .how-to h2{font-size:1.18rem}
- .how-to li{padding-left:36px;font-size:15px}
  .action-row,.present-launch{gap:10px 16px}
  .map-group{padding:18px 0}
  .map-group h3{font-size:1.25rem}
@@ -124,7 +109,6 @@ html:has(.student-lesson){scroll-padding-top:74px}
  .action-row .button,.present-launch .button{width:auto}
  main .hero{padding:24px 20px}
  .present-launch{margin:18px 0}
- .present-launch span{max-width:none;line-height:1.4}
  .present-launch button,.present-launch .button{padding:11px 12px;font-size:14px}
  .study-path .wrap{padding:0 10px;gap:0;justify-content:space-between}
  .study-path a,.study-path .path-index{font-size:13px;padding:14px 4px 11px;width:auto;margin:0;line-height:18px}
@@ -151,3 +135,21 @@ html:has(.student-lesson){scroll-padding-top:74px}
  .course-intro,.map-group{display:block}
  .quick-study,.study-check,.finish-panel{break-inside:avoid}
 }
+/* Direct lesson shortcuts for returning students. */
+.jump-lessons{background:var(--soft);padding:24px 28px;border-radius:14px}
+.jump-lessons h2{font-size:1.25rem;margin:0 0 10px}
+.jump-lessons ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;list-style:none;gap:0 18px;padding:0;margin:0}
+.jump-lessons a{display:flex;align-items:center;min-height:46px;line-height:1.27;gap:10px;border-bottom:1px solid #c8d9c7;color:var(--ink);font-weight:650;font-size:15px;text-decoration:none;padding:9px 1px;height:100%}
+.jump-lessons li:nth-child(5n) a{border-bottom:none}
+.jump-lessons a:hover,.jump-lessons a:focus-visible{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.jump-lessons span{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.reset-quiz{background:transparent;border:0;color:var(--green);text-decoration:underline;text-underline-offset:4px;font:inherit;cursor:pointer;padding:8px 0}
+@media(min-width:961px){.course-intro{grid-template-columns:1.28fr 1fr;gap:5%}}
+@media(max-width:960px){.jump-lessons{padding:18px}.jump-lessons a{font-size:14px;gap:6px}.jump-lessons ol{gap:0 10px}}
+@media(max-width:720px){.jump-lessons{margin-top:24px}.jump-lessons a{font-size:14px}}
+@media(max-width:375px){.jump-lessons{padding:16px 12px}.jump-lessons a{font-size:13px;gap:5px}.jump-lessons span{font-size:11px}}
+@media print{.jump-lessons,.reset-quiz{display:none}}
+
+.study-check .solution-copy{padding:17px 20px;background:var(--soft);border-radius:8px}
+.study-check .solution-copy p{padding:0;background:transparent;line-height:1.55}
+.study-check .solution-copy p+p{margin-top:12px}

@@ -116,6 +116,9 @@ def validate(execute=False):
     assert 'index.html#learning-map' in pages[SITE/'index.html'].links
     final=texts[SITE/'synthesis.html']
     assert final.index('id="capstone"') < final.index('<details class="model-answer">') < final.index('id="decision"')
+    assert home.count('aria-label="Lesson ')==10
+    for path,html in texts.items():
+        assert not re.search(r'no account is required|keep your answers in your own notes|this site does not (save|collect)|same lesson, two views',html,re.I),path
     lengths={}
     for n in range(1,11):
         text=texts[SITE/f'lesson-{n}.html'];page=pages[SITE/f'lesson-{n}.html']
@@ -141,7 +144,7 @@ def validate(execute=False):
         assert f'href="{onward}"' in home
         assert all(key in page.ids for key in ['practice','independent-practice','check','finish'])
         assert text.count('data-correct="1"')==1 and text.count('data-feedback=')==3
-        assert 'class="exercise-input"' in text
+        assert 'class="exercise-input"' in text and 'data-exercise-answer' in text
         assert f'assets/lesson{n}-practice.ipynb' in page.links
         assert '<table>' in text and f'lesson-{n}-appendix.html#calculation' in text
         assert 'data-present-start' in text and 'data-present-source' in text and 'teaching-block' in text
