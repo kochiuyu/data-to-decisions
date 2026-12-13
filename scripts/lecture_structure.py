@@ -56,43 +56,69 @@ APPLICATION_ORDER = {
 10:['read-data','panel-design','calculate','interpret','did-regression','act'],
 }
 
-SCOPE = {
-1:['You can visit one store today to help keep milk on the shelf','Store A reported 2 days without milk. Store B reported 3.','Which store ran out of milk more often?'],
-2:['Describe centre, spread, shape, and conditional relationships','Choose summaries and displays for the question','Apply them to the distribution of store performance'],
-3:['Distinguish parameters, estimates, and sampling distributions','Build intervals, tests, and resampling procedures','Apply inference to the shelf audit'],
-4:['Define OLS, slopes, fitted values, and residuals','Evaluate fit and interpret alternative functional forms','Apply regression to delivery time and stockouts'],
-5:['Interpret controls, indicators, and interactions','Distinguish coefficient and prediction uncertainty','Apply the model to comparable store profiles'],
-6:['Define prediction targets and loss functions','Validate and regularize the complete procedure','Apply it to forecasting next week’s stockouts'],
-7:['Define potential outcomes and average treatment effects','Use random assignment to identify a comparison','Apply the design to the alert pilot'],
-8:['Use causal diagrams to justify adjustment','Read chains, forks, colliders, and target weights','Apply the argument to voluntary alert adoption'],
-9:['Specify the target trial and adjustment assumptions','Estimate effects using regression and matching','Apply both methods to the same adoption cohort'],
-10:['Define the two-by-two change comparison','Connect parallel trends, regression, and uncertainty','Apply DiD to the later rollout'],
-}
-
-MOTIVATION = {
-1:['Out of how many days?','Store A ran out on 2 of 10 days (20%)','Store B ran out on 3 of 40 days (7.5%)','Visit A first to investigate the higher rate'],
-2:['Where should limited review effort go first?','An average alone cannot locate the problem'],
-3:['Is a sample audit informative enough to justify action?','The estimate needs a measure of precision'],
-4:['How does operating risk vary with delivery time?','We need a relationship we can describe and calculate'],
-5:['How can we compare stores with different operating conditions?','We need to specify what is held fixed'],
-6:['Which stores will need attention next week?','We need evidence about future prediction error'],
-7:['Do alerts improve service enough to cover their cost?','We need the outcome under a credible alternative policy'],
-8:['What can voluntary adoption tell us about effectiveness?','We need to understand why the groups differ'],
-9:['How much would alerts help the intended population?','We need comparable outcomes for both policy options'],
-10:['Did expansion improve service beyond the background trend?','We need a credible comparison of changes'],
-}
-
-OPENERS = {
-1:'A higher count can send you to the wrong store',
-2:'Distributions show how outcomes vary across observations',
-3:'Inference quantifies what a sample tells us about a population',
-4:'Regression summarizes how expected outcomes vary with predictors',
-5:'Multiple regression defines comparisons conditional on other variables',
-6:'Prediction quality is measured on outcomes beyond the fitting sample',
-7:'Causal effects compare outcomes under alternative interventions',
-8:'Causal diagrams make the logic of adjustment explicit',
-9:'Adjustment and matching construct comparisons for a defined population',
-10:'Difference-in-differences uses comparison trends to estimate policy effects',
+# The first frame poses the choice, the second explains it. The two questions
+# come from the reading page so the map, short lesson and deck stay together.
+OPENING = {
+    1: (
+        "A higher count can send you to the wrong store",
+        "Store A ran out on a larger share of days",
+        ["You can visit one store today to help keep milk on the shelf","Store A reported 2 days without milk. Store B reported 3."],
+        ["Store A ran out on 2 of 10 days (20%)","Store B ran out on 3 of 40 days (7.5%)","Visit A first to investigate the higher rate"],
+    ),
+    2: (
+        "A percentage depends on which deliveries count",
+        "Four stockouts can mean 8% overall and 20% among late deliveries",
+        ["Two managers agree on four stockouts after late deliveries","You have to decide whether to investigate delays"],
+        ["4 out of 50 deliveries were both late and followed by a stockout","4 of the 20 late deliveries were followed by a stockout","Compare with on-time deliveries before drawing a conclusion"],
+    ),
+    3: (
+        "A tighter audit margin costs more visits",
+        "Halving the margin takes about four times as many independent stores",
+        ["Each store visit costs money","The chain needs to know whether stockouts exceed 10%"],
+        ["Another sample could give a different average","With similar variation, the margin falls with the square root of the sample size","For example, moving from 25 to 100 stores roughly halves it"],
+    ),
+    4: (
+        "A store needs a benchmark that reflects its delivery time",
+        "A negative residual means the store did better than predicted on stockouts",
+        ["A store waits three days for deliveries","You want to investigate stores that run out more often than expected"],
+        ["Suppose the line starts at 6% and adds 2 points per day","Three days give 12% predicted stockouts","Actual minus predicted gives 10% − 12% = −2 percentage points"],
+    ),
+    5: (
+        "Location and promotions can make a simple comparison misleading",
+        "An interaction lets the predicted change per day vary by location",
+        ["Two stores both wait four days for deliveries","The city store runs more promotions and sells out more often"],
+        ["Compare stores at the same demand and promotion levels","Suppose the slope outside the city is 1.5 points per day","An extra 0.3 points in the city gives 1.8 points per day"],
+    ),
+    6: (
+        "A good fit to past weeks can give a poor list of stores",
+        "A fair trial uses the same weeks and the same number of visits",
+        ["Two forecasts recommend different visits","One fits past weeks beautifully, but the team has just five slots"],
+        ["Rank stores using only information available before each week","Compare errors with the outcomes observed later","Check which list found more stockout days with five visits"],
+    ),
+    7: (
+        "Offering an alert and using it are different decisions",
+        "Keeping every assigned store measures the effect of the offer",
+        ["A lottery gives 20 stores the offer. Only 12 use it.","You pay to offer the service even when a store ignores it"],
+        ["Keep all 20 stores in the offer group","An 11% rate against 14% without the offer suggests a 3-point benefit","Dropping the eight nonusers would undo the randomized comparison"],
+    ),
+    8: (
+        "Stores that volunteer can differ before alerts begin",
+        "A long wait can influence both sign-up and stockouts",
+        ["Managers choose whether to sign up","Volunteers have fewer stockouts but may face different delivery times"],
+        ["Delivery time can affect both the choice and the outcome","Compare stores with similar waits to block that path","Keep earlier orders prompted by alerts in the effect"],
+    ),
+    9: (
+        "Several matches may rely on a single store",
+        "Reusing a store increases its weight without adding independent evidence",
+        ["Three stores sign up for alerts","Your closest comparisons without alerts are stores B, B and C"],
+        ["Match on conditions recorded before sign-up","B carries two of three votes in the comparison","Count only two distinct controls when judging how much evidence you have"],
+    ),
+    10: (
+        "Some of the improvement might have happened without alerts",
+        "Subtracting the other stores’ improvement isolates a possible alert effect",
+        ["Imagine stockouts fell from 18% to 11% at the stores using alerts","The director wants to expand the service"],
+        ["Other stores improved from 13% to 10%","With parallel trends, adopters would have reached 15% without alerts","The gap from 15% to 11% suggests a four-point reduction"],
+    ),
 }
 
 TRANSFER = {
@@ -130,8 +156,11 @@ TRANSFER = {
 
 def reorganize(n,c):
     headlines=deepcopy(MAIN[n])
-    headlines['main']=[OPENERS[n]]
-    headlines['decision-brief']=[MOTIVATION[n][0]]
+    from retail_content import MAP
+    from self_study import STUDY
+    opener, answer, situation, explanation = OPENING[n]
+    headlines['main']=[opener]
+    headlines['decision-brief']=[answer]
     kept={}
     for s in c['sections']:
         key=s['id']; remove=set(MOVE.get(n,{}).get(key,[]))
@@ -166,7 +195,8 @@ def reorganize(n,c):
     applications[0]['body']=p('Worked application: '+c['stage']+'. Apply the general method to the shared retail records below.')+applications[0]['body']
     c['sections']=theory+applications
     c['title']=TITLES[n];c['method']=TITLES[n]
-    c['scope']=SCOPE[n];c['motivation']=MOTIVATION[n]
+    c['scope']=[*situation, MAP[n-1][0]]
+    c['motivation']=[STUDY[n].follow_up, *explanation]
     c['bigger']=TRANSFER[n][2];c['transfer_points']=TRANSFER[n][1]
     headlines['big-picture'][0]=TRANSFER[n][0]
     headlines.update(theory_titles)

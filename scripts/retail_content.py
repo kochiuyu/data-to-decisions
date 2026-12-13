@@ -3,15 +3,15 @@ from retail_ui import p,table,formula,chart,section,step_link
 
 MAP = [
 ('Which store ran out of milk more often?','Measurement and data quality','Understand the problem'),
-('Where is the problem concentrated?','Distributions and comparisons','Understand the problem'),
-('How confident are we about its size?','Sampling and intervals','Understand the problem'),
-('How does risk vary with delivery time?','Simple regression','Anticipate next week'),
-('How should we compare different stores?','Multiple regression and interactions','Anticipate next week'),
-('Which stores will need attention next week?','Prediction and validation','Anticipate next week'),
-('Do replenishment alerts actually help?','Randomized evaluation','Evaluate the action'),
-('Why did some stores adopt alerts themselves?','Selection and causal diagrams','Evaluate the action'),
-('How much did alerts help those stores?','Adjustment and matching','Evaluate the action'),
-('What happened as the rollout expanded?','Difference-in-differences','Decide where to expand')]
+('Can the same four stockouts mean 8% and 20%?','Distributions and comparisons','Understand the problem'),
+('How many stores are worth checking?','Sampling and intervals','Understand the problem'),
+('Is a store with 10% stockouts doing badly?','Simple regression','Anticipate next week'),
+('Do city stores need a different benchmark?','Multiple regression and interactions','Anticipate next week'),
+('Which five stores should you visit next week?','Prediction and validation','Anticipate next week'),
+('Will a reminder to reorder keep shelves stocked?','Randomized evaluation','Evaluate the action'),
+('What if managers choose the alerts themselves?','Selection and causal diagrams','Evaluate the action'),
+('Can you use the same comparison store twice?','Adjustment and matching','Evaluate the action'),
+('How much of the improvement came from alerts?','Difference-in-differences','Decide where to expand')]
 
 def fmt(v): return f'{v:.2f}'
 def basics(n,stage,inherited,brief,sections,memo,bigger,question,answer,truth,technical,code):
@@ -76,7 +76,7 @@ def lesson(n,r):
         f"The mean baseline rate is {f(r['mean'])}%, with the middle half of stores spanning {f(r['q1'])}%–{f(r['q3'])}%. Retain group coverage and store IDs in the review list so the alert proposal responds to the actual distribution of service problems.",
         'A business rule is experienced across a distribution. Describing a typical store is useful, but allocating scarce attention also requires knowing how many stores cross a threshold and how severe their problems are. The same logic guides staffing, inventory limits, and service priorities.',
         'To report the share of long-lead stores above target, which denominator belongs in the calculation?',
-        'Use all long-lead stores. Dividing by all 150 stores answers how much of the whole chain belongs to that category, which is a different question.',
+        'Start with the long waits. That group missed the target in 78 of 79 stores (99%), compared with 52 of 71 (73%) for shorter waits. Dividing by 150 would give each group’s share of the whole chain with a missed target.',
         'All 150 store profiles are calculated from the same eight repaired weekly records per store. The group comparison introduces no new dataset and changes no stockout definition.',
         ['The baseline profile is an average of eight weekly percentages for each store. Equal monitoring exposure and equal weeks give every store the same weight in the overall average.',
          'Group mean = sum of store baseline rates divided by stores in the group. Above-target share = count(baseline_rate > 10) divided by that group’s store count. Quantiles are calculated across store averages, not across all weekly rows.',
@@ -108,7 +108,7 @@ def lesson(n,r):
         f"The independent week-16 audit estimates {f(r['mean'])}% stockouts, with a 95% interval of {f(r['low'])}%–{f(r['high'])}%. The range remains above the 10% service target. Proceed with investigating replenishment while retaining the uncertainty in the report.",
         'Information has value when it can change an action. An interval helps a manager see whether the remaining uncertainty is large relative to the decision threshold. This connects sample size to a business choice instead of treating precision as an end in itself.',
         'Would multiplying the number of product-days by 30 give the right sample size for the standard error of the mean store rate?',
-        'No. The randomly selected units are stores. The standard error here uses the 30 store rates; product-days within a store share its operating conditions.',
+        'Yes, even 10.22% exceeds the 10% limit. Investigate the problem. We sampled 30 stores. The 140 checks in each share the same delivery conditions, so counting them as independent would make the interval look too narrow.',
         f"The shared world’s expected week-16 stockout rate across all stores is {f(r['truth'])}%. Compare that with the sample estimate and interval after making the decision.",
         ['The audit selects 30 stores without replacement and independently checks 140 product-days at each. The target is the equal-store mean expected stockout rate in week 16. These audit counts are distinct from the operating-system counts.',
          'Compute the mean of the 30 audit rates, sample SD with denominator n−1, SE = SD/√n, and t(0.975,n−1). This introductory interval does not apply a finite-population correction; it is an approximate interval for the store-level audit mean.',
@@ -139,7 +139,7 @@ def lesson(n,r):
         f"Baseline stockout rates rise by about {f(r['slope'])} percentage points per delivery day in the simple fitted comparison. Use the line to describe operating pressure and identify stores for review; next add the conditions that distinguish those stores.",
         'A model is useful when its units and prediction steps can be explained to the person using it. Starting with a simple equation makes that discipline visible. The next improvement should answer a recognizable business question about the stores, rather than simply add complexity.',
         'What is the difference between a positive residual and a positive delivery-time slope?',
-        'A positive residual means a particular store’s actual rate is above its prediction. A positive slope means the fitted rate rises as delivery time rises across the comparison.',
+        'Yes, check the store. It ran out more often than expected for its delivery time. The slope describes how predictions change across stores. The residual flags an unusual result without explaining its cause.',
         'The shared generator includes delivery time, location, demand, promotions, and store differences. The single-variable line summarizes their observed combination in the baseline profiles.',
         ['The analysis uses one baseline average per store. X has an intercept and usual delivery days; y is the percentage of stockout product-days averaged over weeks 1–8.',
          'Least squares minimizes Σ(y−Xβ)². The code solves the linear system using numpy.linalg.lstsq. Fitted values are Xβ and residuals are y−Xβ.',
@@ -269,7 +269,7 @@ def lesson(n,r):
         f"Voluntary adoption requires an explicit selection design. Delivery-group standardization gives a first reduction of {f(r['standardized'])} points for all 50 stores. Use delivery time, location, and prior rate to build the fuller comparison in Lesson 9.",
         'The most useful control variables come from a story about the order of events. Reconstructing that story connects operations knowledge with the statistical comparison and gives the next estimate a clear target.',
         'Should the analyst adjust for an emergency order placed because the alert told a store to act?',
-        'For the total alert-policy effect, keep that response in the policy pathway. Use starting conditions measured before adoption to construct the comparison.',
+        'Leave emergency orders in the story. The alert may work precisely because it prompts an earlier order. Holding orders fixed would hide that benefit. Compare stores on conditions measured before they chose alerts.',
         'In this world, voluntary adoption depends on measured delivery time, urban location, and baseline rate. The two delivery groups account for part of that starting mix; the next lesson uses all three recorded characteristics.',
         ['Only the 50 voluntary-cohort stores enter this study. Assignment uses a logistic score built from delivery time, urban location, and baseline stockout rate. Outcomes are averaged over the common post period, weeks 17–24.',
          'For group g, calculate reduction_g = mean(Y | D=0,g) − mean(Y | D=1,g). For the all-store target, weight_g = n_g/50. The standardized reduction is Σ weight_g×reduction_g.',

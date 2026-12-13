@@ -143,8 +143,7 @@ def restore(c):
         c['sections'].append(dict(**section(key,title,body),phase=phase))
         c['headlines'][key]=[t for t,_ in visual_frames(Tree(body).root,title)]
     c['brief']='The chain introduces alerts at 25 of its 50 remaining stores in week 25. These stores began with higher stockout rates. How much of their later improvement came from alerts, beyond the movement already occurring elsewhere? Learn how comparing changes constructs the missing no-alert path, then trace the result from weekly records to the final expansion decision.'
-    c['scope']=['Explain what the two differences remove','Reconstruct the panel, regression and weighted comparison','Connect the treated-store effect to the expansion decision']
-    c['motivation']=['Later adopters begin with higher stockout rates','Separate the rollout improvement from background movement','Decide whether comparable stores justify continued expansion']
+
     put('did-theory','Separate persistent differences from changes over time',
       block('A before-and-after improvement includes both treatment and background movement',bullets('D=1: units treated after the intervention date','D=0: comparison units remaining untreated','Before and after use the same outcome definition','A panel follows the same units in both periods'),
         'A policy can begin while demand, seasonality or operations are already changing. Comparing a treated group with its own past removes persistent differences across units, but still includes these time changes. A comparison group supplies a candidate estimate of the background movement. This lesson uses a balanced panel with one common intervention date; define the groups and windows before computing an effect.')+
@@ -218,10 +217,10 @@ def restore(c):
     next(s for s in c['sections'] if s['id']=='calculate')['body']+='<p><a href="lesson-10-appendix.html#calculation">Follow this calculation further →</a></p>'
     c['memo']='The later rollout estimates a 4.59-point reduction for the selected adopters, with a 95% interval of 3.92–5.25 and an accounting saving of 18.52 CU per adopter-week. Continue staged expansion for comparable stores while recording timing and simultaneous changes. An unrelated favorable adopter shock of 2.20 points would erase the point estimate’s accounting advantage.'
     c['question']='Suppose a separate process change improved only adopter stores by one percentage point at rollout. What happens to the estimated alert reduction and accounting saving?'
-    c['answer']='Subtract that hypothetical one-point improvement: the alert reduction becomes 3.585714 points. Weekly accounting saving becomes 8.4×3.585714−20=10.12 CU. Distinguish a separate simultaneous cause from a mechanism that is itself caused by alerts.'
+    c['answer']='Subtract one point. Using the displayed figures gives 3.59 points and about 3.59 × 8.40 − 20 = 10.16 per store per week. Using the unrounded estimate gives 10.12. I would still expand in stages. Only subtract a change that would have happened without alerts.'
     c['presentation_points']={'memo':['Later adopters: 4.59-point reduction; 18.52 CU weekly saving','Continue staged expansion for comparable stores','Record simultaneous changes and the next target population'],'question':['A separate process change improves adopters by one point','Recalculate the alert reduction and weekly saving'],'answer':['Adjusted reduction: 4.585714−1=3.585714 points','Accounting saving: 8.4×3.585714−20=10.12 CU','Separate unrelated causes from mechanisms of the alert policy']}
     c['headlines']['memo']=['The memo connects the rollout contrast to a population and spending rule','How would a separate one-point improvement change the rollout recommendation?']
-    c['headlines']['decision-brief']=['The rollout question requires separating policy effects from background movement']
+
     c['bigger']='Difference-in-differences turns an operating history into an explicit missing comparison. The two subtractions remove persistent levels and a shared change; the untreated-trend argument gives the remaining contrast its causal meaning. Across business settings, keep the population, dates, unit and target weights visible from the raw records to the decision.'
     c['transfer_points']=['Two differences isolate a contrast in changes','The untreated-trend argument determines its causal meaning','Units, dates and target weights carry through to the decision']
     c['code']=CALCULATIONS

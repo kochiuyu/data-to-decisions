@@ -148,6 +148,12 @@
   const notes = dialog.querySelector('.slide-notes');
   const notesButton = dialog.querySelector('[data-slide-notes]');
   const frames = [];
+  // Use the next section's reading question before its slides reveal the answer.
+  // The opening two frames already pose their own questions.
+  const bridge = document.createElement('p');
+  bridge.className='slide-transition';
+  bridge.hidden=true;
+  body.after(bridge);
   const lastLinks=dialog.querySelector('.deck-end');
   const nextButton=dialog.querySelector('[data-slide-next]');
   const appendix=dialog.dataset.route==='appendix';
@@ -224,6 +230,9 @@
   const intro=hero.querySelector(':scope > template[data-slide-outline]');
   function titleFrames(container,build){
     const first=frames.length;
+    if(first && container.matches('[data-present-source]')){
+      frames[first-1].nextQuestion=container.querySelector('h2').textContent;
+    }
     build();
     const titles=JSON.parse(container.dataset.slideTitles);
     if(titles.length!==frames.length-first)throw new Error('Slide title count differs from content: '+container.id);
@@ -236,17 +245,26 @@
   frames.forEach((frame,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1}. ${frame.title}`;chooser.append(option);});
   let index=0;let showNotes=false;let closing=false;let ownsFullscreen=false;
   function fit(){
+    // Keep the prompt in reading order on small screens, without squeezing a long slide.
+    if(!bridge.hidden){
+      if(innerWidth<=800 || innerHeight<600)body.append(bridge);
+      else body.after(bridge);
+    }
     body.style.fontSize='';
     body.classList.remove('compact-table');
     body.querySelectorAll('figure').forEach(figure=>{
       const svg=figure.querySelector('svg');
       if(svg){
-        const other=figure.getBoundingClientRect().height-svg.getBoundingClientRect().height;
+        const extra=body.contains(bridge)?bridge.offsetHeight+16:0;
+        const other=figure.getBoundingClientRect().height-svg.getBoundingClientRect().height+extra;
         const style=getComputedStyle(body);
         svg.style.maxHeight=`${Math.max(100,body.clientHeight-other-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-4)}px`;
       }
     });
-    if(window.innerWidth<700)return;
+    if(window.innerWidth<700){
+      dialog.querySelector('.slide-scroll-hint').hidden=body.scrollHeight<=body.clientHeight+2;
+      return;
+    }
     const base=parseFloat(getComputedStyle(body).fontSize);
     for(let size=base;size>=22;size-=1){body.style.fontSize=`${size}px`;if(body.scrollHeight<=body.clientHeight+2 && body.scrollWidth<=body.clientWidth+2)break;}
     if(body.scrollHeight>body.clientHeight+2 && body.querySelector('table'))body.classList.add('compact-table');
@@ -255,6 +273,8 @@
   function address(){const u=new URL(location.href);u.searchParams.set('present','1');u.searchParams.set('slide',String(index+1));history.replaceState(null,'',u);}
   function render(next){
     index=Math.max(0,Math.min(frames.length-1,next));const frame=frames[index];title.textContent=frame.title;phase.textContent=frame.phase;body.replaceChildren(...frame.nodes.map(clean));
+    bridge.hidden=!frame.nextQuestion;
+    bridge.textContent=frame.nextQuestion||'';
     body.scrollTop=0;notes.innerHTML='<h3>Teaching notes</h3>'+frame.notes;notes.scrollTop=0;
     notes.hidden=!showNotes;notesButton.setAttribute('aria-pressed',String(showNotes));chooser.value=String(index);
     counter.textContent=`${index+1} / ${frames.length}`;stage.dataset.slide=String(index+1);stage.dataset.source=frame.source;

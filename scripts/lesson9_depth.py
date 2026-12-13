@@ -125,7 +125,7 @@ def restore(c):
         c['sections'].append(dict(**section(key,title,body),phase=phase))
         c['headlines'][key]=[t for t,_ in visual_frames(Tree(body).root,title)]
     c['brief']='Managers chose whether to adopt replenishment alerts. How much did alerts help, once we account for their different starting conditions? Learn two ways to construct the missing comparison: predict both options for each store, or find comparable stores operating without alerts. Then trace both methods through the same records.'
-    c['scope']=['Define the population and its observed comparison','Calculate adjusted effects using regression and matching','Judge balance before interpreting a matched estimate']
+
     put('ideal-experiment','Define the experiment the observed comparison should emulate',
       block('An observational evaluation begins with the experiment we would like to run',bullets('Specify eligible units, treatment and usual operations','Set the assignment date and outcome window','Choose whose average effect matters','Explain how the observed assignment differs from random allocation'),
         'A target trial is a precise description of the experiment that would answer the decision question. It fixes eligibility, treatment strategies, time zero, follow-up, outcome and effect target before choosing an estimator. A controlled experiment assigns treatment deliberately; a natural experiment uses an external assignment event whose credibility must be argued. Voluntary adoption needs a comparison justified by recorded starting conditions.')+
@@ -219,14 +219,14 @@ def restore(c):
     next(s for s in c['sections'] if s['id']=='calculate')['body']+='<p><a href="lesson-9-appendix.html#calculation">Follow this calculation further →</a></p>'
     c['memo']='For the fifty voluntary-cohort stores, the outcome model estimates a 3.01-point reduction (95% interval 2.39–3.63). The adopter-target estimate is 3.38 points. The propensity matching attempt retains nineteen adopters but worsens urban balance, so its 3.54-point result motivates redesign rather than a separate rollout claim. The location-constrained redesign retains 18 adopters and estimates 2.67 points by matching versus 2.98 by regression for those same adopters. Report its improved measured balance, eight exclusions and reused controls; those checks do not establish absence of unmeasured confounding.'
     c['question']='The propensity attempt gives 3.54 points. Should the memo compare it with the model’s 3.38-point adopter average and present the larger number as stronger evidence?'
-    c['answer']='First use the model average for the same nineteen retained adopters: 3.03 points. Then inspect comparison quality: the propensity attempt worsens urban balance, so a larger estimated reduction does not make its causal evidence stronger. Revise the comparison using starting variables, then reassess balance and the retained target.'
+    c['answer']='Compare the same 19 adopters. Regression gives 3.03 points for those stores. Matching made the groups less alike in location, so the larger number is a weak reason to expand. Match within location and check which stores remain.'
     c['presentation_points']={
       'memo':['All-store model: 3.01 points; current-adopter model: 3.38','Name the stores retained by each matching rule','The propensity attempt needs a better urban comparison'],
       'question':['Does the larger propensity-matching estimate provide stronger evidence?','Which model average belongs beside it?'],
       'answer':['Compare the same nineteen adopters: matching 3.54; model 3.03','Urban balance worsens, so inspect and revise the design','A larger estimate does not establish a better comparison']
     }
     c['headlines']['memo']=['The memo connects each estimate to its population and comparison quality','Does a larger estimate make the matched comparison more convincing?']
-    c['headlines']['decision-brief']=['Regression and matching construct the missing comparison for voluntary adopters']
+
     c['bigger']='Regression and matching make the unobserved alternative concrete in different ways. Regression predicts two outcomes for each target profile; matching supplies observed comparisons from other units. In both methods, the credibility of the comparison and the population weights determine what the estimate can contribute to a decision.'
     c['transfer_points']=['A comparison needs a defined population and assignment argument','Predictions or matches make the missing alternative explicit','Balance and target weights give an estimate its interpretation']
     c['code']=CALCULATIONS

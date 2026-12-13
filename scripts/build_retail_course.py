@@ -11,6 +11,7 @@ from slide_titles import apply_titles
 from skim_titles import add_skim_outline
 from lecture_structure import reorganize
 import student_route as route
+from lesson_questions import SECTIONS, CHECK, NEXT, appendix_questions
 from self_study import STUDY, DECISIONS, example, depth_start
 from practice_notebooks import worked_cells,publish_practice
 
@@ -25,20 +26,26 @@ def publish_lesson(n,result):
         for item in sections: main_points.pop(item['id'],None)
     main_points.update(c.get('presentation_points',{}))
     study=STUDY[n]
-    # A two-part opening uses the course map question first, then the missing information.
-    question=MAP[n-1][0]
-    heading=question if study.follow_up else c['title']
-    topic=c['title'] if study.follow_up else MAP[n-1][2]
-    roadmap=''.join(f'<li><a href="#{s["id"]}">{esc(s["title"])}</a></li>' for s in sections)
-    roadmap=roadmap.replace('<li><a href="#read-data">','<li><a href="#example">Worked example</a></li><li><a href="#read-data">')
-    practice_link='<li><a href="#independent-practice">'
-    roadmap=roadmap.replace(practice_link,'<li><a href="#practice">Quick question</a></li>'+practice_link)
+    heading=MAP[n-1][0]
+    topic=c["title"]
+    questions=SECTIONS[n]
+    assert set(questions)=={s['id'] for s in sections} | {'memo','big-picture'}, n
+    # Build the contents from the very questions displayed in reading order.
+    entries=[('decision-brief',study.follow_up)]
+    for s in sections:
+        key=s['id']
+        if key=='read-data':entries.append(('example',study.example))
+        if key=='independent-practice':entries.append(('practice',route.QUIZ[n][1]))
+        entries.append((key,questions[key]))
+    entries.extend([('check',CHECK[n]),('memo',questions['memo']),
+                    ('big-picture',questions['big-picture']),('finish',NEXT[n])])
+    roadmap=''.join(f'<li><a href="#{key}">{esc(question)}</a></li>' for key,question in entries)
     body=f'''<main id="main" class="student-lesson" data-number="{n}">{route.steps(n)}
     <div class="hero wrap" data-teaching-phase="Business motivation"><p class="eyebrow">Lesson {n} of 10 · {esc(topic)}</p><h1>{esc(heading)}</h1><p class="lead">{esc(study.goal)}</p>
     {presentation_launch()}</div>
     <div class="lesson-layout wrap"><aside class="roadmap"><details><summary>Lesson contents</summary>
-    <ol><li><a href="#decision-brief">The idea</a></li>{roadmap}<li><a href="#check">Check your work</a></li><li><a href="#memo">Your decision</a></li><li><a href="#big-picture">Key takeaway</a></li><li><a href="#finish">What’s next</a></li></ol></details><!--outline--></aside>
-    <article><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(study.follow_up or question)}</h2>{p(study.idea)}</div>'''
+    <ol>{roadmap}</ol></details><!--outline--></aside>
+    <article><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(study.follow_up)}</h2>{p(study.idea)}</div>'''
     body+=depth_start(n,'method')+f'<div class="case-background">{p(c["inherited"],c["brief"])}</div>'
     for s in sections:
         if s['id']=='read-data':
@@ -46,17 +53,17 @@ def publish_lesson(n,result):
         if s['id']=='independent-practice':
             body+='</details>'+route.practice(n)
         content=route.exercise(n,s['body']) if s['id']=='independent-practice' else s['body']
-        body+=f'<section class="lesson-step" data-present-source data-teaching-phase="{s["phase"]}" id="{s["id"]}"><h2>{esc(s["title"])}</h2><p class="lecture-phase">{s["phase"]}</p>{content}</section>'
+        body+=f'<section class="lesson-step" data-present-source data-teaching-phase="{s["phase"]}" id="{s["id"]}"><h2>{esc(questions[s["id"]])}</h2><p class="lecture-phase">{s["phase"]}</p>{content}</section>'
     body+=route.self_check(n,c['practice_criteria'])
     if n==9:
         body+='<details class="method-sources"><summary>Sources for the matching method</summary><p>The score uses the documented inverse penalty setting in <a href="https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html">scikit-learn LogisticRegression</a>. For why ordinary bootstrap inference can fail for fixed-neighbor matching, see <a href="https://www.nber.org/papers/t0325">Abadie and Imbens, On the Failure of the Bootstrap for Matching Estimators</a>.</p></details>'
-    body+=f'<section class="lesson-step" id="memo"><h2>Your decision</h2><div class="memo">{p(DECISIONS[n][0])}</div><aside class="check"><h3>What would you do?</h3>{p(DECISIONS[n][1])}<details><summary>Compare your reasoning</summary><div>{p(c["answer"],c["memo"])}</div></details></aside></section>'
-    body+=f'<section class="lesson-step" id="big-picture"><h2>Key takeaway</h2>{p(study.takeaway)}<details><summary>Compare with the simulated result</summary><div>{p(c["truth"],c["bigger"])}</div></details></section>{route.finish(n)}</article></div></main>'
+    body+=f'<section class="lesson-step" id="memo"><h2>{esc(questions["memo"])}</h2><div class="memo">{p(DECISIONS[n][0])}</div><aside class="check"><h3>Your decision</h3>{outline(main_points["question"])}{p(DECISIONS[n][1])}<details><summary>Compare your reasoning</summary><div>{p(c["answer"],c["memo"])}</div></details></aside></section>'
+    body+=f'<section class="lesson-step" id="big-picture"><h2>{esc(questions["big-picture"])}</h2>{p(study.takeaway)}<details><summary>Compare with the simulated result</summary><div>{p(c["truth"],c["bigger"])}</div></details></section>{route.finish(n)}</article></div></main>'
     body=body.replace('class="lesson-step" id="memo"','class="lesson-step" data-present-source data-teaching-phase="Decision and synthesis" id="memo"').replace('class="lesson-step" id="big-picture"','class="lesson-step" data-present-source data-teaching-phase="Synthesis" id="big-picture"')
     body=annotate_sections(body,main_points)
     body=body.replace('<p class="lead">',outline(c['scope'])+'<p class="lead">',1)
     body=body.replace('</h2>','</h2>'+outline(main_points['brief']),1)
-    body=body.replace('<h3>What would you do?</h3>','<h3>What would you do?</h3>'+outline(main_points['question']))
+
     body=body.replace('<summary>Compare your reasoning</summary>','<summary>Compare your reasoning</summary>'+outline(main_points['answer'],'answer'))
     body=body.replace('<summary>Compare with the simulated result</summary>','<summary>Compare with the simulated result</summary>'+outline(main_points['truth'],'answer'))
     body=apply_titles(body,n,titles=c['headlines'])
@@ -74,6 +81,7 @@ def publish_lesson(n,result):
     app=app.replace('<section data-present-source id="generation">',c.get('appendix_extra','')+'<section data-present-source id="generation">')
     app=app.replace('<section id=','<section data-present-source id=')
     app=app.replace('</div></main>','<details class="coverage-info"><summary>Original slide coverage</summary>'+c.get('coverage','')+'</details></div></main>')
+    app=appendix_questions(n,app)
     app=annotate_sections(app,{**appendix_points,**EXTRA_POINTS})
     app=app.replace('<p class="lead">',outline([c['stage'],'Reproduce the model, calculation, and decision'])+'<p class="lead">',1)
     app=app.replace('<summary>Inspect the numerical mechanism</summary>','<summary>Inspect the numerical mechanism</summary>'+outline(GENERATION_REVEAL,'answer'))

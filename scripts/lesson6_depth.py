@@ -292,7 +292,7 @@ def restore(c):
         'Reliable forecasting answers where problems are likely to arise. Whether replenishment alerts reduce those problems is a separate question about the response. The next lesson tests that response using random assignment. Carry the forecast contract and monitoring record forward so prediction and intervention evaluation remain connected.'))
     c['memo']=f"Use {r['selected']} selected by common rolling validation. Its final RMSE is {r['rmse']:.3f} points versus {r['baseline_rmse']:.3f} for the mean-rate benchmark. Freeze the weekly input contract, allocate review capacity, and evaluate whether the subsequent alert action improves outcomes."
     c['question']='The quadratic model lowers training RMSE but raises validation RMSE. Which rule should operations choose under the stated criterion?'
-    c['answer']='Choose the additive model by its lower rolling-validation RMSE, refit it on development rows, and evaluate that frozen procedure on the final period. Extra terms earning a better training fit is not sufficient evidence of better forecasts.'
+    c['answer']='Choose the straight-line model. It made smaller errors on weeks it had yet to see. Refit on the development weeks and lock the rule. Looking at the final weeks to choose a model would spoil the independent check.'
     c['code']=CALCULATIONS
     c['technical']=[
       'Use 150 stores and target weeks 3–16. Five inputs are available before each target week. Development ends at week 13; validation windows 8–9, 10–11, and 12–13 follow training windows ending at 7, 9, and 11. Final target weeks are 14–16. All candidates use the same held-out rows.',

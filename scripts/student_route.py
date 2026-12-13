@@ -3,6 +3,7 @@ from retail_ui import esc
 from theory_content import TITLES
 from retail_content import MAP
 from self_study import STUDY, EXERCISES
+from lesson_questions import CHECK, NEXT
 
 CHECKPOINT = {
     3: ('Measurement and audit memo', 'Write a one-page memo explaining the measurement, data repairs and audit plan.'),
@@ -49,65 +50,65 @@ def steps(n):
 # Format: short scenario, question, choices with feedback, correct index, worked solution, review anchor.
 QUIZ = {
     1: ('Next month, A reports 4 stockouts in 20 product-days and B reports 8 in 80.',
-        'What was the overall stockout rate?',
+        'What is the new rate across both stores?',
         [('15%', 'That gives each store equal weight. Try counting each product-day equally.'),
          ('12%', 'You counted each product-day once. The stores missed their 10% target this time.'),
          ('10%', 'That’s B’s rate. Add A’s stockouts and product-days too.')], 1,
         'There were 4 + 8 = 12 stockouts in 20 + 80 = 100 product-days. That’s 12%, above the 10% target. Averaging A’s 20% and B’s 10% gives 15%, the average of the two store rates.', 'reasoning-worked'),
-    2: ('Among 100 deliveries, 40 are slow and 60 are quick. Stockouts occur after 8 slow deliveries and 6 quick ones.',
-        'What is the stockout rate among slow deliveries?',
+    2: ('Of 100 deliveries, 40 were slow and 60 were quick. Stockouts followed 8 slow deliveries and 6 quick ones.',
+        'How often did a stockout follow a slow delivery?',
         [('8%', 'That is the share of all deliveries that are both slow and followed by a stockout.'),
          ('14%', 'That is the overall rate across both groups. Restrict the denominator to slow deliveries.'),
          ('20%', 'The question limits the comparison to the 40 slow deliveries.')], 2,
-        'Of 40 slow deliveries, 8 have a stockout. Dividing 8 by 40 gives 20%. A difference between delivery groups alone cannot establish cause.', 'reasoning-foundations'),
-    3: ('Plan an audit of independent stores. The standard deviation is 4 percentage points. Use 1.96 for a 95% normal interval and aim for a margin of at most 2 points.',
-        'How many stores should you audit?',
+        'The slow group had 8 ÷ 40 = 20%, the quick group 6 ÷ 60 = 10%. Start by investigating slow deliveries, but check what else differs before blaming the delay.', 'reasoning-foundations'),
+    3: ('The standard deviation is now 4 percentage points. Use 1.96 for 95% confidence and a two-point margin. Each independent visit costs 25 currency units.',
+        'How many stores do you need now?',
         [('16', 'You rounded the required sample size upward to meet the target.'),
          ('15', 'Rounding down leaves a margin slightly above 2 points.'),
          ('4', 'The margin depends on the square root of the sample size. Square the ratio before rounding.')], 0,
         'The required size is at least (1.96 × 4 ÷ 2)² = 15.3664. Round up to 16 stores. At 25 CU per store, the audit costs 400 CU.', 'reasoning-worked'),
-    4: ('A fitted line predicts 8% stockouts for a store. The actual rate is 11%.',
-        'What is the residual for this store?',
+    4: ('A second store records 11% stockouts. The line predicts 8%.',
+        'How far above or below the line is this store?',
         [('−3 percentage points', 'The subtraction is reversed. A higher observation than prediction gives a positive residual.'),
          ('+3 percentage points', 'The store is 3 points above the fitted line.'),
          ('+37.5 percentage points', '37.5% is a relative increase over 8%. A residual uses the original scale.')], 1,
         'Subtract the fitted value from the observation. The difference is 11% − 8% = 3 percentage points. This compares one store with its fitted prediction.', 'residual-patterns'),
-    5: ('In a fitted model, delivery time has slope 1.2 points per day. The coefficient on delivery time multiplied by the urban indicator is −0.4. Urban stores have indicator 1.',
-        'Holding the other predictors fixed, what is the urban slope?',
+    5: ('A different model gives nonurban stores a slope of 1.2 points per day. For city stores the interaction is −0.4.',
+        'What is the city slope if the adjustment is negative?',
         [('1.2 points per day', 'That is the slope when the indicator is zero.'),
          ('−0.4 points per day', 'That term is the difference between the two slopes.'),
          ('0.8 points per day', 'You included both the reference slope and the urban difference.')], 2,
-        'For an urban store, add 1.2 and −0.4 × 1 to get 0.8 points per day. For a nonurban store, the interaction contributes zero.', 'reasoning-worked'),
-    6: ('Two forecasts are frozen before the test period. The team can review five stores in each of three weeks.',
-        'How can you compare the queues fairly?',
+        'Add the signed adjustment. The city slope is 1.2 − 0.4 = 0.8 points per extra day. Outside the city the slope stays at 1.2.', 'reasoning-worked'),
+    6: ('You have five visits a week for three weeks. Both forecasting rules are fixed before the test.',
+        'How should you compare the two lists?',
         [('Compare observed stockout days in each model’s top five every week.', 'The comparison uses the same dates and capacity for each model.'),
          ('Use the five highest forecasts over all three weeks.', 'That uses five slots in total and can concentrate work in just one week.'),
          ('Retune both models on these three weeks.', 'That would reuse the test outcomes to choose the models.')], 0,
-        'Use 15 review slots for each model, five per week. The total observed burden captured tells you about prioritisation. Prevented harm needs separate evidence about the intervention.', 'reasoning-worked'),
-    7: ('An alert offer is randomised. Some stores offered alerts never use them. Outcomes are recorded for every store.',
-        'Which comparison estimates the effect of offering alerts?',
+        'Compare five stores per week for three weeks. That gives each rule 15 slots. A good list locates more stockout days. We need a separate test to find out how many we could prevent.', 'reasoning-worked'),
+    7: ('A lottery picks stores to receive alerts. Some ignore them. You have results for every store.',
+        'Who counts when you test the offer?',
         [('Users versus all other stores', 'Stores choose whether to use the alerts. That choice may reflect their initial risk.'),
          ('All stores offered alerts versus all stores assigned to no offer', 'Keeping each store in its assigned group preserves the randomised comparison.'),
          ('Users versus stores that declined', 'Both groups received the offer and may differ in their reasons for using it.')], 1,
         'Compare outcomes by original assignment, including stores that declined. This estimates the effect of the offer. The effect of actually using alerts needs additional assumptions.', 'reasoning-worked'),
-    8: ('Workload W and unrecorded ability U each influence both coaching D and performance Y. Neither is caused by coaching.',
-        'Which path remains open after controlling for workload?',
+    8: ('Workload W and unrecorded ability U each affect coaching D and performance Y. Both come before coaching.',
+        'Which path stays open if you adjust for workload?',
         [('D ← W → Y', 'Conditioning on the common cause W blocks this path.'),
          ('Neither path', 'Workload only blocks the path that passes through workload.'),
          ('D ← U → Y', 'Unrecorded ability is still a common cause of coaching and performance.')], 2,
         'Adjusting for W leaves the path through U open. A randomised coaching offer could identify the effect of an offer. A good fit alone cannot remove this concern.', 'reasoning-foundations'),
-    9: ('Four adopters are matched to the same comparison store. Each pair receives the same weight.',
-        'How many distinct control outcomes do these four pairs provide?',
-        [('One', 'The same observation appears four times and carries all the control weight.'),
+    9: ('Four stores using alerts all match to the same store without alerts. Each pair has equal weight.',
+        'How many distinct control outcomes do you have?',
+        [('One', 'One store provides the comparison for all four adopters.'),
          ('Four', 'There are four comparisons, but they reuse the very same outcome.'),
          ('Five', 'The other four stores are adopters. Count unique controls only.')], 0,
-        'One control supplies all four comparisons. Treating its four appearances as independent understates the dependence. Report reuse and check balance before interpreting outcomes.', 'reasoning-worked'),
-    10: ('Stockouts fall from 16% to 10% in adopting stores and from 12% to 10% in comparison stores.',
-         'Under parallel untreated trends, what reduction is attributable to the rollout?',
+        'One control supplies all four comparisons. Treating four appearances as independent makes the estimate look too precise. Report reuse and check balance before interpreting outcomes.', 'reasoning-worked'),
+    10: ('Stockouts fell from 16% to 10% in stores adopting alerts and from 12% to 10% elsewhere. Assume parallel trends.',
+        'Both groups ended at 10%. How much did alerts help?',
          [('6 percentage points', 'This is the full drop among adopters. Subtract the improvement among comparisons.'),
           ('4 percentage points', 'You removed the two-point reduction also seen in the comparison group.'),
           ('0 percentage points', 'Equal final rates miss the different starting levels.')], 1,
-         'The adopter reduction is 6 points. Comparisons improve by 2 points. Subtracting gives a 4-point reduction, equivalent to a signed change in the rate of −4 points.', 'reasoning-worked'),
+         'The alert stores improved by 6 points and the comparison stores by 2. The extra improvement was 4 points. Comparing only the final 10% rates would miss it.', 'reasoning-worked'),
 }
 
 
@@ -119,12 +120,12 @@ def practice(n):
         for i,(label,feedback) in enumerate(choices))
     return f'''<aside class="quick-study" id="practice" tabindex="-1" aria-labelledby="practice-title">
     <p class="eyebrow">Lesson {n} · Practice</p>
-    <h2 id="practice-title">Quick question</h2>
-    <p>{esc(scenario)}</p>
-    <fieldset><legend>{esc(question)}</legend>{options}</fieldset>
+    <h2 id="practice-title">{esc(question)}</h2>
+    <p id="practice-scenario">{esc(scenario)}</p>
+    <fieldset aria-labelledby="practice-title" aria-describedby="practice-scenario">{options}</fieldset>
     <p class="reply" role="status" aria-live="polite"></p>
     <details class="hint"><summary>Hint</summary><p>{esc(STUDY[n].hint)}</p></details>
-    <details class="worked-answer"><summary>Show the worked answer</summary><p>{esc(solution)}</p></details>
+    <details class="worked-answer"><summary>Worked answer</summary><p>{esc(solution)}</p></details>
     <nav class="action-row" aria-label="After the question"><a class="button" href="#independent-practice">Try it yourself ↓</a>
     <a href="#example">Review the example</a><button type="button" class="reset-quiz" hidden>Try again</button></nav>
     </aside>'''
@@ -153,6 +154,8 @@ def self_check(n,criteria):
         parts[0]='134.282 ÷ 87.715 ≈ 1.531 points per day, matching the nonurban slope. For an urban store, add 0.228 to get 1.759 points per day.'
         parts[1]='The variance of the sum is 0.01471 + 0.02593 − 0.02965 = 0.01099. Its square root is about 0.105. The covariance accounts for how the two estimates move together.'
     elif n==6:
+        parts[0]='With 15 review slots, the forecast finds 352 − 305 = 47 more stockout days. Its typical error is also smaller (2.96 versus 4.16 points).'
+        parts[1]='Finding a problem does not tell us whether a visit will help. Randomly assign eligible stores to a visit or usual practice. Compare later stockouts by original assignment.'
         parts[2]='Rank tomorrow’s cases using only information available today. Count events among each rule’s top five. To test whether review helps, randomly assign eligible teams to the review policy or usual practice and compare outcomes.'
     elif n==7:
         parts[0]='The offered mean is 9.6 + 0.2 × the missing mean, in percent. Subtract it from 15. The reduction ranges from −14.6 to 5.4 points. With the narrower assumptions it ranges from 1.4 to 3.0 points.'
@@ -169,11 +172,11 @@ def self_check(n,criteria):
              9:'Recreate the matches using delivery time, urban status and baseline rate. Match within urban status with replacement, allowing a distance of 0.2 standard deviations of the fitted log odds.'}
     extra=f'<p>{esc(rebuild[n])}</p>' if n in rebuild else ''
     return f'''<aside id="check" class="study-check" tabindex="-1">
-    <p class="eyebrow">Lesson {n} · Exercise</p><h2>Check your work</h2>
+    <h2>{esc(CHECK[n])}</h2>
     
-    <details data-exercise-answer><summary>Compare your answer</summary><div class="solution-copy"><ol>{feedback}</ol></div></details>
-    <nav class="action-row" aria-label="After self-check"><a class="button" href="#memo">Make your decision ↓</a>
-    <a href="#independent-practice" data-retry>Try the exercise again</a></nav>
+    <details data-exercise-answer><summary>Check answers</summary><div class="solution-copy"><ol>{feedback}</ol></div></details>
+    <nav class="action-row" aria-label="After self-check"><a class="button" href="#memo">Decide ↓</a>
+    <a href="#independent-practice" data-retry>Try again</a></nav>
     <details class="extra-files"><summary>Practise in Python</summary>{extra}{files(n)}</details></aside>'''
 
 
@@ -181,16 +184,15 @@ def finish(n):
     previous=f'<a href="lesson-{n-1}.html">← Lesson {n-1}</a>' if n>1 else ''
     url,label=next_step(n)
     if n in CHECKPOINT:
-        title,task=CHECKPOINT[n]
-        heading=f'Assignment · {title}'
+        eyebrow=f'Assignment · {CHECKPOINT[n][0]}'
         alternative=(f'<a href="lesson-{n+1}.html">Continue to Lesson {n+1} →</a>'
                      if n<10 else '<a href="index.html#learning-map">Back to the course map</a>')
     else:
-        heading=f'Up next · {TITLES[n+1]}'
-        task=MAP[n][0]
+        eyebrow=f'Up next · Lesson {n+1}'
         alternative='<a href="#practice">Return to practice</a>'
     return f'''<section id="finish" tabindex="-1" class="finish-panel">
-    <p class="eyebrow">Next step</p><h2>{esc(heading)}</h2><p>{esc(task)}</p>
+    <p class="eyebrow">{esc(eyebrow)}</p>
+    <h2>{esc(NEXT[n])}</h2>
     <nav class="action-row" aria-label="Continue the course">
     <a class="button" data-onward href="{url}">{label} →</a>{alternative}</nav></section>
     <nav class="route-foot" aria-label="Review and further study">

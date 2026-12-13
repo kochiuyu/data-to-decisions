@@ -2,14 +2,6 @@
   {
     "lesson": 1,
     "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "Out of how many days?",
-    "title": "Store A ran out on a larger share of days"
-  },
-  {
-    "lesson": 1,
-    "appendix": false,
     "section": "evidence",
     "index": 1,
     "old": "Choose data sources that capture the operating question",
@@ -146,14 +138,6 @@
   {
     "lesson": 2,
     "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "Where should limited review effort go first?",
-    "title": "Review priorities depend on both typical outcomes and unusually high burdens"
-  },
-  {
-    "lesson": 2,
-    "appendix": false,
     "section": "reasoning-foundations",
     "index": 0,
     "old": "Begin probability with one countable set of opportunities",
@@ -238,14 +222,6 @@
     "index": 1,
     "old": "Do these different summaries describe the same underlying stores?",
     "title": "Different summaries describe the same hundred and fifty baseline stores"
-  },
-  {
-    "lesson": 3,
-    "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "Is a sample audit informative enough to justify action?",
-    "title": "An audit supports action when its uncertainty resolves the decision threshold"
   },
   {
     "lesson": 3,
@@ -362,14 +338,6 @@
   {
     "lesson": 4,
     "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "How does operating risk vary with delivery time?",
-    "title": "Delivery time provides a measurable starting comparison for operating risk"
-  },
-  {
-    "lesson": 4,
-    "appendix": false,
     "section": "reasoning-foundations",
     "index": 1,
     "old": "Compare candidate losses before declaring the least-squares solution",
@@ -474,14 +442,6 @@
   {
     "lesson": 5,
     "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "How can we compare stores with different operating conditions?",
-    "title": "Including operating conditions makes the comparison conditional on those measured differences"
-  },
-  {
-    "lesson": 5,
-    "appendix": false,
     "section": "act",
     "index": 0,
     "old": "Use the baseline comparison to design a testable operating review",
@@ -518,14 +478,6 @@
     "index": 1,
     "old": "Does the richer model reflect the case's operating mechanism?",
     "title": "A real interaction need not be statistically significant in every sample"
-  },
-  {
-    "lesson": 6,
-    "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "Which stores will need attention next week?",
-    "title": "Forecasts rank next week's review needs using information available today"
   },
   {
     "lesson": 6,
@@ -586,14 +538,6 @@
   {
     "lesson": 7,
     "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "Do alerts improve service enough to cover their cost?",
-    "title": "Alerts justify spending only when their causal benefit covers their cost"
-  },
-  {
-    "lesson": 7,
-    "appendix": false,
     "section": "reasoning-worked",
     "index": 1,
     "old": "State what the missing outcomes would need to look like",
@@ -622,14 +566,6 @@
     "index": 1,
     "old": "How close is the pilot estimate to its known expected effect?",
     "title": "Assignment and outcome variation separate the pilot estimate from its expected effect"
-  },
-  {
-    "lesson": 8,
-    "appendix": false,
-    "section": "decision-brief",
-    "index": 0,
-    "old": "What can voluntary adoption tell us about effectiveness?",
-    "title": "Voluntary adoption mixes the alert effect with differences in who adopts"
   },
   {
     "lesson": 8,
