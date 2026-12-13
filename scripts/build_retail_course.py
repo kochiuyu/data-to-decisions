@@ -25,16 +25,20 @@ def publish_lesson(n,result):
         for item in sections: main_points.pop(item['id'],None)
     main_points.update(c.get('presentation_points',{}))
     study=STUDY[n]
+    # A two-part opening uses the course map question first, then the missing information.
+    question=MAP[n-1][0]
+    heading=question if study.follow_up else c['title']
+    topic=c['title'] if study.follow_up else MAP[n-1][2]
     roadmap=''.join(f'<li><a href="#{s["id"]}">{esc(s["title"])}</a></li>' for s in sections)
     roadmap=roadmap.replace('<li><a href="#read-data">','<li><a href="#example">Worked example</a></li><li><a href="#read-data">')
     practice_link='<li><a href="#independent-practice">'
     roadmap=roadmap.replace(practice_link,'<li><a href="#practice">Quick question</a></li>'+practice_link)
     body=f'''<main id="main" class="student-lesson" data-number="{n}">{route.steps(n)}
-    <div class="hero wrap" data-teaching-phase="Business motivation"><p class="eyebrow">Lesson {n} of 10 · {esc(MAP[n-1][2])}</p><h1>{esc(c["title"])}</h1><p class="lead">{esc(study.goal)}</p>
+    <div class="hero wrap" data-teaching-phase="Business motivation"><p class="eyebrow">Lesson {n} of 10 · {esc(topic)}</p><h1>{esc(heading)}</h1><p class="lead">{esc(study.goal)}</p>
     {presentation_launch()}</div>
     <div class="lesson-layout wrap"><aside class="roadmap"><details><summary>Lesson contents</summary>
     <ol><li><a href="#decision-brief">The idea</a></li>{roadmap}<li><a href="#check">Check your work</a></li><li><a href="#memo">Your decision</a></li><li><a href="#big-picture">Key takeaway</a></li><li><a href="#finish">What’s next</a></li></ol></details><!--outline--></aside>
-    <article><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(MAP[n-1][0])}</h2>{p(study.idea)}</div>'''
+    <article><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(study.follow_up or question)}</h2>{p(study.idea)}</div>'''
     body+=depth_start(n,'method')+f'<div class="case-background">{p(c["inherited"],c["brief"])}</div>'
     for s in sections:
         if s['id']=='read-data':

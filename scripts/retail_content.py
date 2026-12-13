@@ -2,7 +2,7 @@
 from retail_ui import p,table,formula,chart,section,step_link
 
 MAP = [
-('Which reported stockouts are real?','Measurement and data quality','Understand the problem'),
+('Which store ran out of milk more often?','Measurement and data quality','Understand the problem'),
 ('Where is the problem concentrated?','Distributions and comparisons','Understand the problem'),
 ('How confident are we about its size?','Sampling and intervals','Understand the problem'),
 ('How does risk vary with delivery time?','Simple regression','Anticipate next week'),
@@ -23,8 +23,8 @@ def lesson(n,r):
     if n==1:
         e=r['worked']
         return basics(n,'Baseline · weeks 1–8 · all 150 stores',
-        'The chain wants fewer empty shelves without paying for unnecessary inventory. Our first job is to establish what the operating reports actually measure.',
-        'The operations director is considering replenishment alerts: a weekly message that asks a store to review low-stock products and bring forward replenishment. Before funding a trial, the director asks how much of the current stockout problem is real. The export has duplicated records, blank counts, and impossible values. The immediate deliverable is a reconciled store-week file with one consistent stockout measure. This file will become the baseline used throughout the course.',[
+        'Now imagine making that choice across 150 stores and 20 products. Empty shelves can cost sales. Keeping extra stock costs money too.',
+        'The retailer could pay for weekly alerts that tell stores when to reorder. To judge whether the alerts help, we first need to know how often products run out today. Some stores appear twice for the same week. Other reports have blank or impossible counts. We’ll check those records and use the corrected rate as our starting point throughout the course.',[
         section('read-data','Begin with the shelf opportunity',p(
             'Each store follows the same 20 products over seven days. That creates 140 scheduled product-days per store-week. One stockout product-day means one of those products was unavailable on that day. It is a count of shelf availability, not a count of customers or units of lost sales.',
             'The key is the pair store_id and week. A store appears in several weeks, and a week contains many stores. Read the rows below as repeated observations on stores. This distinction will matter again when we estimate uncertainty and evaluate an alert policy assigned to whole stores.')+
@@ -42,10 +42,10 @@ def lesson(n,r):
         section('act','Create the first entry in the decision memo',p(
             'Hand over the reconciled file together with its key, rate definition, and repair log. The next analyst should be able to join store attributes to it without multiplying rows. The store table has one row per store; the weekly table has one row per store-week. A many-to-one join is the intended operation.',
             'The director can now ask where the problem is concentrated. A chain-wide percentage establishes scale, but the next spending decision will depend on which stores face the largest operational burden. We carry the repaired rows into Lesson 2 rather than starting with a new dataset.'))],
-        f"Baseline established: {r['clean']:,} store-weeks, a fixed denominator of 140 product-days, and a stockout rate of {f(r['rate'])}%. Use this reconciled file for comparisons; retain the source and repair log with it.",
+        f"The {r['clean']:,} verified weekly reports put the chain at {f(r['rate'])}%, above its 10% target. Keep those reports and the record of corrections so we can see which stores need help.",
         'A useful business metric is an agreement about what is counted, over which opportunities, and for which decision. Making those choices visible lets several teams use the same evidence. Here the agreement turns a messy export into the common starting point for every subsequent lesson.',
         'A blank stockout count appears in a week with 140 scheduled product-days. What enters the rate calculation?',
-        'Recover the count from the ledger before calculating the rate. A blank is unresolved information; the denominator is still 140. The recovered count and the reason for repair stay in the log.',
+        'No. A blank means we don’t know. Adding 140 product-days with zero stockouts would make the chain look better without evidence. Check the store’s records, then add the verified count and its 140 product-days together. If the count stays unknown, flag the gap and report which weeks the rate covers.',
         'The export was created by adding 12 duplicate rows, eight blank counts, and four negative counts to the baseline. Reconciliation recovers the original 1,200 store-weeks exactly.',
         ['The observation key is (store_id, week). Counts must lie between zero and exposure. The 20-product monitoring basket is held fixed at every store, so weekly exposure is 20 × 7 = 140.',
          'After de-duplication, the repair ledger joins one-to-one on the key. Only flagged counts are replaced. The cleaned records are then checked against the source ledger and sorted into a stable order.',

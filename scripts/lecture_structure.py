@@ -57,7 +57,7 @@ APPLICATION_ORDER = {
 }
 
 SCOPE = {
-1:['Define observations, variables, keys, and measurement scales','Prepare and combine records reproducibly','Apply the workflow to the stockout baseline'],
+1:['You can visit one store today to help keep milk on the shelf','Store A reported 2 days without milk. Store B reported 3.','Which store ran out of milk more often?'],
 2:['Describe centre, spread, shape, and conditional relationships','Choose summaries and displays for the question','Apply them to the distribution of store performance'],
 3:['Distinguish parameters, estimates, and sampling distributions','Build intervals, tests, and resampling procedures','Apply inference to the shelf audit'],
 4:['Define OLS, slopes, fitted values, and residuals','Evaluate fit and interpret alternative functional forms','Apply regression to delivery time and stockouts'],
@@ -70,7 +70,7 @@ SCOPE = {
 }
 
 MOTIVATION = {
-1:['How much of the reported service problem is real?','A credible decision needs a well-defined measure'],
+1:['Out of how many days?','Store A ran out on 2 of 10 days (20%)','Store B ran out on 3 of 40 days (7.5%)','Visit A first to investigate the higher rate'],
 2:['Where should limited review effort go first?','An average alone cannot locate the problem'],
 3:['Is a sample audit informative enough to justify action?','The estimate needs a measure of precision'],
 4:['How does operating risk vary with delivery time?','We need a relationship we can describe and calculate'],
@@ -83,7 +83,7 @@ MOTIVATION = {
 }
 
 OPENERS = {
-1:'Measurement definitions determine what a dataset can tell us',
+1:'A higher count can send you to the wrong store',
 2:'Distributions show how outcomes vary across observations',
 3:'Inference quantifies what a sample tells us about a population',
 4:'Regression summarizes how expected outcomes vary with predictors',
@@ -96,9 +96,9 @@ OPENERS = {
 }
 
 TRANSFER = {
-1:('Good analysis starts with a reproducible measurement contract',
- ['Define the unit, variable, key, and exposure','Validate each transformation against that definition','Carry provenance and reporting coverage into the result'],
- 'The transferable method is to turn a question into a measurement contract and a reproducible preparation workflow. It applies to transactions, staffing, customers, and repeated organizational records. Define what a row represents, preserve the denominator, and validate each reshape, join, and aggregation before interpreting a result.'),
+1:('A fair comparison starts with what you count',
+ ['Ask how many days each store checked','Count each product in each store once per day','Check blanks and duplicates before choosing where to visit'],
+ 'The same question applies to late deliveries, returned orders and missed appointments. For example, a busy branch may have more returns simply because it sells more items. Compare returns per item sold over the same period. Check that every sale still counts once after you combine the records.'),
 2:('A distribution explains what an average leaves hidden',
  ['Read centre, spread, shape, and sample size together','Use comparable denominators for group summaries','Distinguish description, prediction, and causal explanation'],
  'The same descriptive tools apply to costs, processing times, customer demand, and service quality. A single average does not show where variation or extreme outcomes occur. Choose a distributional summary and a conditional comparison that answer the question, then use their definitions consistently when allocating attention.'),

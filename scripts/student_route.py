@@ -48,12 +48,12 @@ def steps(n):
 # Each choice gets a specific explanation. The complete solution is also readable without JS.
 # Format: short scenario, question, choices with feedback, correct index, worked solution, review anchor.
 QUIZ = {
-    1: ('Store A records 4 stockouts in 20 product-days. Store B records 8 in 80 product-days.',
-        'What share of all product-days had a stockout?',
-        [('15%', 'That gives each store equal weight. The question asks about product-days.'),
-         ('12%', 'You counted each product-day once. Store B contributes 80 of the 100 product-days.'),
-         ('10%', 'That is the rate for Store B alone. Include Store A as well.')], 1,
-        'Pool the 12 stockouts across 100 product-days to get 12%. Averaging the store rates of 20% and 10% gives 15%, the rate for the average store.', 'reasoning-worked'),
+    1: ('Next month, A reports 4 stockouts in 20 product-days and B reports 8 in 80.',
+        'What was the overall stockout rate?',
+        [('15%', 'That gives each store equal weight. Try counting each product-day equally.'),
+         ('12%', 'You counted each product-day once. The stores missed their 10% target this time.'),
+         ('10%', 'That’s B’s rate. Add A’s stockouts and product-days too.')], 1,
+        'There were 4 + 8 = 12 stockouts in 20 + 80 = 100 product-days. That’s 12%, above the 10% target. Averaging A’s 20% and B’s 10% gives 15%, the average of the two store rates.', 'reasoning-worked'),
     2: ('Among 100 deliveries, 40 are slow and 60 are quick. Stockouts occur after 8 slow deliveries and 6 quick ones.',
         'What is the stockout rate among slow deliveries?',
         [('8%', 'That is the share of all deliveries that are both slow and followed by a stockout.'),

@@ -14,20 +14,22 @@ class Lesson(NamedTuple):
     theory: str
     case: str
     takeaway: str
+    follow_up: str = ''
 
 
 STUDY = {
     1: Lesson(
-        'Calculate the share of days a product was out of stock, even when stores report different numbers of days.',
-        'One product on one day counts as one opportunity. Count each opportunity once. A blank means the count is unknown, so check the source before including that row.',
-        'How often was a product unavailable?',
-        'Store A had 2 stockouts in 10 product-days. Store B had 3 in 40.',
+        'You can visit one store today to help prevent empty shelves. Store A reported 2 days without milk. Store B reported 3. Would you pick B?',
+        'A ran out on 2 of 10 days (20%). B ran out on 3 of 40 (7.5%). Visit A first. Its rate was higher.',
+        'Did the stores keep stockouts at or below 10% overall?',
+        'One product in one store on one day is a product-day. If it’s unavailable, that’s a stockout.',
         '(2 + 3) ÷ (10 + 40) = 5 ÷ 50 = 10%',
-        'Five of the 50 product-days had a stockout. Averaging the two store percentages gives each store equal weight, even though B contributed four times as many days.',
-        'Add the stockout counts. Then add all the product-days. Which of those totals goes on the bottom?',
+        'Yes. Milk was missing on 5 of 50 checks. B’s 40 checks carry four times the weight of A’s 10.',
+        'How many stockouts did both stores report? How many product-days did they check altogether?',
         'Measurement, sampling and data cleaning',
         'How the retailer checked 1,200 store-weeks',
-        'Choose what counts as one observation before you average. The average store and the average product-day can tell different stories.'),
+        'When a count looks high, ask “Out of how many?” The answer can change which store you visit.',
+        follow_up='Out of how many days?'),
     2: Lesson(
         'Find the stockout rate within a group and explain why it can differ from the overall rate.',
         'A distribution shows how often each outcome occurs. When a question says “among”, first narrow the data to that group. A conditional probability is the share with the outcome inside that group.',
@@ -155,11 +157,11 @@ class Exercise(NamedTuple):
 
 EXERCISES = {
     1: Exercise(
-        'A reports 10 stockouts in 100 product-days. B has 50 days and a blank count. C reports either 8 or 12 stockouts for the same 40 days.',
-        'Find both rates for A and C together. What are the lowest and highest possible rates including B?',
-        'What goes wrong if you enter zero for B and add both reports for C?',
+        'A reports 10 stockouts in 100 product-days. B’s count is blank for 50 product-days. C reports both 8 and 12 for the same 40 product-days.',
+        'Calculate the combined rate for A and C both ways. What range is possible including B?',
+        'Why is it risky to enter zero for B and count C twice?',
         'Two clinics record 4 failures in 20 visits and 9 in 180. Compare the rate per visit with the average of the two clinic rates.',
-        'Use 140 days for A and C together. For all 190 days, try both extremes for B. For the clinics, calculate once by pooling visits and once by weighting each clinic equally.'),
+        'A and C cover 140 product-days. B’s blank means we don’t know the count. Try 0 and 50 to find the extremes. For the clinics, compare counting each visit equally with counting each clinic equally.'),
     2: Exercise(
         'Short deliveries account for 6 stockouts in 60 product-days. Long deliveries account for 12 in 40.',
         'Calculate both group rates and the overall rate. Can you recover the overall rate by weighting the groups?',
@@ -219,7 +221,7 @@ EXERCISES = {
 
 # Evidence is visible before students make a decision. The original memo follows the reveal.
 DECISIONS = {
-    1: ('The cleaned file has 1,200 store-weeks. Each covers 20 products for seven days. The overall stockout rate is 12.74%.', 'Another store reports a blank count. Can you include that week in the rate?'),
+    1: ('The chain’s stockout rate is 12.74%, above its 10% limit.', 'A weekly report lists 140 product-days but leaves stockouts blank. Should you enter zero?'),
     2: ('The mean rate across 150 stores is 12.74%. You want to know how common poor service is among stores with long delivery times.', 'To find the share above target in that group, which stores belong in the denominator?'),
     3: ('The audit of 30 randomly selected stores puts stockouts at 11.50%. Its 95% interval runs from 10.22% to 12.78%, above the 10% target.', 'Each store reports 140 product-days. Should the calculation of precision treat these as 4,200 independent observations?'),
     4: ('The fitted rate rises by about 1.62 percentage points per extra delivery day. One store has a positive residual.', 'What does the residual tell you about that store? How is that different from the slope?'),

@@ -29,10 +29,10 @@ def lesson_points(n,r):
             'calculate':[f"{r['raw']:,} exported rows → {r['clean']:,} store-weeks",f"Remove {r['duplicates']} duplicates; recover {r['flagged']} flagged counts",'Keep genuine zeros and record every repair'],
             'interpret':[f"Baseline stockout rate: {f(r['rate'])}%",'Rate = unavailable product-days ÷ scheduled product-days','Compare with the 10% service target'],
             'act':['Hand over the cleaned data, definitions, and repair log','Join store attributes without multiplying weekly rows','Next: locate the largest service burdens'],
-            'memo':[f"Baseline: {r['clean']:,} store-weeks; {f(r['rate'])}% stockouts",'Fixed denominator: 140 product-days per store-week','Use this same baseline throughout the course'],
+            'memo':[f"{r['clean']:,} weekly store reports with 140 product-days each",f"Stockouts on {f(r['rate'])}% of product-days",'The chain missed its target of 10% or less'],
             'big-picture':['A useful metric starts with a measurement agreement','Define the count, opportunities, and decision','A shared baseline lets teams compare evidence'],
-            'question':['A weekly count is blank. What enters the rate?'],
-            'answer':['Recover the count from its source','Keep the 140-product-day denominator','Record the repair before calculating'],
+            'question':['A new report lists 140 product-days but leaves stockouts blank','Should you count it as a perfect week?'],
+            'answer':['A blank tells us nothing about how often shelves were empty','Verify the count before including its 140 product-days','Record corrections and flag any missing weeks'],
             'truth':['Added errors: 12 duplicates, eight blanks, four negative counts','Reconciliation recovers all 1,200 original store-weeks']})
         technical=[['Key: store_id + week','Allowed counts: zero to exposure','Exposure: 20 products × 7 days'],['Deduplicate → join repair ledger → replace flagged counts','Validate recovered counts and keys'],['Pooled rate: total stockouts ÷ total exposure','Equal exposure makes the two averaging rules agree'],['Double one record’s exposure; hold its count fixed','Compare simple and exposure-weighted means']]
     elif n==2:
