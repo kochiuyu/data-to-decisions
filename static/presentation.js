@@ -21,7 +21,35 @@
   const start = document.querySelector('[data-present-start]');
   if (!start) return;
   const pathway=document.querySelector('.study-path');
+  const quick=document.getElementById('quick');
+  function readingMode(id){
+    if(!quick)return;
+    const target=document.getElementById(id);
+    const short=!target || id==='main' || quick.contains(target);
+    quick.hidden=!short;
+    quick.parentElement.classList.toggle('short-reading',short);
+    if(id==='quick-practice')document.getElementById('quick-example').open=true;
+    if(!short)document.querySelectorAll('.lesson-depth').forEach(d=>d.open=true);
+  }
+  if(quick){
+    const box=document.getElementById('class-mode');
+    box.parentElement.hidden=false;
+    function prepare(){
+      quick.querySelectorAll('details').forEach(d=>d.open=d.id==='quick-example'&&!box.checked);
+    }
+    try{box.checked=sessionStorage.getItem('course.classroom')==='yes';}catch{}
+    prepare();
+    box.addEventListener('change',()=>{
+      prepare();
+      try{sessionStorage.setItem('course.classroom',box.checked?'yes':'no');}catch{}
+    });
+    readingMode(location.hash.slice(1));
+    quick.querySelector('a[href="#full-reading"]').addEventListener('click',e=>{
+      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)readingMode('full-reading');
+    });
+  }
   function revealSection(id){
+    readingMode(id);
     const target=document.getElementById(id);
     const parent=target?.closest('details.lesson-depth');
     if(parent && parent!==target && !parent.open)parent.open=true;
@@ -33,11 +61,17 @@
     const full=lesson.querySelector('[data-full-study]');
     function syncReading(){
       const expanded=depths.every(node=>node.open);
-      full.textContent=expanded?'Show short lesson':'Show full lesson';
+      full.textContent=quick||expanded?'Show short lesson':'Show full lesson';
       full.setAttribute('aria-expanded',String(expanded));
     }
     full.hidden=false;
     full.addEventListener('click',()=>{
+      if(quick){
+        readingMode('quick');
+        location.hash='quick';
+        quick.focus();
+        return;
+      }
       const expand=!depths.every(node=>node.open);
       depths.forEach(node=>{node.open=expand;});
       syncReading();
@@ -52,14 +86,22 @@
     lesson.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{
       if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)revealSection(link.hash.slice(1));
     }));
-    function fromHash(){if(location.hash)revealSection(location.hash.slice(1));}
+    function fromHash(){
+      const target=revealSection(location.hash.slice(1));
+      if(quick && target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+    }
     fromHash();
     window.addEventListener('hashchange',fromHash);
     const stops=[...lesson.querySelectorAll('#decision-brief, .lesson-depth .lesson-step, #example, #practice, #independent-practice, #memo, #big-picture, #finish')];
     function rememberPlace(){
       if(document.documentElement.classList.contains('presenting') || document.body.classList.contains('printing-slides'))return;
       const edge=pathway.offsetHeight+Math.min(160,innerHeight*0.28);
-      let section='decision-brief';
+      let section=quick&&!quick.hidden?'quick':'decision-brief';
+      if(section==='quick' && document.getElementById('quick-example').open){
+        for(const key of ['quick-example','quick-practice','quick-next']){
+          if(document.getElementById(key).getBoundingClientRect().top<=edge)section=key;
+        }
+      }
       for(const node of stops){
         if(node.getClientRects().length && node.getBoundingClientRect().top<=edge)section=node.id;
       }

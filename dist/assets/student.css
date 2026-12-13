@@ -220,3 +220,19 @@ html:has(.student-lesson){scroll-padding-top:74px}
  .study-check .solution-copy{padding:8px 14px}
 }
 @media print{.lesson-depth>summary,.hint,.extra-files{display:none}}
+.short-reading > :not(#quick),#quick[hidden]{display:none!important}
+#quick{max-width:760px;padding-block:22px 48px;font-size:clamp(1rem,1.6vw,1.16rem);line-height:1.6;overflow-wrap:anywhere}
+#quick .quick-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-block:10px;margin-bottom:14px;font-size:1rem;font-weight:650}
+#quick label{cursor:pointer}
+#quick input{width:18px;height:18px;vertical-align:middle;accent-color:var(--green)}
+#quick>h2{font:700 clamp(1.9rem,4.4vw,3rem)/1.1 Georgia,serif;margin:10px 0 16px}
+#quick h3{font-size:1.22em;line-height:1.28;margin:14px 0}
+#quick p{margin:10px 0 16px}
+#quick details{border:0;border-top:1px solid var(--line);padding:0;margin:0;background:transparent}
+#quick summary{cursor:pointer;color:var(--green);font-weight:700;padding:12px 0}
+#quick aside{border-left:4px solid var(--green);padding:14px 18px;background:var(--soft);font-weight:650;line-height:1.85}
+#quick-practice{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 20px;margin:20px 0}
+#quick .quick-notes[open]{background:#faf0dd;padding:0 18px 4px}
+#quick .quick-notes summary{color:#87421d}
+#quick .finish-panel{margin-top:12px}
+#quick .finish-panel h2{font-size:1.3em}

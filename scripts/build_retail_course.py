@@ -11,6 +11,7 @@ from slide_titles import apply_titles
 from skim_titles import add_skim_outline
 from lecture_structure import reorganize
 import student_route as route
+from short_lessons import short_lesson
 from lesson_questions import SECTIONS, CHECK, NEXT, CALCULATION, appendix_questions
 from self_study import STUDY, DECISIONS, example, depth_start
 from practice_notebooks import worked_cells,publish_practice
@@ -68,6 +69,8 @@ def publish_lesson(n,result):
     body=body.replace('<summary>Compare with the simulated result</summary>','<summary>Compare with the simulated result</summary>'+outline(main_points['truth'],'answer'))
     body=apply_titles(body,n,titles=c['headlines'])
     body=add_skim_outline(body,n)
+    body=body.replace(route.steps(n),short_lesson(n)+route.steps(n),1)
+    assert 'id="quick"' in body
     page=shell(c['title'],body+presentation_dialog(n),f'lesson-{n}.html');write(f'lesson-{n}.html',page);write(f'lesson-{n}-guide.html',page)
     technical=c['technical']
     app=f'<main id="main"><div class="hero wrap"><p class="eyebrow">Lesson {n} of 10 · Optional technical appendix</p><h1>{esc(c["title"])}</h1>{outline([c["stage"],CALCULATION[n]])}<p class="stage-note">{esc(c["stage"])}</p><p><a href="lesson-{n}.html#calculate">← Return to the worked analysis</a></p></div><div class="content wrap">'
