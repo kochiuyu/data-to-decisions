@@ -11,7 +11,7 @@ from slide_titles import apply_titles
 from skim_titles import add_skim_outline
 from lecture_structure import reorganize
 import student_route as route
-from lesson_questions import SECTIONS, CHECK, NEXT, appendix_questions
+from lesson_questions import SECTIONS, CHECK, NEXT, CALCULATION, appendix_questions
 from self_study import STUDY, DECISIONS, example, depth_start
 from practice_notebooks import worked_cells,publish_practice
 
@@ -70,7 +70,7 @@ def publish_lesson(n,result):
     body=add_skim_outline(body,n)
     page=shell(c['title'],body+presentation_dialog(n),f'lesson-{n}.html');write(f'lesson-{n}.html',page);write(f'lesson-{n}-guide.html',page)
     technical=c['technical']
-    app=f'<main id="main"><div class="hero wrap"><p class="eyebrow">Lesson {n} of 10 · Optional technical appendix</p><h1>{esc(c["title"])}</h1><p class="stage-note">{esc(c["stage"])}</p><p><a href="lesson-{n}.html#calculate">← Return to the worked analysis</a></p></div><div class="content wrap">'
+    app=f'<main id="main"><div class="hero wrap"><p class="eyebrow">Lesson {n} of 10 · Optional technical appendix</p><h1>{esc(c["title"])}</h1>{outline([c["stage"],CALCULATION[n]])}<p class="stage-note">{esc(c["stage"])}</p><p><a href="lesson-{n}.html#calculate">← Return to the worked analysis</a></p></div><div class="content wrap">'
     app+=f'<section id="data"><h2>Use the same analysis rows</h2>{p(technical[0])}<p>Case seed: {SPEC["seed"]}. All ten labs use the same store IDs and underlying records. <a href="resources.html#dictionary">Read the shared data dictionary</a>.</p></section>'
     app+=f'<section id="calculation"><h2>Reproduce the calculation</h2>{p(technical[1])}<pre><code>{esc(c["code"])}</code></pre><p><a href="lesson-{n}.html#calculate">← Resume the worked analysis in Lesson {n}</a></p><p>The code runs after the shared setup in the notebook. The downloadable script includes that setup and runs on its own.</p></section>'
     app+=f'<section id="uncertainty"><h2>Read the model and uncertainty</h2>{p(technical[2])}</section><section id="extension"><h2>Change one analytical choice</h2>{p(technical[3])}</section>'
@@ -83,7 +83,8 @@ def publish_lesson(n,result):
     app=app.replace('</div></main>','<details class="coverage-info"><summary>Original slide coverage</summary>'+c.get('coverage','')+'</details></div></main>')
     app=appendix_questions(n,app)
     app=annotate_sections(app,{**appendix_points,**EXTRA_POINTS})
-    app=app.replace('<p class="lead">',outline([c['stage'],'Reproduce the model, calculation, and decision'])+'<p class="lead">',1)
+    for page in (body,app):
+        assert '<template data-slide-outline>' in page.split('<h1>',1)[1].split('</div>',1)[0], f'Lesson {n} needs an opening slide'
     app=app.replace('<summary>Inspect the numerical mechanism</summary>','<summary>Inspect the numerical mechanism</summary>'+outline(GENERATION_REVEAL,'answer'))
     app=apply_titles(app,n,appendix=True)
     app=add_skim_outline(app,n,appendix=True)
