@@ -1,0 +1,10 @@
+#quick .pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:650}
+#quick .track{height:10px;background:#d9e3dc;position:relative;border-radius:5px;margin:5px 0 12px}
+#quick .track i{display:block;position:absolute;height:100%;background:#196751;border-radius:5px}
+#quick .line{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:.94em;gap:4px}
+#quick .result{margin:12px 0 0}
+#quick .pair{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+#quick #pick button{background:white;color:var(--green);font:inherit;font-weight:650;border:1px solid #92b3a6;padding:8px 14px;border-radius:7px;cursor:pointer;min-height:44px}
+#quick #pick button[aria-pressed=true]{color:white;background:#155642}
+#quick #pick button:focus-visible{outline:3px solid #be6e24;outline-offset:3px}
+#quick aside.experiment{position:static;line-height:1.45;font-weight:400;border-radius:0 9px 9px 0}

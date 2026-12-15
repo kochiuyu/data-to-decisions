@@ -9,6 +9,12 @@ READINGS=json.loads((Path(__file__).resolve().parents[1]/'content/short-lessons.
 
 def short_lesson(n):
     r=READINGS[n-1]
+    activity=''
+    if n in (1,3,10):
+        assets=Path(__file__).resolve().parents[1]/'static'
+        css=(assets/'experiment.css').read_text(encoding='utf8')
+        js=(assets/'experiment.js').read_text(encoding='utf8')
+        activity=f'<style>{css}</style><script>{js}</script>'
     onward=finish(n).replace('id="finish"', 'id="quick-next"').replace('#practice','#quick-practice')
     onward=onward.replace(esc(NEXT[n]),esc(CHECKPOINT[n][0] if n in CHECKPOINT else r['bridge']))
     if n in CHECKPOINT:
@@ -26,4 +32,4 @@ def short_lesson(n):
     <details class="quick-notes"><summary>Teaching notes</summary>{r['notes']}</details>
     <div class="quick-tools"><a href="#full-reading">Show full lesson</a>
     <a href="lesson-{n}.html?present=1&amp;slide=1">View as slides</a></div>
-    {onward}</div><div id="full-reading" tabindex="-1"></div>'''
+    {onward}{activity}</div><div id="full-reading" tabindex="-1"></div>'''
