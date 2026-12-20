@@ -5,9 +5,9 @@
     <h2 role="heading" aria-level="1">Is a 10% empty-shelf rate unusually high?</h2><p>Both stores found empty shelves on 10% of checks. One gets deliveries in a day. The other waits three days. If longer waits usually mean more empty shelves, which store deserves a closer look?</p>
     <details id="quick-example" open><summary>Worked example</summary>
     <h3>What would you expect at each store?</h3><p>Suppose a line fitted to past records starts at 6% for a same-day delivery and rises by 2 percentage points per extra day. That rise is the slope. Use the line to predict each store’s rate.</p><aside>One day · 6% + 2 points = 8%<br>Three days · 6% + 6 points = 12%</aside><p>Subtract the prediction from the actual rate. That gap is the residual. For the first store, 10% − 8% = +2 percentage points. Check it first. The other is 2 points below.</p>
-    <div id="quick-practice"><p class="eyebrow">Your turn</p><p>A third store waits two days and reports 13%. What did the line predict? Would you investigate? Do you know what went wrong?</p>
-    <details><summary>Hint</summary><p>Start at 6%, add two steps of 2 points, then compare with 13%.</p></details>
-    <details><summary>Check your decision</summary><p>The prediction is 10%. The residual is 13% − 10% = +3 points. Investigate the extra stockouts. The gap points to a question but cannot identify its cause.</p></details></div></details>
+    <div id="quick-practice"><p class="eyebrow">Your turn</p><p>Start at 6% for same-day delivery and add 2 percentage points per day of waiting. A shop waits two days and reports 13% empty shelves. What did you expect? What would you investigate?</p>
+    <details><summary>Hint</summary><p>Add two daily increases to 6%. How far above or below that prediction is 13%?</p></details>
+    <details><summary>Check your decision</summary><p>We expected 6% + 2 × 2 percentage points = 10%. The shop was 3 percentage points above that (13% − 10%). Check for a demand spike or a missed order. The gap alone cannot tell us the cause.</p></details></div></details>
     <details class="quick-notes"><summary>Teaching notes</summary><p><b>Pause for a prediction.</b> Write 10% twice. Ask whether the stores are equally surprising, then ask how delivery times change their answer.</p><p><b>Listen for the reasoning.</b> If the class treats 10% as equally worrying, draw an arrow from each prediction to 10%. The arrows point in opposite directions.</p></details>
     <div class="quick-tools"><a href="#full-reading">Show full lesson</a>
     <a href="lesson-4.html?present=1&amp;slide=1">View as slides</a></div>
@@ -35,7 +35,7 @@
     2: ['Four of 50 deliveries were late and followed by an empty shelf. Which group should we divide by?', 'Count from', ['All 50', '20 late'], 0],
     4: ['Past records suggest 6% for same-day delivery, plus 2 percentage points per day. Which wait makes 10% look high?', 'Days waiting', [1,2,3], 0],
     5: ['Outside the city, each extra day adds 1.5 percentage points. In the city it adds 1.8. How does the gap grow?', 'Extra days', [0,1,2], 1],
-    6: ['Replay a Monday neither forecast trained on. Each picks two shops using only that morning’s information. Which list found more empty-shelf days that week?', 'Reveal records', ['List A','List B','Both'], 2],
+    6: ['Use a week neither forecast trained on. Each picks two shops using only Monday morning’s information. Which list spotted more shop-days of shortages in week 1?', 'Reveal records', ['List A','List B','Both'], 2],
     7: ['Shops without an offer averaged 14% empty shelves. All offered shops averaged 11%, users alone 9%. Which comparison is fair?', 'Compare with', ['All 20 offered','12 users only'], 0],
     8: ['Which comparison would help you judge the total effect of alerts?', 'Match shops on', ['Nothing','Prior wait','Later orders'], 0],
     9: ['C reports 9% empty shelves. B reports 12%. If B corrects its figure, how much does the comparison average change?', 'B’s reported rate', ['9%','12%','15%'], 1]
@@ -71,9 +71,9 @@
       explanation=['Both start at 10%. Would you expect them to stay tied?','The city forecast rises 1.8 − 1.5 = 0.3 points more per day. That difference in slopes is an interaction.','After two extra days, the gap doubles to 2 × 0.3 = 0.6 points. The starting rates were identical.'][i]
     }
     if (n===6) {
-      if(i!==1) chart+=bar('A · 7 + 5',12,14,' days')
-      if(i!==0) chart+=bar('B · 6 + 3',9,14,' days',true)
-      explanation=i===2?'A found three more empty-shelf days under the same two-visit limit. Add each list’s weekly totals to see if the lead lasts. Finding shortages tells us where help was needed. How many a visit could prevent is a separate question.':'Each shop can run out on up to seven days. Compare both lists on the same week before picking a winner.'
+      if(i!==1) chart+=bar('A · 7 + 5',12,14,' shop-days')
+      if(i!==0) chart+=bar('B · 6 + 3',9,14,' shop-days',true)
+      explanation=i===2?'A identified three more shop-days of shortages with two picks per list. Will its lead last?':'Two shops can account for up to 14 shop-days in a week. Choose “Both” to compare the lists.'
     }
     if (n===7) {
       chart=bar('No offer',14,20)+bar(i?'Users only':'All offered',i?9:11,20,'%',true)

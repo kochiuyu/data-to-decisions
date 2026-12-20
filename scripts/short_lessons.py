@@ -14,6 +14,14 @@ def short_lesson(n):
     script='experiment.js' if n in (1,3,10) else 'activities.js'
     js=(assets/script).read_text(encoding='utf8')
     activity=f'<style>{css}</style><script>{js}</script>'
+    exercise=''
+    if 'records' in r:
+        headers,*rows=r['records']
+        head=''.join(f'<th scope="col">{esc(h)}</th>' for h in headers)
+        body=''.join(f'<tr><th scope="row">{esc(name)}</th><td>{esc(w1)}</td><td>{esc(w2)}</td></tr>' for name,w1,w2 in rows)
+        items=''.join(f'<li>{esc(q)}</li>' for q in r['questions'])
+        exercise=f'<table style="width:100%;min-width:0;text-align:center" aria-label="Shop-days with shortages"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table><ol>{items}</ol>'
+    answer='</p><p>'.join(map(esc,r['answer'].splitlines()))
     onward=finish(n).replace('id="finish"', 'id="quick-next"').replace('#practice','#quick-practice')
     onward=onward.replace(esc(NEXT[n]),esc(CHECKPOINT[n][0] if n in CHECKPOINT else r['bridge']))
     if n in CHECKPOINT:
@@ -25,9 +33,9 @@ def short_lesson(n):
     <h2 role="heading" aria-level="1">{esc(r['title'])}</h2><p>{esc(r['lead'])}</p>
     <details id="quick-example" open><summary>Worked example</summary>
     {r['example']}
-    <div id="quick-practice"><p class="eyebrow">Your turn</p><p>{esc(r['task'])}</p>
+    <div id="quick-practice"><p class="eyebrow">Your turn</p><p>{esc(r['task'])}</p>{exercise}
     <details><summary>Hint</summary><p>{esc(r['hint'])}</p></details>
-    <details><summary>Check your decision</summary><p>{esc(r['answer'])}</p></details></div></details>
+    <details><summary>Check your decision</summary><p>{answer}</p></details></div></details>
     <details class="quick-notes"><summary>Teaching notes</summary>{r['notes']}</details>
     <div class="quick-tools"><a href="#full-reading">Show full lesson</a>
     <a href="lesson-{n}.html?present=1&amp;slide=1">View as slides</a></div>

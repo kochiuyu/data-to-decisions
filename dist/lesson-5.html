@@ -5,7 +5,7 @@
     <h2 role="heading" aria-level="1">Does an extra day matter more in the city?</h2><p>A city shop and a shop outside the city both expect a 10% empty-shelf rate with a two-day wait. Tomorrow their supplier adds a day. Is the starting rate enough to tell which shop faces a bigger increase?</p>
     <details id="quick-example" open><summary>Worked example</summary>
     <h3>How much does each forecast rise?</h3><p>No. We need to know how fast each rate rises. Comparing shops with similar demand and promotions helps. Past records suggest a rise of 1.5 percentage points per extra day outside the city. In the city the rise is 0.3 points larger.</p><aside>Outside · 10% + 1.5 points = 11.5%<br>City · 10% + (1.5 + 0.3) points = 11.8%</aside><p>The city rise is 1.8 points. The 0.3 tells us how much the two rises differ. When the slope depends on location like this, we call it an interaction.</p>
-    <div id="quick-practice"><p class="eyebrow">Your turn</p><p>Both shops now start at 9%. A new forecast gives a rise of 1.2 points outside the city. The city rise is 0.4 points smaller. After one extra day, which shop has the higher predicted rate?</p>
+    <div id="quick-practice"><p class="eyebrow">Your turn</p><p>Two shops start at a 9% empty-shelf rate. One extra day of waiting adds 1.2 percentage points outside the city and 0.4 points less in the city. Which shop has the higher predicted rate after that day?</p>
     <details><summary>Hint</summary><p>First find the city rise. Then add each rise to 9%.</p></details>
     <details><summary>Check your decision</summary><p>Outside the city the prediction is 10.2%. The city rise is 1.2 − 0.4 = 0.8 points, giving 9.8%. Prioritise the shop outside the city if only one can get help.</p></details></div></details>
     <details class="quick-notes"><summary>Teaching notes</summary><p><b>Pause for a prediction.</b> Start both shops at 10%. Give the class the outside rise of 1.5 points and say the city rise is 0.3 points larger. Ask them to draw both increases.</p><p><b>Listen for the reasoning.</b> If someone gives 0.3 as the city rise, ask “0.3 more than what?” Label the two rises first and the gap last.</p></details>
@@ -35,7 +35,7 @@
     2: ['Four of 50 deliveries were late and followed by an empty shelf. Which group should we divide by?', 'Count from', ['All 50', '20 late'], 0],
     4: ['Past records suggest 6% for same-day delivery, plus 2 percentage points per day. Which wait makes 10% look high?', 'Days waiting', [1,2,3], 0],
     5: ['Outside the city, each extra day adds 1.5 percentage points. In the city it adds 1.8. How does the gap grow?', 'Extra days', [0,1,2], 1],
-    6: ['Replay a Monday neither forecast trained on. Each picks two shops using only that morning’s information. Which list found more empty-shelf days that week?', 'Reveal records', ['List A','List B','Both'], 2],
+    6: ['Use a week neither forecast trained on. Each picks two shops using only Monday morning’s information. Which list spotted more shop-days of shortages in week 1?', 'Reveal records', ['List A','List B','Both'], 2],
     7: ['Shops without an offer averaged 14% empty shelves. All offered shops averaged 11%, users alone 9%. Which comparison is fair?', 'Compare with', ['All 20 offered','12 users only'], 0],
     8: ['Which comparison would help you judge the total effect of alerts?', 'Match shops on', ['Nothing','Prior wait','Later orders'], 0],
     9: ['C reports 9% empty shelves. B reports 12%. If B corrects its figure, how much does the comparison average change?', 'B’s reported rate', ['9%','12%','15%'], 1]
@@ -71,9 +71,9 @@
       explanation=['Both start at 10%. Would you expect them to stay tied?','The city forecast rises 1.8 − 1.5 = 0.3 points more per day. That difference in slopes is an interaction.','After two extra days, the gap doubles to 2 × 0.3 = 0.6 points. The starting rates were identical.'][i]
     }
     if (n===6) {
-      if(i!==1) chart+=bar('A · 7 + 5',12,14,' days')
-      if(i!==0) chart+=bar('B · 6 + 3',9,14,' days',true)
-      explanation=i===2?'A found three more empty-shelf days under the same two-visit limit. Add each list’s weekly totals to see if the lead lasts. Finding shortages tells us where help was needed. How many a visit could prevent is a separate question.':'Each shop can run out on up to seven days. Compare both lists on the same week before picking a winner.'
+      if(i!==1) chart+=bar('A · 7 + 5',12,14,' shop-days')
+      if(i!==0) chart+=bar('B · 6 + 3',9,14,' shop-days',true)
+      explanation=i===2?'A identified three more shop-days of shortages with two picks per list. Will its lead last?':'Two shops can account for up to 14 shop-days in a week. Choose “Both” to compare the lists.'
     }
     if (n===7) {
       chart=bar('No offer',14,20)+bar(i?'Users only':'All offered',i?9:11,20,'%',true)

@@ -5,7 +5,7 @@
     2: ['Four of 50 deliveries were late and followed by an empty shelf. Which group should we divide by?', 'Count from', ['All 50', '20 late'], 0],
     4: ['Past records suggest 6% for same-day delivery, plus 2 percentage points per day. Which wait makes 10% look high?', 'Days waiting', [1,2,3], 0],
     5: ['Outside the city, each extra day adds 1.5 percentage points. In the city it adds 1.8. How does the gap grow?', 'Extra days', [0,1,2], 1],
-    6: ['Replay a Monday neither forecast trained on. Each picks two shops using only that morning’s information. Which list found more empty-shelf days that week?', 'Reveal records', ['List A','List B','Both'], 2],
+    6: ['Use a week neither forecast trained on. Each picks two shops using only Monday morning’s information. Which list spotted more shop-days of shortages in week 1?', 'Reveal records', ['List A','List B','Both'], 2],
     7: ['Shops without an offer averaged 14% empty shelves. All offered shops averaged 11%, users alone 9%. Which comparison is fair?', 'Compare with', ['All 20 offered','12 users only'], 0],
     8: ['Which comparison would help you judge the total effect of alerts?', 'Match shops on', ['Nothing','Prior wait','Later orders'], 0],
     9: ['C reports 9% empty shelves. B reports 12%. If B corrects its figure, how much does the comparison average change?', 'B’s reported rate', ['9%','12%','15%'], 1]
@@ -41,9 +41,9 @@
       explanation=['Both start at 10%. Would you expect them to stay tied?','The city forecast rises 1.8 − 1.5 = 0.3 points more per day. That difference in slopes is an interaction.','After two extra days, the gap doubles to 2 × 0.3 = 0.6 points. The starting rates were identical.'][i]
     }
     if (n===6) {
-      if(i!==1) chart+=bar('A · 7 + 5',12,14,' days')
-      if(i!==0) chart+=bar('B · 6 + 3',9,14,' days',true)
-      explanation=i===2?'A found three more empty-shelf days under the same two-visit limit. Add each list’s weekly totals to see if the lead lasts. Finding shortages tells us where help was needed. How many a visit could prevent is a separate question.':'Each shop can run out on up to seven days. Compare both lists on the same week before picking a winner.'
+      if(i!==1) chart+=bar('A · 7 + 5',12,14,' shop-days')
+      if(i!==0) chart+=bar('B · 6 + 3',9,14,' shop-days',true)
+      explanation=i===2?'A identified three more shop-days of shortages with two picks per list. Will its lead last?':'Two shops can account for up to 14 shop-days in a week. Choose “Both” to compare the lists.'
     }
     if (n===7) {
       chart=bar('No offer',14,20)+bar(i?'Users only':'All offered',i?9:11,20,'%',true)
