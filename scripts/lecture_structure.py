@@ -93,7 +93,7 @@ OPENING = {
         "A good fit to past weeks can give a poor list of stores",
         "A fair trial uses the same weeks and the same number of visits",
         ["Two forecasts recommend different visits","One fits past weeks beautifully, but the team has just five slots"],
-        ["Rank stores using only information available before each week","Compare errors with the outcomes observed later","Check which list found more stockout days with five visits"],
+        ["Rank stores using only information available before each week","Compare errors with the outcomes observed later","Check which list found more stockout product-days with five review slots"],
     ),
     7: (
         "Offering an alert and using it are different decisions",

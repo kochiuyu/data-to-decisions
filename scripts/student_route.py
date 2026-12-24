@@ -49,7 +49,7 @@ def steps(n):
 # Each choice gets a specific explanation. The complete solution is also readable without JS.
 # Format: short scenario, question, choices with feedback, correct index, worked solution, review anchor.
 QUIZ = {
-    1: ('Next month, A reports 4 stockouts in 20 product-days and B reports 8 in 80.',
+    1: ('Count one product checked for one day as one product-day. Checking four products on the same day counts as four. A reports 4 stockouts in 20 product-days and B reports 8 in 80.',
         'What is the new rate across both stores?',
         [('15%', 'That gives each store equal weight. Try counting each product-day equally.'),
          ('12%', 'You counted each product-day once. The stores missed their 10% target this time.'),
@@ -79,12 +79,12 @@ QUIZ = {
          ('−0.4 points per day', 'That term is the difference between the two slopes.'),
          ('0.8 points per day', 'You included both the reference slope and the urban difference.')], 2,
         'Add the signed adjustment. The city slope is 1.2 − 0.4 = 0.8 points per extra day. Outside the city the slope stays at 1.2.', 'reasoning-worked'),
-    6: ('You have five visits a week for three weeks. Both forecasting rules are fixed before the test.',
+    6: ('Replay three weeks with five review slots per week. Each store tracks 140 product-days per week. Both forecasting rules are fixed before the test.',
         'How should you compare the two lists?',
-        [('Compare observed stockout days in each model’s top five every week.', 'The comparison uses the same dates and capacity for each model.'),
+        [('Compare stockout product-days in each model’s top five every week.', 'The comparison uses the same dates and capacity for each model.'),
          ('Use the five highest forecasts over all three weeks.', 'That uses five slots in total and can concentrate work in just one week.'),
          ('Retune both models on these three weeks.', 'That would reuse the test outcomes to choose the models.')], 0,
-        'Compare five stores per week for three weeks. That gives each rule 15 slots. A good list locates more stockout days. We need a separate test to find out how many we could prevent.', 'reasoning-worked'),
+        'Compare five stores per week for three weeks. That gives each rule 15 slots. A good list locates more stockout product-days. We need a separate test to find out how many we could prevent.', 'reasoning-worked'),
     7: ('A lottery picks stores to receive alerts. Some ignore them. You have results for every store.',
         'Who counts when you test the offer?',
         [('Users versus all other stores', 'Stores choose whether to use the alerts. That choice may reflect their initial risk.'),
@@ -152,14 +152,17 @@ def self_check(n,criteria):
         parts[0]='The pairs at opposite X values have identical outcomes, so the slope is zero. The intercept is their overall mean, 2. The three squared error totals are 34, 14 and 24. The horizontal line at 2 wins.'
     elif n==5:
         parts[0]='134.282 ÷ 87.715 ≈ 1.531 points per day, matching the nonurban slope. For an urban store, add 0.228 to get 1.759 points per day.'
-        parts[1]='The variance of the sum is 0.01471 + 0.02593 − 0.02965 = 0.01099. Its square root is about 0.105. The covariance accounts for how the two estimates move together.'
+        parts[1]='The variance of the sum is 0.01471 + 0.02593 − 0.02965 = 0.01099. Its square root is about 0.105. Both estimates use the same data. When one rises across samples, the other tends to fall. Their negative covariance reduces the uncertainty of the sum. Ignoring it would overstate the standard error.'
     elif n==6:
-        parts[0]='With 15 review slots, the forecast finds 352 − 305 = 47 more stockout days. Its typical error is also smaller (2.96 versus 4.16 points).'
+        parts[0]='The forecast identifies 352 − 305 = 47 more stockout product-days across 15 slots per rule. Its RMSE is also lower across all 450 store-weeks (2.96 versus 4.16 percentage points).'
         parts[1]='Finding a problem does not tell us whether a visit will help. Randomly assign eligible stores to a visit or usual practice. Compare later stockouts by original assignment.'
         parts[2]='Rank tomorrow’s cases using only information available today. Count events among each rule’s top five. To test whether review helps, randomly assign eligible teams to the review policy or usual practice and compare outcomes.'
     elif n==7:
-        parts[0]='The offered mean is 9.6 + 0.2 × the missing mean, in percent. Subtract it from 15. The reduction ranges from −14.6 to 5.4 points. With the narrower assumptions it ranges from 1.4 to 3.0 points.'
+        parts[0]='The offered mean is 9.6 + 0.2 × the missing mean, in percent. Subtract it from 15. The reduction ranges from −14.6 to 5.4 points. A negative reduction means an increase. At the worst extreme, the offered group averages 29.6%, or 14.6 points above controls. With the narrower assumptions it ranges from 1.4 to 3.0 points.'
         parts[2]='For example, randomly offer training to half the eligible teams. Compare errors after four weeks by original assignment, follow up absences and record missing outcomes. Set a minimum worthwhile reduction, such as 2 points, before the trial.'
+    elif n==8:
+        parts[0]="A. D ← W → Y and D → Y. Adjusting for workload W blocks the only shared cause shown. With comparable coached and uncoached workers at each workload, this suffices under graph A."
+        parts[1]="B. D ← W → Y, D ← U → Y and D → Y. Adjusting for W still leaves the path through ability U open. Accurate predictions cannot rule out this bias."
     elif n==9:
         parts[0]='26 − 8 = 18 adopters remain. Their mean starting rate is 0.079 standard deviations below the comparison mean. Similar measured averages still leave room for unmeasured differences.'
         parts[1]='The control supplies one outcome. Tripling its weight multiplies its variance contribution by nine, all else equal. Ten distinct controls give less independent information than eighteen separate controls of similar variability.'

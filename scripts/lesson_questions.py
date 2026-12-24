@@ -121,7 +121,7 @@ SECTIONS = {
         'interpret': 'How did the chosen rule do on the untouched weeks?',
         'reasoning-worked': 'With five visits, does it beat using last week’s list?',
         'act': 'What should the review team do with the ranking?',
-        'independent-practice': 'Did the forecast find more stockout days?',
+        'independent-practice': 'Did the forecast find more stockout product-days?',
         'memo': 'Which forecast should set next week’s list?',
         'big-picture': 'What makes a forecast useful?',
     },

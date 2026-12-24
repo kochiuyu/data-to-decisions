@@ -728,9 +728,9 @@
   "Urban slope = 1.5 + 0.3 = 1.8 points per day": [
     "1.5+0.3=1.8\\ \\text{points per day}"
   ],
-  "A finds 7 + 5 = 12 days. B finds 6 + 3 = 9 days.": [
-    "\\text{A}\\quad 7+5=12\\ \\text{days}",
-    "\\text{B}\\quad 6+3=9\\ \\text{days}"
+  "A finds 7 + 5 = 12 shop-days. B finds 6 + 3 = 9 shop-days.": [
+    "\\text{A}\\quad 7+5=12\\ \\text{shop-days}",
+    "\\text{B}\\quad 6+3=9\\ \\text{shop-days}"
   ],
   "Estimated reduction = 14% − 11% = 3 percentage points": [
     "14\\%-11\\%=3\\ \\text{percentage points}"
