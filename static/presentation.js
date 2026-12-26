@@ -5,13 +5,18 @@
   const bookmarkKey='data-to-decisions.place.v1';
   const resume=document.querySelector('[data-start-course]');
   if(resume){
+    const startHref=resume.getAttribute('href');
+    const startLabel=resume.textContent;
     function restoreLink(){
+      resume.setAttribute('href',startHref);
+      resume.textContent=startLabel;
       try{
         const place=JSON.parse(localStorage.getItem(bookmarkKey));
-        if(!place || !Number.isInteger(place.lesson) || place.lesson<1 || place.lesson>10 ||
+        if(!place || typeof place.section!=='string' || !Number.isInteger(place.lesson) || place.lesson<1 || place.lesson>10 ||
            !/^[a-z][a-z0-9-]{0,65}$/.test(place.section))return;
         resume.setAttribute('href','lesson-'+place.lesson+'.html#'+place.section);
-        resume.textContent='Resume Lesson '+place.lesson+' →';
+        const reading=place.section==='quick'||place.section.startsWith('quick-')?'short':'full';
+        resume.textContent='Resume Lesson '+place.lesson+' ('+reading+') →';
       }catch{/* Private browsing can disable storage. Start Lesson 1 still works. */}
     }
     restoreLink();
@@ -112,7 +117,9 @@
         const rect=target.getBoundingClientRect();
         if(scrollY<2 || (rect.top<innerHeight*.72 && rect.bottom>edge))section=target.id;
       }
-      if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)section='finish';
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-4 && scrollY>0){
+        section=quick && !quick.hidden?'quick-next':'finish';
+      }
       try{localStorage.setItem(bookmarkKey,JSON.stringify({lesson:Number(lesson.dataset.number),section}));}
       catch{/* A bookmark is optional. */}
     }
@@ -224,6 +231,15 @@
       return output.length ? output : [clean(node)];
     }
     if (node.matches('pre')) {
+      const steps = [...node.querySelectorAll('code > [data-lab-step]')];
+      if (steps.length) return steps.map(step=>{
+        const pre=document.createElement('pre');
+        const code=document.createElement('code');
+        code.textContent=step.textContent.trimEnd();
+        pre.append(code);
+        pre.dataset.labNote=step.dataset.labNote;
+        return pre;
+      });
       const lines = node.textContent.trimEnd().split('\n'); const result=[];
       for(let i=0;i<lines.length;i+=10) {const p=document.createElement('pre');const code=document.createElement('code');code.textContent=lines.slice(i,i+10).join('\n');p.append(code);result.push(p);}
       return result;
@@ -252,7 +268,7 @@
         const detail=nodes[++i];frames.push({title:heading,source,nodes:[clean(node),clean(detail)],notes:explanation+answerNotes(detail)});continue;
       }
       for(const part of chunks(node)){
-        frames.push({title:heading,source,nodes:[part],notes:explanation+(node.matches('details')?answerNotes(node):'')});
+        frames.push({title:heading,source,nodes:[part],notes:part.dataset.labNote || (explanation+(node.matches('details')?answerNotes(node):''))});
       }
     }
   }
@@ -276,6 +292,22 @@
       frames[first-1].nextQuestion=container.querySelector('h2').textContent;
     }
     build();
+    // The appendix keeps its solution outside the slide so readers can reveal it separately.
+    if(container.id==='extension' && frames[first]){
+      const solution=document.querySelector('details[data-extension-answer]');
+      if(solution)frames[first].notes='<h4>Worked decision</h4>'+answerNotes(solution)+'<h4>Full exercise</h4>'+frames[first].notes;
+    }
+    // Keep the exercise data on screen with the first two questions.
+    // The same worked answers used in self-study belong in presenter notes.
+    if(container.id==='independent-practice'){
+      const inputs=container.querySelector('.exercise-input');
+      if(inputs && frames[first])frames[first].nodes.unshift(clean(inputs));
+      const answers=document.querySelectorAll('[data-exercise-answer] .solution-copy > ol > li');
+      if(answers.length===3 && frames.length-first===2){
+        frames[first].notes=answers[0].innerHTML+answers[1].innerHTML;
+        frames[first+1].notes=answers[2].innerHTML;
+      }
+    }
     const titles=JSON.parse(container.dataset.slideTitles);
     if(titles.length!==frames.length-first)throw new Error('Slide title count differs from content: '+container.id);
     titles.forEach((text,i)=>{frames[first+i].title=text;frames[first+i].phase=container.dataset.teachingPhase||'Technical continuation';});

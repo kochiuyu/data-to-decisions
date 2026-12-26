@@ -9,7 +9,7 @@ function illustrate(n, v) {
   if(n===2){
     let s=''
     for(let j=0;j<50;j++)s+=dot(14+14*(j%10),11+14*Math.floor(j/10),j<4?rust:j<20?green:v?'#dbe3df':'#82948d')
-    return svg(80,s+tag(226,21,'20 late · 4 empty',rust)+tag(226,57,v?'30 set aside':'30 on time'))
+    return svg(80,s+tag(226,15,'20 late')+tag(226,33,'4 of 20 empty',rust)+tag(226,62,v?'30 set aside':'30 on time'))
   }
   if(n===3){
     const m=10/Math.sqrt(v), means=[-0.7,0,1.15,0.3].map(z=>12+z*m)
@@ -28,13 +28,13 @@ function illustrate(n, v) {
     const x=32+103*v
     return svg(154,line(32,125,238,17,rust)+line(32,125,238,35,green)+dot(x,125-54*v,rust)+dot(x,125-45*v)+tag(270,17,'City',rust)+tag(270,47,'Outside',green)+tag(36,105,'10%')+[0,1,2].map(i=>tag(32+103*i,148,'+'+i+'d')).join(''))
   }
-  if(n===6)return strip(['1 · Fit<br>Past weeks','2 · Choose<br>Later weeks','3 · Test<br>Unseen weeks'])+'<p>Fit each rule on past data. Use later weeks to choose settings. Freeze the rules before comparing them on the final weeks.</p>'
+  if(n===6)return strip(['1 · Fit<br>Past weeks','2 · Choose<br>Later weeks','3 · Test<br>Unseen weeks'])+'<p>Train each forecast on past weeks. Choose settings on later weeks (validation). Keep the final weeks out of both steps so you can test the chosen forecast on new data.</p>'
   if(n===7)return strip(v?['12 used','8 excluded']:['12 used','8 ignored','20 offered'])
-  if(n===8)return '<div class="paths"><div class="'+(v===1?'chosen':'')+'">Sign-up ← Prior wait → Shortage</div><div class="'+(v===2?'chosen':'')+'">Alert → Earlier order → Fewer shortages</div></div>'
+  if(n===8)return '<div class="paths"><div class="'+(v===1?'chosen':'')+'">Sign-up ← Long wait → Shortage</div><div class="'+(v===2?'chosen':'')+'">Alert → Earlier order → Fewer shortages</div></div>'
   if(n===9)return strip(['1 → B<br>'+v+'%','2 → B<br>'+v+'%','3 → C<br>9%'])
   if(n===10){
     const y=24+12*v
-    return svg(153,tag(48,16,'18%')+line(48,24,208,108,green)+line(48,24,208,y,rust,'6 4')+dot(48,24)+dot(208,108)+tag(249,128,'11% actual',green)+tag(232,y-8,(18-v)+'% without alerts',rust)+tag(48,148,'Before')+tag(208,148,'After'))
+    return svg(153,tag(48,16,'18%')+line(48,24,184,108,green)+line(48,24,184,y,rust,'6 4')+dot(48,24)+dot(184,108)+tag(237,128,'11% actual',green)+tag(235,y-8,(18-v)+'% if no alerts',rust)+tag(48,148,'Before')+tag(184,148,'After'))
   }
   return ''
 }

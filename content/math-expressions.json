@@ -707,8 +707,8 @@
   "Stockout rate (%) = stockout product-days ÷ 140 × 100": [
     "\\text{Stockout rate }(\\%)=\\frac{\\text{stockout product-days}}{140}\\times100"
   ],
-  "Weekly accounting cost = 6 × stockout product-days + 20 when alerts are offered": [
-    "\\text{Weekly cost}=6\\times\\text{stockout product-days}+20\\mathbf1(\\text{offered})"
+  "Weekly cost (CU) = 6 × stockout product-days + 20 × active": [
+    "\\text{Weekly cost (CU)}=6\\times\\text{stockout product-days}+20\\times\\text{active}"
   ],
   "Break-even reduction = 20 ÷ 8.4 = 2.38 percentage points": [
     "\\text{Break-even reduction}=\\frac{20}{8.4}=2.38\\text{ percentage points}"

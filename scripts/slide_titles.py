@@ -96,6 +96,10 @@ def visual_frames(container, heading):
             for j in range(0, max(1,len(rows)), 6):
                 frames.append((heading, ' | '.join(r.text() for r in rows[j:j+6])))
         elif node.tag == 'pre':
+            parts = [part for part in node.walk() if 'data-lab-step' in part.attrs]
+            if parts:
+                frames.extend((heading,part.text().rstrip()) for part in parts)
+                continue
             lines = node.text().rstrip().split('\n')
             for j in range(0,len(lines),10):
                 frames.append((heading, '\n'.join(lines[j:j+10])))

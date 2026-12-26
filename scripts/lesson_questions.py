@@ -21,7 +21,7 @@ SECTIONS = {
         'workflow': 'Could a colleague reproduce that figure?',
         'reasoning-worked': 'What if the original reports still disagree?',
         'act': 'Which numbers and records should the director keep?',
-        'independent-practice': 'What if two reports disagree?',
+        'independent-practice': 'How high could the rate be if every missing check found an empty shelf?',
         'memo': 'Could a missing report change the decision?',
         'big-picture': 'How do you know whether stores are comparable?',
     },

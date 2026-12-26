@@ -109,7 +109,7 @@
     "section": "independent-practice",
     "index": 0,
     "old": "Reconstruct the calculation before inspecting the worked answer",
-    "title": "Unresolved counts require explicit alternatives rather than an automatic zero"
+    "title": "Missing counts leave a range of possible stockout rates"
   },
   {
     "lesson": 1,
@@ -117,7 +117,7 @@
     "section": "independent-practice",
     "index": 1,
     "old": "Transfer the method and defend the decision",
-    "title": "Patient-level and clinic-level averages use different weights"
+    "title": "A busy clinic contributes more visits to the pooled rate"
   },
   {
     "lesson": 1,
@@ -125,7 +125,7 @@
     "section": "memo",
     "index": 1,
     "old": "How should a missing weekly count enter the stockout rate?",
-    "title": "A missing weekly count remains unknown until a defensible rule resolves it"
+    "title": "A blank count leaves room for a best-case calculation"
   },
   {
     "lesson": 1,
@@ -133,7 +133,7 @@
     "section": "big-picture",
     "index": 1,
     "old": "Did reconciliation recover the original store-week records?",
-    "title": "Reconciliation recovers all twelve hundred original store-week records"
+    "title": "The repaired file matches all 1,200 original store-weeks"
   },
   {
     "lesson": 2,
@@ -189,7 +189,7 @@
     "section": "independent-practice",
     "index": 0,
     "old": "Reconstruct the calculation before inspecting the worked answer",
-    "title": "Joint and conditional probabilities answer different denominator questions"
+    "title": "The same 12 stockouts can answer two different questions"
   },
   {
     "lesson": 2,
@@ -197,7 +197,7 @@
     "section": "independent-practice",
     "index": 1,
     "old": "Transfer the method and defend the decision",
-    "title": "Changing the group mix changes the overall mean without changing group risks"
+    "title": "More long waits can raise the overall rate even if both group rates stay fixed"
   },
   {
     "lesson": 2,
@@ -1269,7 +1269,7 @@
     "section": "uncertainty",
     "index": 0,
     "old": "Translate the effect interval into the same cost units",
-    "title": "The effect interval converts into cost uncertainty using the same accounting rule"
+    "title": "The pilot interval includes reductions below break-even"
   },
   {
     "lesson": 7,
@@ -1277,7 +1277,7 @@
     "section": "known-answer",
     "index": 0,
     "old": "Compare the randomized estimate with the pilot population's expected effect",
-    "title": "The pilot population's expected effect is the target of the randomized estimate"
+    "title": "The lottery reveals one outcome per pilot store"
   },
   {
     "lesson": 8,
@@ -1437,7 +1437,7 @@
     "section": "uncertainty",
     "index": 0,
     "old": "Estimate uncertainty for the target population's average contrast",
-    "title": "Average-contrast uncertainty depends on the target population's coefficient combination"
+    "title": "Shared coefficients link the predicted reductions across stores"
   },
   {
     "lesson": 10,

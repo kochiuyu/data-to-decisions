@@ -1,8 +1,6 @@
 """Visible worked continuations, shared by technical pages and executable labs."""
 WORKED={
-2:'''# Inspect distribution and association using the same store profiles.
-stores = world()['stores']
-rates = stores.baseline_rate.to_numpy()
+2:'''rates = stores.baseline_rate.to_numpy()
 counts, edges = np.histogram(rates, bins=np.arange(0, 36, 4))
 assert counts.sum() == 150
 sample_sd = rates.std(ddof=1)

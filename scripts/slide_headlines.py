@@ -160,7 +160,7 @@ calculation: Use each group's store count in its summaries | Calculate group rat
 uncertainty: Baseline descriptions cover the full released store population
 extension: Changing the service threshold changes the review workload
 probability: Probabilities describe distributions of possible outcomes | A random variable assigns a number to an uncertain outcome | Choose a probability model suited to the observation | Subtract the overlap when combining event probabilities | Conditional probability restricts the comparison to the conditioning event | Bernoulli and binomial moments connect probabilities to expected counts
-known-answer: Grouping changes the view of the same baseline stores
+known-answer: Adding group counts gives every store equal weight
 '''),
 3: sequence('''
 main: Reproduce the audit's estimate and decision-relevant uncertainty
@@ -196,7 +196,7 @@ calculation: Separate model fitting, model selection, and final evaluation | Spl
 uncertainty: Evaluate final errors without using them to tune the model
 extension: Hold the validation design fixed when comparing a model change
 prediction-details: Tune model complexity within the training pipeline | AIC and BIC penalize likelihood fit for model complexity | Fit transformations, scaling, and LASSO together within each fold
-known-answer: Outcome randomness and persistent store differences shape prediction errors
+known-answer: A demand surprise can change stockout risk after the forecast
 '''),
 7: sequence('''
 main: Reproduce the randomized pilot's service and cost comparison
@@ -211,8 +211,8 @@ known-answer: Compare the randomized estimate with the pilot population's expect
 main: Reproduce the selection argument and target-population weighting
 data: Use follow-up averages for the fifty voluntary-cohort stores
 calculation: Weight within-stratum contrasts for the target population | Calculate delivery-group reductions and their population-weighted sum | Reweight the same effects for adopters and nonadopters
-uncertainty: Broader adjustment incorporates starting differences beyond delivery groups
-extension: Adopter weights shift the target from all stores to adopters
+uncertainty: A narrow interval can still surround a biased estimate
+extension: The delivery mix of the next stores can reverse the spending decision
 graph-details: Adjustment depends on a variable's role in the causal paths | Common causes and selected common consequences create different paths | Target-specific weights connect conditional effects to population averages | Adjustment changes the estimate differently in chains, forks, and colliders | Simulate the review pathway to trace its total policy effect
 known-answer: Adoption depends on delivery time, location, and baseline performance
 '''),
@@ -305,15 +305,15 @@ from lesson9_depth import DETAIL_TITLES as MATCH_DETAIL_TITLES, CODE_TITLES as M
 APPENDIX[9].pop('matching-details')
 APPENDIX[9]['matching-worked'] = MATCH_DETAIL_TITLES[:3] + ['Treatment interactions add the remaining profile-specific coefficients'] + MATCH_DETAIL_TITLES[3:]
 APPENDIX[9]['calculation'] = ['Trace each regression prediction and each matched comparison'] + MATCH_CODE_TITLES
+APPENDIX[9]['extension'] = ['A reused control carries its measurement error into every matched pair']
 APPENDIX[9]['data'] = ['Four hundred post-period records become fifty complete store outcomes']
-APPENDIX[9]['extension'] = ['A revised matching rule must demonstrate balance before interpreting outcomes']
 
 from lesson10_depth import DETAIL_TITLES as DID_DETAIL_TITLES, CODE_TITLES as DID_CODE_TITLES
 APPENDIX[10].pop('did-details')
 APPENDIX[10]['did-worked'] = DID_DETAIL_TITLES
 APPENDIX[10]['calculation'] = ['Trace the complete rollout panel and every fitted comparison'] + DID_CODE_TITLES
+APPENDIX[10]['extension'] = ['A staffing change that benefits adopters alone can explain part of the gain']
 APPENDIX[10]['data'] = ['Eight hundred weekly records become fifty paired store changes']
-APPENDIX[10]['extension'] = ['A declared differential shock changes the policy attribution and spending conclusion']
 APPENDIX[10]['weekly-values'] = [
  'Weeks one through six establish the early observed group paths',
  'Weeks seven through twelve extend the pre-rollout operating history',
@@ -325,9 +325,129 @@ APPENDIX[10]['weekly-values'] = [
 
 for titles in APPENDIX.values():
     titles['generation'] = [
-        'One shared retail world generates all three policy studies',
-        'Operating conditions determine risk and heterogeneous alert effects',
+        'Selected stores pay for alerts only in active weeks',
+        'The same draw lets us compare two policies for one product-day',
     ]
 
 from skim_titles import revise_titles
 APPENDIX={n:revise_titles(n,titles,appendix=True) for n,titles in APPENDIX.items()}
+APPENDIX[5]['extension'] = ['A location gap can persist even when the two slopes are equal']
+APPENDIX[6]['extension'] = ['The value of last week’s rate depends on when the forecast is due']
+# Calculation slides follow the worked notebook. Long cells split between statements.
+APPENDIX[1]['calculation'] = [
+    'Each store needs one verified report for every baseline week',
+    'Checking the full list of store and week pairs catches missing reports',
+    'The ledger repairs missing and negative counts while preserving zeros',
+    'Verified counts give the chain rate across 168,000 product-days',
+    'Reshaping and joining store profiles must preserve the original evidence',
+    'Assignment dates identify the manager responsible each week',
+    'A reporting minimum can change which store leads the ranking',
+]
+APPENDIX[2]['calculation'] = [
+    'The visit list counts stores while the mean rate describes product-days',
+    'Each delivery group needs its own denominator for the share above target',
+    'A histogram must account for all 150 store rates',
+    'Dividing covariance by both standard deviations removes the measurement units',
+    'Delivery groups can differ in both spread and association',
+    'Histogram area preserves each band’s share when widths change',
+    'Five equal groups give each store the same weight in the overall mean',
+]
+APPENDIX[3]['calculation'] = [
+    'The standard error measures uncertainty in the audit mean',
+    'Thirty stores supply 29 degrees of freedom for the t interval',
+    'Resampling whole stores estimates the spread of audit means',
+    'Matching store IDs keeps both readings together',
+    'A paired test measures a systematic difference in either direction',
+    'Independent groups contribute separate variances to the difference',
+    'The Welch test uses both group sizes and spreads',
+    'The Wilson interval estimates the share of stores above the limit',
+    'A short histogram range can hide the largest discrepancy',
+]
+
+APPENDIX[4]['calculation'] = [
+    'Delivery days predict a benchmark rate for each store',
+    'A negative residual means the line predicted too many stockouts',
+    'Total variation separates into explained and residual sums of squares',
+    'A log prediction needs a correction to estimate a mean rate',
+    'Overall residual balance can hide errors within delivery groups',
+    'Four specifications return predictions on the same percentage scale',
+    'The smallest training error gives only a narrow advantage',
+    'Demand replaces delivery days as the predictor for the curve comparison',
+    'Higher powers can reduce training error by very little',
+    'The hinge changes the slope without a jump at demand 110',
+    'Distance weights give nearby stores more influence on the local line',
+    'The neighbourhood size matters near the edge of the data',
+    'Omitting one store at a time checks the stability of the delivery slope',
+    'A cubic can reproduce the four means while missing individual stores',
+]
+
+APPENDIX[5]['calculation'] = [
+    'A fair location comparison fixes demand, promotions and delivery time',
+    'The interaction adds to the delivery slope for urban stores',
+    'One column of the design measures how slopes differ',
+    'The robust interval allows equal slopes across locations',
+    'Predicting one store adds variation around the fitted mean',
+    'Location and delivery time explain the shift in the simple slope',
+    'Centring at three days makes the urban coefficient a comparison within the sample',
+    'Coincident lines require equal intercepts and equal slopes',
+    'A lower training error alone cannot justify adding curvature',
+    'Predictable columns can inflate the variance of individual coefficients',
+    'Changing the reference day preserves each fitted store rate',
+]
+APPENDIX[6]['calculation'] = [
+    'Each forecast can use only information available when issued',
+    'A fixed model can use updated inputs each week',
+    'Pooling squared errors gives each validation forecast the same weight',
+    'The final test replays three successive one-week forecasts',
+    'The training median fills missing forecasts in later weeks',
+    'The correction factor applies to one plus the rate',
+    'Validation chooses the penalty before comparing methods',
+    'A large penalty can shrink a coefficient to zero',
+    'Different penalties for complexity can reverse the model ranking',
+]
+APPENDIX[7]['calculation'] = [
+    'The pilot assigns stores and measures savings per offered store-week',
+    'An initial difference can account for the entire observed gap',
+    'Averaging over all six assignments recovers the mean effect',
+    'Eight weekly reports give one outcome per assigned store',
+    'The two groups contribute separate estimates of uncertainty',
+    'A reduction in shortages can still leave a net loss',
+    'A clear advantage in clicks can leave the action rate uncertain',
+    'Simulated outcomes reveal the difference between the pilot estimate and its target',
+]
+APPENDIX[8]['calculation'] = [
+    'The causal graph guides adjustment before we compare stores',
+    'The ancestor search starts with the endpoints and the variables held fixed',
+    'Parents of a retained child become neighbours in the search graph',
+    'A surviving route means the endpoints remain connected',
+    'A second control can close a route opened by the first',
+    'Omitting a shared cause can reverse the fitted slope',
+    'Holding a common outcome fixed can also reverse the slope',
+    'Each delivery group supplies one comparison and three population counts',
+    'The delivery mix determines how much each comparison contributes',
+    'Adjusting for prior pressure recovers the simulated reduction most closely',
+]
+APPENDIX[9]['calculation'] = [
+    'Model predictions and matched comparisons depend on which stores we include',
+    'Eight weeks of outcomes describe one adoption decision per store',
+    'Expansion concerns predicted reductions among current nonadopters',
+    'Even the nearest store can differ substantially at baseline',
+    'Tighter matching rules can exclude adopters without comparable controls',
+    'Similar adoption probabilities can hide different starting conditions',
+    'Reusing controls gives some stores more weight',
+    'The matched groups differ more in urban share than the original groups',
+    'An estimated saving for adopters cannot settle the expansion budget',
+]
+APPENDIX[10]['calculation'] = [
+    'The rollout comparison follows the same stores across two periods',
+    'Rollout membership stays fixed while alert activity changes in week 25',
+    'Eight hundred weekly reports give fifty paired changes',
+    'The comparison trend supplies an estimate of the untreated outcome',
+    'A negative interaction coefficient represents a positive reduction in shortages',
+    'Variation across store changes determines the Welch interval',
+    'Clustering preserves dependence between two observations from the same store',
+    'Priority weights give long waits more influence without adding observations',
+    'Earlier trends cannot rule out a new staffing change at rollout',
+    'The break-even threshold measures how much of the reduction alerts must explain',
+    'Equal relative reductions can produce different monetary savings',
+]
