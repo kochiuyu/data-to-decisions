@@ -104,7 +104,7 @@ OPENING = {
     8: (
         "Stores that volunteer can differ before alerts begin",
         "A long wait can influence both sign-up and stockouts",
-        ["Managers choose whether to sign up","Volunteers have fewer stockouts but may face different delivery times"],
+        ["Managers choose whether to sign up","Volunteers report more shortages and often wait longer for deliveries"],
         ["Delivery time can affect both the choice and the outcome","Compare stores with similar waits to block that path","Keep earlier orders prompted by alerts in the effect"],
     ),
     9: (

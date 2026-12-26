@@ -2,15 +2,15 @@
   const quick = document.getElementById('quick')
   const n = Number(quick.closest('main').dataset.number)
   const activities = {
-    2: ['Four of 50 deliveries were late and followed by an empty shelf. Which group should we divide by?', 'Count from', ['All 50', '20 late'], 0],
+    2: ['Of 50 deliveries, 20 were late. Four of those 20 left shelves empty. Which group measures risk once a delivery is late?', 'Count from', ['All 50', '20 late'], 0],
     4: ['Past records suggest 6% for same-day delivery, plus 2 percentage points per day. Which wait makes 10% look high?', 'Days waiting', [1,2,3], 0],
-    5: ['Outside the city, each extra day adds 1.5 percentage points. In the city it adds 1.8. How does the gap grow?', 'Extra days', [0,1,2], 1],
+    5: ['From 10% in both shops, each extra day outside the city adds 1.5 percentage points. In the city it adds 1.8. How does the gap grow?', 'Extra days', [0,1,2], 1],
     6: ['Use a week neither forecast trained on. Each picks two shops using only Monday morning’s information. Which list spotted more shop-days of shortages in week 1?', 'Reveal records', ['List A','List B','Both'], 2],
     7: ['Shops without an offer averaged 14% empty shelves. All offered shops averaged 11%, users alone 9%. Which comparison is fair?', 'Compare with', ['All 20 offered','12 users only'], 0],
-    8: ['Which comparison would help you judge the total effect of alerts?', 'Match shops on', ['Nothing','Prior wait','Later orders'], 0],
+    8: ['Slow deliveries encourage sign-up. Alerts may prompt earlier orders. Which difference should we hold fixed?', 'Match shops on', ['Nothing','Prior wait','Later orders'], 0],
     9: ['C reports 9% empty shelves. B reports 12%. If B corrects its figure, how much does the comparison average change?', 'B’s reported rate', ['9%','12%','15%'], 1]
   }
-  const [question, label, options, start] = activities[n]
+  const [question, label, options] = activities[n]
   const example = quick.querySelector('#quick-example')
   const practice = quick.querySelector('#quick-practice')
   const heading = document.createElement('h3')
@@ -34,7 +34,7 @@
     if (n===4) {
       const days=i+1, predicted=6+2*days
       chart=bar('Expected · 6 + 2 × '+days,predicted,15)+bar('Observed',10,15,'%',true)
-      explanation='The gap, called a residual, is 10% − '+predicted+'% = '+['+2 points. Investigate this shop first.','0 points. This shop matches the prediction.','−2 points. This shop did better than expected.'][i]+' The gap alone can’t tell us why.'
+      explanation='The gap, called a residual, is 10% − '+predicted+'% = '+['+2 points. Check why shortages exceeded the forecast.','0 points. This shop matches the prediction.','−2 points. This shop did better than expected.'][i]+' The gap alone can’t tell us why.'
     }
     if (n===5) {
       chart=bar('Outside · 10 + 1.5 × '+i,10+1.5*i,15)+bar('City · 10 + 1.8 × '+i,+(10+1.8*i).toFixed(1),15,'%',true)
@@ -47,27 +47,28 @@
     }
     if (n===7) {
       chart=bar('No offer',14,20)+bar(i?'Users only':'All offered',i?9:11,20,'%',true)
-      explanation=i?'The gap grows to 14% − 9% = 5 points. But managers chose whether to act. Those who acted may already have managed stock better. Who did the lottery select?':'Keep all 20, including the eight who ignored the offer. The lottery assigned offers, so 14% − 11% = 3 points estimates the reduction from offering reminders.'
+      explanation=i?'The observed gap is 14% − 9% = 5 points. But managers chose whether to act. Those who acted may already have managed stock better. Who did the lottery select?':'Keep all 20, including the eight who ignored the offer. The lottery assigned offers, so 14% − 11% = 3 points estimates the reduction from offering reminders.'
     }
     if (n===8) {
-      chart='<b>'+['Long wait → more sign-ups<br>Long wait → more shortages','Similar waits before sign-up → compare shops with and without alerts','Alert → earlier order → fewer shortages'][i]+'</b>'
-      explanation=['A slow delivery could make a manager seek alerts and leave shelves empty. That could make alerts look harmful. Which difference existed before sign-up?','Matching on earlier delivery times addresses one shared cause. Check whether other differences, such as past demand, still make the groups hard to compare.','If alerts prompt earlier orders, comparing only shops that ordered at the same time could hide the benefit you want to measure.'][i]
+      chart=['','<p>Compare shops with similar delivery times before sign-up.</p>',''][i]
+      explanation=['A long wait before sign-up could make a manager seek alerts and leave shelves empty. That could make alerts look harmful. Which difference existed before sign-up?','Matching on earlier delivery times addresses one shared cause. Check whether other differences, such as past demand, still make the groups hard to compare.','If alerts prompt earlier orders, comparing only shops that ordered at the same time could hide the benefit you want to measure.'][i]
     }
     if (n===9) {
       const b=9+3*i
       chart=bar('B · two matches',b,15)+bar('C · one match',9,15,'%',true)
       explanation='('+b+' + '+b+' + 9) ÷ 3 = '+(2*b+9)/3+'%. Give each alert shop one comparison. B counts twice, so changing B by 3 points moves the average by 2. Only two distinct shops supply the evidence.'
     }
-    result.innerHTML=chart+'<p class="result">'+explanation+'</p>'
+    result.innerHTML=illustrate(n,n===4?i+1:n===9?9+3*i:i)+chart+'<p class="result">'+explanation+'</p>'
   }
   options.forEach((value,i)=>{
     const b=document.createElement('button')
-    b.type='button'
+    b.type='button'; b.setAttribute('aria-pressed','false')
     b.textContent=value
     b.addEventListener('click',()=>show(i))
     group.append(b)
   })
-  show(start)
+  if(n===9) result.innerHTML='<p>Predict how much a three-point correction at B will move the average. Start at 12%, then try 15%.</p>'
+  else result.innerHTML='<p>Make a prediction, then choose a setting to check it.</p>'
   example.replaceChildren(example.querySelector('summary'),heading,region,practice)
-  practice.lastElementChild.insertAdjacentHTML('beforebegin','<p><em>How sure are you? What could change your mind?</em></p>')
+  practice.lastElementChild.insertAdjacentHTML('beforebegin','<p><em>Which fact supports your decision?</em></p>')
 })()

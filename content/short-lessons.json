@@ -7,7 +7,11 @@
     "hint": "For the chain, put every check into one pile. How many found an empty shelf?",
     "answer": "A had the higher rate. A recorded 4 ÷ 20 = 20% and B recorded 8 ÷ 80 = 10%. Together they missed the target. Milk was missing on 12 of 100 checks (12%). B made four times as many checks, so give it four times the weight.",
     "notes": "<p><b>Pause for a prediction.</b> Ask for a vote before giving the number of days. Then ask who changed their mind.</p><p><b>Listen for the reasoning.</b> “B had more empty days” is true. Ask which shop had the larger share of empty days and why that matters for the visit.</p>",
-    "bridge": "How often is the shelf empty after a late delivery?"
+    "bridge": "How often is the shelf empty after a late delivery?",
+    "check": "An equal vote for each shop gives 15%. That answers a different question. Here every daily check gets one vote.",
+    "prompt": "If B recorded twice as many days at the same rate, would its risk change?",
+    "link": "One milk check per day gives one chance to find an empty shelf. With 20 products checked daily for seven days, the same logic gives 140 product-days per store-week.",
+    "cue": "What information could reverse the ranking?"
   },
   {
     "title": "How risky is a late delivery?",
@@ -17,17 +21,25 @@
     "hint": "Divide by the number of deliveries in each group separately.",
     "answer": "Investigate late deliveries first. The rates are 20% and 10%. A busy weekend could both slow deliveries and empty shelves faster, so the comparison alone cannot establish the cause.",
     "notes": "<p><b>Pause for a prediction.</b> Draw 50 dots, circle 20 late deliveries and mark four inside the circle. Ask which dots still count once a delivery is late.</p><p><b>Listen for the reasoning.</b> If someone says 8%, ask them to finish “Four out of …” aloud. Both answers use four, but they answer different questions.</p>",
-    "bridge": "Do we have enough observations to trust a difference?"
+    "bridge": "Do we have enough observations to trust a difference?",
+    "check": "8 ÷ 40 and 6 ÷ 60 measure risk within groups. Dividing by 100 would count each group’s contribution to all deliveries.",
+    "prompt": "Which deliveries leave the denominator once we learn a shipment is late?",
+    "link": "For a question about late deliveries, start with the late group. For a question about stores above target, start with the stores in the delivery group being assessed.",
+    "cue": "Four out of all deliveries or four out of late deliveries?"
   },
   {
     "title": "Would twice as many visits halve the uncertainty?",
     "lead": "An audit of 25 randomly selected stores puts the average empty-shelf rate at 12%, give or take 2 percentage points. That means 10% to 14%. You want a margin of just 1 point. Will 50 stores do?",
     "example": "<h3>Why does the number of stores grow so fast?</h3><p>One unusually busy shop can pull a small sample’s average up. In a larger sample it has less influence, but the new shops vary too. For independent draws from a large chain, use this rule of thumb at the same confidence level and spread of rates. Divide the old margin by the square root of the factor by which the sample grew.</p><aside>2× the stores · 2 ÷ √2 ≈ 1.4 points<br>4× the stores · 2 ÷ √4 = 1 point</aside><p>Plan for about 100 stores. The square root of 4 is 2 because 2 × 2 = 4. That’s why four times as many stores halve the margin. Checking the same shelf repeatedly can tell you very little about other stores.</p>",
-    "task": "An audit of 16 independent stores has a margin of error of 3 percentage points. Keep the spread and confidence level fixed. How many stores would halve the margin? At $25 per store, will $1,000 cover the audit?",
-    "hint": "Halving the margin takes four times the original number of stores.",
+    "task": "An audit of 16 independent stores in a large chain has a margin of error of 3 percentage points. Keep the spread and confidence level fixed. How many stores would halve the margin? At $25 per store, will $1,000 cover the audit?",
+    "hint": "Divide the old margin by the square root of the sample-size multiplier. What multiplier has a square root of 2?",
     "answer": "You need about 4 × 16 = 64 stores. The audit costs $1,600. The budget covers only 40 stores, so ask for more funding or accept a wider margin.",
     "notes": "<p><b>Pause for a prediction.</b> Offer a choice of 50 or 100 stores. Ask students to justify their budget before showing the rule.</p><p><b>Listen for the reasoning.</b> If someone picks 50, ask what number multiplied by itself gives 2. Doubling divides the margin by about 1.41.</p>",
-    "bridge": "Once we know the average, what counts as unusual for one store?"
+    "bridge": "Once we know the average, what counts as unusual for one store?",
+    "check": "At 40 stores the margin is still about 3 × √(16 ÷ 40) = 1.9 points. The goal was 1.5.",
+    "prompt": "If two audits differ, must one team have made a mistake?",
+    "link": "Picture repeating the audit with a new random sample each time. The estimates move. A 95% procedure aims to cover the true mean in about 95 out of 100 repetitions under its assumptions.",
+    "cue": "Would doubling the sample halve the margin of error?"
   },
   {
     "title": "Is a 10% empty-shelf rate unusually high?",
@@ -37,17 +49,25 @@
     "hint": "Add two daily increases to 6%. How far above or below that prediction is 13%?",
     "answer": "We expected 6% + 2 × 2 percentage points = 10%. The shop was 3 percentage points above that (13% − 10%). Check for a demand spike or a missed order. The gap alone cannot tell us the cause.",
     "notes": "<p><b>Pause for a prediction.</b> Write 10% twice. Ask whether the stores are equally surprising, then ask how delivery times change their answer.</p><p><b>Listen for the reasoning.</b> If the class treats 10% as equally worrying, draw an arrow from each prediction to 10%. The arrows point in opposite directions.</p>",
-    "bridge": "Should an extra day mean the same thing in every location?"
+    "bridge": "Should an extra day mean the same thing in every location?",
+    "check": "A negative gap would mean fewer shortages than predicted. Reverse the subtraction and you reverse the diagnosis.",
+    "prompt": "Which shop deserves a closer look if both report 10% but one usually reports 8%?",
+    "link": "On a graph, draw a vertical line from the prediction to the observation. Its signed height is the residual. Above the line means more shortages than expected.",
+    "cue": "What benchmark would make a 10% stockout rate surprising?"
   },
   {
     "title": "Does an extra day matter more in the city?",
     "lead": "A city shop and a shop outside the city both expect a 10% empty-shelf rate with a two-day wait. Tomorrow their supplier adds a day. Is the starting rate enough to tell which shop faces a bigger increase?",
     "example": "<h3>How much does each forecast rise?</h3><p>No. We need to know how fast each rate rises. Comparing shops with similar demand and promotions helps. Past records suggest a rise of 1.5 percentage points per extra day outside the city. In the city the rise is 0.3 points larger.</p><aside>Outside · 10% + 1.5 points = 11.5%<br>City · 10% + (1.5 + 0.3) points = 11.8%</aside><p>The city rise is 1.8 points. The 0.3 tells us how much the two rises differ. When the slope depends on location like this, we call it an interaction.</p>",
-    "task": "Two shops start at a 9% empty-shelf rate. One extra day of waiting adds 1.2 percentage points outside the city and 0.4 points less in the city. Which shop has the higher predicted rate after that day?",
+    "task": "Two shops start at a 9% empty-shelf rate. One extra day of waiting adds 1.2 percentage points outside the city and 0.4 points less in the city. Which shop has the higher predicted rate after that day? By how many percentage points?",
     "hint": "First find the city rise. Then add each rise to 9%.",
-    "answer": "Outside the city the prediction is 10.2%. The city rise is 1.2 − 0.4 = 0.8 points, giving 9.8%. Prioritise the shop outside the city if only one can get help.",
+    "answer": "Outside the city the prediction is 10.2%. The city rise is 1.2 − 0.4 = 0.8 points, giving 9.8%. The gap is 10.2% − 9.8% = 0.4 percentage points. Prioritise the shop outside the city if only one can get help.",
     "notes": "<p><b>Pause for a prediction.</b> Start both shops at 10%. Give the class the outside rise of 1.5 points and say the city rise is 0.3 points larger. Ask them to draw both increases.</p><p><b>Listen for the reasoning.</b> If someone gives 0.3 as the city rise, ask “0.3 more than what?” Label the two rises first and the gap last.</p>",
-    "bridge": "How can we tell whether the forecast picks the right shops?"
+    "bridge": "How can we tell whether the forecast picks the right shops?",
+    "check": "The 0.4 points describe the difference between daily rises. The city rise itself is 0.8 points.",
+    "prompt": "If the two lines were parallel, what would an extra day do to the gap?",
+    "link": "Imagine two parallel forecast lines. The starting levels can differ, yet one extra day adds the same amount. An interaction lets that distance change as the wait grows.",
+    "cue": "Would a longer wait widen the gap if the lines were parallel?"
   },
   {
     "title": "Which forecast spots more shortages?",
@@ -78,17 +98,25 @@
     "questions": [
       "Which forecast identified more shop-days of shortages over both weeks?",
       "Can these records tell us whether visits would prevent shortages?"
-    ]
+    ],
+    "check": "Choosing A after week 1 would miss the reversal. Use fresh weeks to check whether B’s advantage lasts.",
+    "prompt": "If we chose the winner using the final weeks, where would we test it next?",
+    "link": "The two-shop example counts shop-days. The full test flags five stores each week and counts each missing product separately. A single store can contribute up to 140 stockout product-days per week.",
+    "cue": "How could we compare both forecasts before making any visits?"
   },
   {
     "title": "Should we count stores that ignored the alerts?",
     "lead": "A lottery picked 20 shops to receive a reminder when it was time to order more stock. Only 12 acted on the reminder. You pay for every shop offered the service. Would you drop the eight that ignored it?",
     "example": "<h3>What did the lottery decide?</h3><p>The lottery decided who received the offer. Managers decided whether to use it. The keenest managers might already be better at keeping shelves stocked. Keep everyone in the group the lottery chose.</p><aside>No offer · 14% empty-shelf rate<br>All offered · 11% empty-shelf rate</aside><p>The estimated reduction from offering alerts is 14% − 11% = 3 percentage points. It includes what happens when some managers ignore the offer.</p>",
-    "task": "A lottery assigns reminder offers. Empty-shelf rates average 13% without an offer, 11% among all shops offered reminders and 8% among active users. What reduction would you attribute to the offer?",
+    "task": "A lottery assigns reminder offers. Empty-shelf rates average 13% without an offer, 11% among all shops offered reminders and 8% among active users. What reduction would you attribute to the offer? Would you trust a claim of a five-point benefit?",
     "hint": "Which two groups did the lottery create?",
     "answer": "Use 13% − 11% = 2 points. The tempting 5-point gap compares volunteers with the no-offer group. It may partly reflect which managers chose to participate.",
     "notes": "<p><b>Pause for a prediction.</b> Draw two boxes for the lottery groups. Mark the eight nonusers inside the offer box. Ask whether they should move.</p><p><b>Listen for the reasoning.</b> If students move them, ask who decided to ignore the alert. That decision came from the manager, outside the lottery.</p>",
-    "bridge": "What if there was no lottery at all?"
+    "bridge": "What if there was no lottery at all?",
+    "check": "The eight who ignored reminders in the example still cost money. A budget decision needs the effect of making the offer.",
+    "prompt": "Who decided which managers used the service, the lottery or the managers?",
+    "link": "If eight managers ignore the offer, that is part of what happens when the chain buys the service. Keeping them in the comparison answers the purchasing question.",
+    "cue": "Which comparison preserves the lottery?"
   },
   {
     "title": "Did alerts make shortages worse?",
@@ -98,17 +126,25 @@
     "hint": "Which difference existed before alerts? Which could be part of how they work?",
     "answer": "Compare shops with similar past demand. Holding later orders fixed could hide the very benefit you want to measure. Check whether other earlier differences, such as delivery times, still need attention.",
     "notes": "<p><b>Pause for a prediction.</b> Draw the two arrows from long waits. Ask students to add the arrow from an alert to an earlier order.</p><p><b>Listen for the reasoning.</b> If someone wants to hold everything fixed, trace alerts → earlier orders → fewer shortages. Ask which part of the benefit would disappear.</p>",
-    "bridge": "What if two shops have the same best comparison?"
+    "bridge": "What if two shops have the same best comparison?",
+    "check": "Ask whether alerts could have changed the variable. Later orders are one route through which alerts can help.",
+    "prompt": "Which arrow would disappear if alerts could no longer change order timing?",
+    "link": "Try removing the alerts in your mind. The original delay remains, but the earlier order might disappear. This is why adjusting for the delay and adjusting for the order answer different questions.",
+    "cue": "Which difference existed before sign-up?"
   },
   {
     "title": "Can one shop stand in for two others?",
     "lead": "Three shops use alerts. For each one, find a shop without alerts with similar demand and delivery times before sign-up. The closest matches are B, B and C. Should B count twice?",
     "example": "<h3>Are we counting comparisons or shops?</h3><p>B recorded 12% empty shelves and C recorded 9%. Give each of the three alert shops one equally important comparison. The first two both need B’s rate.</p><aside>Three comparisons · (12 + 12 + 9) ÷ 3 = 11%<br>Two distinct shops · B and C</aside><p>Use 11% as the comparison rate. Reusing B gives its result more influence. A mistake in B’s report would affect two comparisons at once.</p>",
-    "task": "Four alert shops each get one comparison shop. Their matches are B, B, B and C. Empty-shelf rates are 10% at B and 6% at C. What is the average across matches? How many distinct shops supply it?",
+    "task": "Four alert shops each get one comparison shop. Their matches are B, B, B and C. Empty-shelf rates are 10% at B and 6% at C. What is the average across matches? How many distinct shops supply it? Which record would you verify first?",
     "hint": "Write one rate for each match. Then count the different names.",
     "answer": "Use (10 + 10 + 10 + 6) ÷ 4 = 9%. Only two comparison shops support it. Check B’s records especially carefully because it supplies three quarters of the comparison.",
     "notes": "<p><b>Pause for a prediction.</b> Give three students a comparison card each, labelled B, B and C. Ask how many reports must be checked.</p><p><b>Listen for the reasoning.</b> If the class says three reports, change B’s rate by one point and ask how many cards change. Two cards depend on one report.</p>",
-    "bridge": "Could we also learn from how the shops changed over time?"
+    "bridge": "Could we also learn from how the shops changed over time?",
+    "check": "Averaging 10% and 6% gives 8%. That gives each shop one vote when the question calls for one vote per match.",
+    "prompt": "If B’s record were wrong, how many comparisons would change?",
+    "link": "Write each comparison on a separate line. Two lines may use the same record. That gives the record extra weight without giving you a second independent observation.",
+    "cue": "How many distinct stores supply those three comparisons?"
   },
   {
     "title": "Did alerts earn all seven points of improvement?",
@@ -118,6 +154,10 @@
     "hint": "Compare how far each group moved, even though they finished at the same rate.",
     "answer": "Alert shops improved by 6 points and the others by 2. The extra improvement is 4 points. Extra staff could explain some of it, so check the staffing change before giving alerts all the credit.",
     "notes": "<p><b>Pause for a prediction.</b> Draw the fall from 13% to 10%. Ask the class to copy that drop starting at 18% before revealing the result.</p><p><b>Listen for the reasoning.</b> If students credit all seven points to alerts, ask why the other shops improved. If they say four is certain, ask what else changed only in alert shops.</p>",
-    "bridge": "Before paying for alerts, what evidence would make you trust that estimate?"
+    "bridge": "Before paying for alerts, what evidence would make you trust that estimate?",
+    "check": "Both groups finish at 10%, yet they started four points apart. With the same two-point fall as the other shops, alert shops would have reached 14%.",
+    "prompt": "What else changed only in the shops using alerts?",
+    "link": "Imagine tracing the comparison change in the comparison group from the starting point of the alert shops. The end of that imaginary line is the outcome we need but cannot observe.",
+    "cue": "What if stores without alerts also improved?"
   }
 ]

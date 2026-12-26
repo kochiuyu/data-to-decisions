@@ -12,7 +12,7 @@ def short_lesson(n):
     assets=Path(__file__).resolve().parents[1]/'static'
     css=(assets/'experiment.css').read_text(encoding='utf8')
     script='experiment.js' if n in (1,3,10) else 'activities.js'
-    js=(assets/script).read_text(encoding='utf8')
+    js=(assets/'visual.js').read_text(encoding='utf8')+'\n;'+(assets/script).read_text(encoding='utf8')
     activity=f'<style>{css}</style><script>{js}</script>'
     exercise=''
     if 'records' in r:
@@ -35,8 +35,8 @@ def short_lesson(n):
     {r['example']}
     <div id="quick-practice"><p class="eyebrow">Your turn</p><p>{esc(r['task'])}</p>{exercise}
     <details><summary>Hint</summary><p>{esc(r['hint'])}</p></details>
-    <details><summary>Check your decision</summary><p>{answer}</p></details></div></details>
-    <details class="quick-notes"><summary>Teaching notes</summary>{r['notes']}</details>
+    <details><summary>Check your decision</summary><p>{answer}</p><p><strong>Check your reasoning.</strong> {esc(r["check"])}</p></details></div></details>
+    <details class="quick-notes"><summary>Teaching notes</summary>{r['notes']}<p><b>Before moving on.</b> {esc(r['prompt'])}</p></details>
     <div class="quick-tools"><a href="#full-reading">Show full lesson</a>
     <a href="lesson-{n}.html?present=1&amp;slide=1">View as slides</a></div>
     {onward}{activity}</div><div id="full-reading" tabindex="-1"></div>'''

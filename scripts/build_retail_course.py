@@ -62,11 +62,16 @@ def publish_lesson(n,result):
     body+=f'<section class="lesson-step" id="big-picture"><h2>{esc(questions["big-picture"])}</h2>{p(study.takeaway)}<details><summary>Compare with the simulated result</summary><div>{p(c["truth"],c["bigger"])}</div></details></section>{route.finish(n)}</article></div></main>'
     body=body.replace('class="lesson-step" id="memo"','class="lesson-step" data-present-source data-teaching-phase="Decision and synthesis" id="memo"').replace('class="lesson-step" id="big-picture"','class="lesson-step" data-present-source data-teaching-phase="Synthesis" id="big-picture"')
     body=annotate_sections(body,main_points)
-    body=body.replace('<p class="lead">',outline(c['scope'])+'<p class="lead">',1)
+    from short_lessons import READINGS
+    reading=READINGS[n-1]
+    cue=reading['cue']
+    body=body.replace('<p class="lead">',outline([*c['scope'][:-1],cue])+'<p class="lead">',1)
     body=body.replace('</h2>','</h2>'+outline(main_points['brief']),1)
 
     body=body.replace('<summary>Compare your reasoning</summary>','<summary>Compare your reasoning</summary>'+outline(main_points['answer'],'answer'))
     body=body.replace('<summary>Compare with the simulated result</summary>','<summary>Compare with the simulated result</summary>'+outline(main_points['truth'],'answer'))
+    body=body.replace(p(study.idea),p(study.idea)+p(reading['link']),1)
+    body=body.replace(presentation_launch(),'<template class="opening-note">'+p(reading['link'])+'</template>'+presentation_launch(),1)
     body=apply_titles(body,n,titles=c['headlines'])
     body=add_skim_outline(body,n)
     body=body.replace(route.steps(n),short_lesson(n)+route.steps(n),1)

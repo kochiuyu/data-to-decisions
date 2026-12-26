@@ -103,7 +103,7 @@ STUDY = {
         'Measure the offer using the original groups. Check whether the benefit covers its cost.',
         'What exactly are you paying for?'),
     8: Lesson(
-        'Stores that signed up had fewer stockouts. Could delivery times explain some of the gap?',
+        'In this example, stores that signed up ran out more often. Could slower deliveries make helpful alerts look harmful?',
         'Long waits could encourage sign-up and leave shelves empty. Draw an arrow from this shared cause to each outcome.',
         'Which stores should you compare?',
         'Adoption means choosing alerts. The arrows show what the wait might affect.',

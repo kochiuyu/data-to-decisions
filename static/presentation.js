@@ -280,7 +280,7 @@
     if(titles.length!==frames.length-first)throw new Error('Slide title count differs from content: '+container.id);
     titles.forEach((text,i)=>{frames[first+i].title=text;frames[first+i].phase=container.dataset.teachingPhase||'Technical continuation';});
   }
-  titleFrames(hero,()=>frames.push({title:h1.textContent,source:'main',nodes:[...intro.content.children].map(clean),notes:prose(hero)}));
+  titleFrames(hero,()=>frames.push({title:h1.textContent,source:'main',nodes:[...intro.content.children].map(clean),notes:prose(hero)+(hero.querySelector(".opening-note")?.innerHTML || "")}));
   const brief=document.querySelector('.brief');
   if(brief)titleFrames(brief,()=>addContainer(brief,'The decision brief','decision-brief'));
   document.querySelectorAll('[data-present-source]').forEach(section=>titleFrames(section,()=>addContainer(section,section.querySelector('h2').textContent,section.id)));
