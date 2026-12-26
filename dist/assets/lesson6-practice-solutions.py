@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -474,33 +476,47 @@ def expanded_results(w,core):
         controlled=dict(value=float(-bc[1]),low=float(-bc[1]-1.96*standard),high=float(-bc[1]+1.96*standard)),subgroups=subgroups,priority_weighted=weighted)
     return out
 
-# Secondary retrospective operating check: keep the original RMSE-selected procedure frozen.
+# Which forecasts were available when the weekly list was made?
 rows = world()['panel'].query('3<=week<=16').copy()
 development = rows.query('week<=13'); final = rows.query('week>=14').copy()
 selection,depth = prediction_analysis()
 fitted = fit_forecast(development,selection['selected'],depth['alpha'])
 final['model'] = predict_forecast(fitted,final)
 final['lag_only'] = final.lag_rate
+assert len(final) == 450
+assert not final.duplicated(['week','store_id']).any()
+# Verify the lag using the previous week, including week 13 for the first list.
+actual = rows.set_index(['store_id','week']).stockout_rate
+prior_keys = pd.MultiIndex.from_arrays([final.store_id, final.week - 1])
+assert np.allclose(final.lag_only, actual.loc[prior_keys].to_numpy())
+# Compare errors on all rows and shortages on five picks per week
 metrics = []
 for name in ['model','lag_only']:
     selected = pd.concat([g.sort_values([name,'store_id'],ascending=[False,True]).head(5)
                           for _,g in final.groupby('week')])
+    assert selected.groupby('week').size().tolist() == [5, 5, 5]
+    assert selected.exposure.eq(140).all()
+    weekly = selected.groupby('week').stockout_days.sum().astype(int).tolist()
+    rate = 100 * selected.stockout_days.sum() / selected.exposure.sum()
+    assert np.isclose(rate, selected.stockout_rate.mean())
     metrics.append(dict(rule=name,rmse=float(np.sqrt(np.mean((final.stockout_rate-final[name])**2))),
-                        reviewed=len(selected),burden=float(selected.stockout_days.sum()),
+                        reviewed=len(selected),weekly_stockouts=weekly,burden=int(sum(weekly)),
                         mean_rate=float(selected.stockout_rate.mean()),
                         share=float(selected.stockout_days.sum()/final.stockout_days.sum())))
-# Repeat-fit experiment at X=0, under a known quadratic mean and independent noise variance 1.
+# Separate simulation at x = 0 with true mean x² and noise variance one
 rng = np.random.default_rng(6112); grid = np.linspace(-2,2,20)
 predictions = {1:[],2:[]}
 for repeat in range(500):
     y = grid**2+rng.normal(size=len(grid))
     for degree in predictions:
         predictions[degree].append(float(np.polynomial.polynomial.polyfit(grid,y,degree)[0]))
+# Does lower squared bias compensate for higher variance?
 decomposition = []
 for degree,values in predictions.items():
     values = np.array(values); bias2=float(values.mean()**2); variance=float(values.var(ddof=0))
     assert np.isclose(np.mean(values**2),bias2+variance)
     decomposition.append(dict(degree=degree,bias2=bias2,variance=variance,expected_loss=bias2+variance+1))
-answer = dict(metrics=metrics,decomposition=decomposition)
+answer = dict(winner=selection['selected'],metrics=metrics,decomposition=decomposition,
+              all_stockouts=int(final.stockout_days.sum()))
 
 print(json.dumps(answer, indent=2, allow_nan=False))

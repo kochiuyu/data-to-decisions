@@ -236,3 +236,445 @@ html:has(.student-lesson){scroll-padding-top:74px}
 #quick .quick-notes summary{color:#87421d}
 #quick .finish-panel{margin-top:12px}
 #quick .finish-panel h2{font-size:1.3em}
+
+/* The same diagram fits the reading column and a single projector frame. */
+figure.lesson-art{border:1px solid #cfddd3;background:#fffef8;max-width:46rem;margin:1.3rem 0;padding:1.1rem 1.2rem .85rem;border-radius:.8rem}
+figure.lesson-art svg{width:100%;height:auto;display:block;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow:visible}
+figure.lesson-art figcaption{margin:.7rem 0 0;border-top:1px solid #dce5d9;padding:.65rem .3rem 0;font-size:1rem;color:#294940;line-height:1.45}
+.teaching-visual:has(> .lesson-art){border-left:0;padding-left:0}
+.slide-body .lesson-art{width:100%;max-width:64rem;margin:auto;padding:0;background:transparent;border:none}
+.slide-body .lesson-art figcaption{font-size:clamp(1rem,1.55vw,1.42rem);margin:.5rem 0 0}
+@media(max-width:600px){
+ figure.lesson-art{margin:1rem 0;padding:12px 5px 8px}
+ .brief figure.lesson-art{margin-inline:-12px}
+ figure.lesson-art figcaption{font-size:.92rem;margin:.6rem .3rem 0}
+}
+@media print{figure.lesson-art{break-inside:avoid;max-width:100%}#printed-slides .lesson-art svg{height:96mm}}
+figure.lesson-art text{paint-order:stroke fill;stroke:#fffef8;stroke-width:3.1px;stroke-linejoin:round}
+figure.lesson-art text[fill="#fffef8"]{stroke:none}
+
+.student-lesson details.recall,#quick details.recall{background:transparent;border:0;border-radius:0;max-width:76ch;margin:8px 0}
+.student-lesson details.recall>summary,#quick details.recall>summary{color:#365c52;font-size:1rem;font-weight:600;cursor:pointer;line-height:1.45;padding:10px 0}
+.student-lesson .recall>div,#quick .recall>div{padding:4px 16px 12px;border-left:3px solid var(--green);background:#eef3e8;line-height:1.57}
+.student-lesson .recall>div p{margin:.7em 0}
+.student-lesson .recall>div summary{color:var(--green);padding-block:10px;cursor:pointer}
+.student-lesson .recall>div details,#quick .recall>div details{padding:0;margin:0;border:0;background:none}
+
+/* Optional Python reading beside the original notebook and appendix. */
+#python.py-guide{scroll-margin-top:.5rem;max-width:100%;min-width:0}
+#python.py-guide:focus{outline:none}
+.py-guide p,.py-guide dd{line-height:1.6;max-width:72ch;overflow-wrap:anywhere}
+.py-guide .eyebrow{margin:0 0 .6rem}
+.py-guide h2{margin-top:0}
+.py-guide .lesson-art{margin:1.2rem auto}
+.py-guide summary{cursor:pointer;color:var(--green);font-weight:650;line-height:1.4;padding:.8rem 0}
+.py-guide details{border:0;margin:0;background:transparent;border-radius:0;padding:0}
+.py-guide .py-help{margin:.7rem 0 1rem;border-bottom:1px solid var(--line)}
+.py-guide .py-help>summary{padding:.75rem 0}
+.py-guide .py-help h3{font-size:1.25rem;margin:1.4rem 0 .7rem}
+.py-guide .py-steps{border:1px solid #c3d3c6;border-radius:12px;background:var(--surface)}
+.py-guide .py-step{scroll-margin-top:.25rem}
+.py-guide .py-step+.py-step{border-top:1px solid var(--line)}
+.py-guide .py-step>summary{padding:1rem 1.1rem;display:flex;align-items:baseline;list-style:none;gap:.85rem;color:var(--ink);font-size:1.08em}
+.py-guide .py-step>summary::-webkit-details-marker{display:none}
+.py-guide .py-step>summary:after{content:"+";margin-left:auto;font-size:1.22rem;color:var(--green)}
+.py-guide .py-step[open]>summary:after{content:"−"}
+.py-guide .py-step[open]>summary{color:var(--green)}
+.py-guide .py-index{color:var(--rust);font-variant-numeric:tabular-nums;flex:none;font-size:.9em}
+.py-step .py-inner{margin:0 1.25rem;padding:0 0 1rem;min-width:0}
+.py-step .py-inner p{margin:0 0 1rem}
+.py-guide pre{padding:1rem;margin:1rem 0;background:#f0f4ea;color:#163b34;border:1px solid #d7e0d2;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;text-align:left;border-radius:8px}
+.py-guide pre code{display:block;font:inherit;line-height:1.67;white-space:inherit;overflow-wrap:anywhere;background:transparent;color:inherit}
+.py-guide pre:has(.py-line){padding-left:3.4rem;background:linear-gradient(to right,#e5ece1 2.5rem,#f4f6ef 2.5rem)}
+.py-guide .py-line{position:relative}
+.py-guide .py-line:before{position:absolute;left:-3rem;width:1.55rem;text-align:right;content:attr(data-n);font-size:.88rem;color:#526960;user-select:none}
+.py-guide .py-comment{color:#516957;font-style:italic}
+.py-guide .py-num{color:#96421c}
+.py-guide .py-str{color:#1e5583}
+.py-guide .py-kw{font-weight:700;color:#7d3874}
+.py-guide dl{margin:0 0 1rem}
+.py-guide .py-explain{padding:.85rem 0 .75rem;border-bottom:1px solid var(--line)}
+.py-guide .py-explain:last-child{border:0}
+.py-guide dt{font-weight:700;color:var(--ink);line-height:1.5}
+.py-guide dt>span{display:inline-block;color:var(--rust);font-variant-numeric:tabular-nums;font-size:.9em;padding-right:.55rem}
+.py-guide dd{margin:.35rem 0 0}
+.py-guide .py-whole>summary{font-size:.96rem;padding:.3rem 0 .6rem}
+.py-guide pre.py-fragment{border:0;border-left:3px solid #9ab7a1;border-radius:0 6px 6px 0;background:#f2f5ee;padding:.45rem .8rem;margin:.4rem 0 .65rem}
+.py-guide pre.py-fragment code{line-height:1.55}
+.py-guide pre:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.py-guide .py-probe{padding:1rem 1rem .4rem;border-radius:8px;background:#e9f0f5;color:#1a4056}
+.py-guide .py-probe pre{background:#fffef8;border-color:#cfdbde;margin-bottom:.3rem}
+.py-guide .py-probe details pre{margin-top:0;margin-bottom:.8rem}
+.py-guide .py-probe h4{font-size:1.05rem;margin:0 0 .5rem}
+.py-guide .py-probe summary{color:#1f5371}
+.py-guide .py-probe p:last-child{margin-bottom:.65rem}
+.py-guide .py-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.6rem 1rem;margin-top:1rem;font-weight:650;font-size:1rem}
+.py-guide .py-nav a{padding-block:.4rem}
+@media(max-width:600px){
+ .py-guide .py-step>summary{font-size:1rem;padding:.9rem .75rem;gap:.55rem}
+ .py-step .py-inner{margin:0 .8rem}
+ .py-guide dd{font-size:1rem}
+ .py-guide pre{font-size:.85rem;padding:.65rem}
+ .py-guide pre:has(.py-line){padding-left:2.35rem;background:linear-gradient(to right,#e5ece1 1.8rem,#f4f6ef 1.8rem)}
+ .py-guide .py-line:before{font-size:.8rem;left:-2.1rem;width:1.2rem}
+ .py-guide .py-probe{padding:.7rem .7rem .2rem}
+ .py-guide .py-nav{font-size:.94rem}
+}
+@media print{.py-guide .py-step>summary:after{content:""}.py-guide summary,.py-guide dt{break-after:avoid}.py-guide .py-explain,.py-guide .py-probe{break-inside:avoid}}
+
+/* The example uses real runs with three starting values. Native radios support
+   keyboard changes and the saved course works without a scripting runtime. */
+.py-guide .py-help{margin-bottom:0}
+.py-guide .py-try{margin:0 0 .9rem;padding:.12rem 0}
+.py-guide .py-try>summary{font-size:1.03rem}
+.py-guide .py-try>p{margin:.55rem 0 1rem}
+.py-try fieldset{min-width:0;margin:1rem 0;padding:.65rem .9rem .4rem;border:1px solid #bacfc2;border-radius:10px;background:#fffef8;line-height:2.9rem}
+.py-try legend{font-size:1rem;line-height:1.3;padding:.2rem .45rem;color:#1b473e;font-weight:700}
+.py-try fieldset>input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.py-try label{display:inline-flex;gap:.38rem;align-items:center;line-height:1.35;border-bottom:2px solid transparent;cursor:pointer;font-weight:600;color:#364e47;font-size:1.03rem;white-space:nowrap;padding:.6rem .48rem;min-height:44px;vertical-align:middle}
+.py-try label:before{content:"";width:.83rem;height:.83rem;border:1.5px solid currentColor;border-radius:50%;box-sizing:border-box}
+.py-try input:checked+label:before{background:currentColor;box-shadow:inset 0 0 0 2px #fffef8}
+.py-try input:checked+label{color:#0e624b;border-bottom-color:currentColor;font-weight:750}
+.py-try input:focus-visible+label{outline:2px solid #164f75;outline-offset:2px;border-radius:4px}
+.py-trials{line-height:1.5;margin:.55rem 0 .75rem}
+.py-try .py-trials>div{display:none}
+.py-try input[value="0"]:checked~.py-trials>div:nth-child(1),
+.py-try input[value="1"]:checked~.py-trials>div:nth-child(2),
+.py-try input[value="2"]:checked~.py-trials>div:nth-child(3){display:block}
+.py-try .py-change{font-weight:700;background:#ffedce;box-shadow:0 0 0 3px #ffedce}
+.py-trials .py-case>pre{margin:.3rem 0 0;border-radius:6px 6px 0 0;border-bottom:none}
+.py-trials .py-out{background:#e7eff6;padding:1rem 1rem .7rem;border-radius:0 0 6px 6px;color:#1c455c}
+.py-trials .py-out>b{color:#25506d}
+.py-trials .py-out pre{background:transparent;color:#153d57;font-weight:650;border:0;padding:0;margin:.25rem 0 .65rem;border-radius:0}
+.py-trials .py-out p{margin:0 0 .3rem}
+@media (max-width:570px){
+ .py-try fieldset{padding:.6rem .5rem .25rem}
+ .py-try label{font-size:.95rem}
+ .py-try label{padding-inline:.42rem}
+ .py-trials .py-out{padding:.8rem .65rem}
+}
+.py-compact{display:none}
+@media (max-width:550px){
+ .py-verbatim{display:none}
+ .py-compact{display:block}
+ .py-guide .py-compact table{display:table;width:100%;min-width:0;border:0;margin:.2rem 0 .8rem;border-collapse:collapse;font:600 .86rem/1.4 Consolas,monospace;white-space:normal;color:#163d56}
+ .py-guide .py-compact th,.py-guide .py-compact td{min-width:0;padding:.32rem .2rem;border:0;border-bottom:1px solid #c5d5de;background:transparent;color:#163d56;white-space:normal;text-align:right;overflow-wrap:anywhere}
+ .py-guide .py-compact th:first-child,.py-guide .py-compact td:first-child{text-align:left}
+ .py-guide .py-compact th{font-size:.83rem;vertical-align:bottom;letter-spacing:0;text-transform:none}
+}
+@media (forced-colors:active){.py-try input:checked+label:before{border:5px solid Highlight}.py-try input:checked+label{border-color:Highlight}}
+
+/* Keep the primer and the optional code next to the relevant example. */
+.py-primer{margin-block:1rem 1.25rem}
+.py-primer .py-list{margin-bottom:.3rem}
+.py-primer .py-help,.py-extension .py-help{margin-top:0}
+.py-primer .py-help>summary,.py-extension .py-help>summary{line-height:1.5;font-size:1rem}
+.py-extension .py-help{margin-bottom:1rem}
+.py-extension .py-probe,.py-primer .py-probe{margin-bottom:1rem}
+.py-primer #python-errors dt:not(:first-child){margin-top:1rem}
+.py-primer #python-errors code{white-space:normal}
+.py-primer .py-help .py-explain{padding:.5rem 0 .75rem}
+.py-primer .py-help .py-explain dd{margin-top:.2rem}
+/* Just-in-time practice in the full reading. Give small tables room to wrap. */
+.student-lesson .recall-near{max-width:72ch}
+.student-lesson details.recall>summary:focus-visible,#quick details.recall>summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.student-lesson .recall table.recall-table{display:table;white-space:normal;min-width:0;width:100%;max-width:39rem;border-collapse:collapse;background:#fffef9;font-size:1rem;line-height:1.42;margin:1rem 0}
+.student-lesson .recall .recall-table :is(th,td){text-align:right;text-transform:none;color:var(--ink);font-size:inherit;letter-spacing:0;padding:.5rem .6rem;border:1px solid #c1d4c2;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.student-lesson .recall .recall-table thead th{background:#dcebdc;color:#163f33}
+.student-lesson .recall .recall-table th:first-child{text-align:left}
+@media(max-width:560px){
+ .student-lesson .recall>div{padding-inline:10px}
+ .student-lesson .recall table.recall-table{font-size:.91rem}
+ .student-lesson .recall .recall-table :is(th,td){padding:.4rem .3rem}
+}
+
+/* The larger view and the interpretation are optional and stay out of the deck. */
+.art-canvas{max-width:100%;scroll-margin-block-start:7rem}
+.art-canvas.large{overflow-x:auto;overscroll-behavior-inline:contain;padding-block:3px}
+figure.lesson-art .art-canvas.large svg{min-width:34rem}
+/* Keep the original chart ticks legible in the lecture and reading views. */
+figure.course-plot svg{font-family:Arial,sans-serif;font-size:17px;font-variant-numeric:tabular-nums}
+figure.course-plot svg text:is([font-size="10"],[font-size="11"],[font-size="12"],[font-size="13"],[font-size="14"],[font-size="15"],[font-size="16"]){font-size:17px}
+figure.course-plot svg text:not([fill="white"],[fill="#fff"],[fill="#ffffff"]){paint-order:stroke fill;stroke:#fffef8;stroke-width:2.4px;stroke-linejoin:round}
+figure.course-plot .art-canvas.large svg{min-width:54rem;max-height:none}
+figure.course-plot figcaption .art-lesson{font-weight:400;font-style:normal}
+@container (max-width:45rem){
+ .course-plot .figure-tools button.art-size{display:inline-block}
+ .course-plot .figure-tools .figure-reading>summary{margin-right:5.15rem}
+}
+figure:is(.lesson-art,.course-plot) .art-pan-hint{font-size:.92rem;line-height:1.4;color:#36584f}
+figure:is(.lesson-art,.course-plot) .art-pan-hint:not([hidden]){display:block;margin:.4rem .4rem .6rem}
+figure:is(.lesson-art,.course-plot) .figure-tools{position:relative;container-type:inline-size;margin-top:.25rem}
+figure:is(.lesson-art,.course-plot) .figure-tools :is(details,details[open]){margin:0;padding:0;border:0;background:none;border-radius:0}
+figure:is(.lesson-art,.course-plot) .figure-tools summary{display:list-item;list-style:revert;color:#165a48;font-weight:650;cursor:pointer;font-size:.96rem;text-align:left;line-height:1.45;padding:.65rem 0}
+figure:is(.lesson-art,.course-plot) .figure-tools .art-context{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+figure:is(.lesson-art,.course-plot) .art-lesson{border-top:1px solid #d8e4d9;border-bottom:0;padding:.32rem 0;font-size:1rem;line-height:1.56;text-align:left}
+figure:is(.lesson-art,.course-plot) .art-lesson p{font-size:inherit;line-height:inherit;margin:.65em 0;color:#173f36;max-width:70ch}
+figure:is(.lesson-art,.course-plot) .art-lesson .figure-question{margin:1rem 0 0}
+figure:is(.lesson-art,.course-plot) .art-lesson table,.slide-notes .art-lesson table{border-collapse:collapse;margin:.5rem 0 1rem;font-variant-numeric:tabular-nums;min-width:0;width:100%;max-width:32rem;display:table;font-size:.96rem}
+figure:is(.lesson-art,.course-plot) .art-lesson :is(th,td),.slide-notes .art-lesson :is(th,td){font-size:inherit;text-align:right;padding:.35rem;color:#214638;background:none;border:1px solid #ccdccd;white-space:normal;overflow-wrap:anywhere;min-width:0;letter-spacing:0;text-transform:none}
+figure:is(.lesson-art,.course-plot) .art-lesson th:first-child,.slide-notes .art-lesson th:first-child{text-align:left}
+figure:is(.lesson-art,.course-plot) .art-lesson thead th,.slide-notes .art-lesson thead th{background:#e3efe4}
+.figure-tools button.art-size,.copy-python button{font-family:inherit;font-size:.91rem;font-weight:650;line-height:1.3;min-height:38px;min-width:70px;padding:.48rem .6rem;background:transparent;color:#155741;border:1px solid #94af9e;border-radius:5px;cursor:pointer;text-decoration:none;white-space:normal;box-shadow:none}
+.figure-tools button.art-size{position:absolute;display:none;top:2px;right:0}
+.figure-tools button.art-size[aria-pressed="true"]{display:inline-block}
+@container (max-width:34rem){
+ .figure-tools button.art-size{display:inline-block}
+ .figure-tools .figure-reading>summary{margin-right:5.15rem}
+}
+.figure-tools button.art-size:hover,.copy-python button:hover{background:#e1f0e3}
+.art-canvas:focus-visible,.figure-tools button:focus-visible,.figure-tools summary:focus-visible,.copy-python button:focus-visible{outline:2px solid #136048;outline-offset:3px}
+.py-guide .copy-python{display:flex;gap:.75rem;align-items:center;padding:.15rem 0 .4rem;font-size:.92rem;color:#174636}
+.py-guide pre:has(+.copy-python){margin-bottom:.25rem}
+.py-case .copy-python{padding:.18rem .7rem .65rem;background:#f0f4ea}
+.py-guide .py-probe .copy-python{margin:0;padding-top:0;padding-bottom:.2rem}
+.py-guide .py-probe .copy-python button{border-color:#809eaa;color:#184c65}
+.py-guide .py-probe .copy-python button:hover{background:#dae8ee}
+@media print{.copy-python,.art-size,.art-pan-hint{display:none!important}.art-canvas.large{overflow:visible}figure:is(.lesson-art,.course-plot) .art-canvas.large svg{min-width:0}}
+
+
+.py-guide .art-lesson .py-trace{color:#153f36}
+.py-guide .art-lesson .py-trace pre{font-style:normal;text-align:left}
+.py-guide .art-lesson .py-trace summary{color:#194f71}
+.py-guide .art-lesson .py-trace dd{color:#173f36}
+.py-guide .art-lesson .py-trace dl{margin-top:.6rem}
+
+
+.py-guide.py-context{margin:.5rem 0 1.35rem;max-width:100%;min-width:0}
+.py-guide.py-context .py-help>summary{font-size:1rem}
+.teaching-block .py-before{font-size:1rem;line-height:1.55;color:#304f47;margin:0 0 .6rem}
+.teaching-visual.py-guide pre.py-list{margin-top:.4rem}
+.teaching-visual.py-guide .copy-python{margin-bottom:.5rem}
+.py-guide.py-whole pre.py-list{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* Small numerical traces inside the relevant line, also available on paper. */
+.py-guide .py-shared{padding:.4rem 0 .8rem;border-bottom:1px solid var(--line)}
+.py-guide .py-shared>summary{color:#2e594d;line-height:1.4}
+.py-guide .py-shared-part h4{font-size:1.08em;margin:1.6rem 0 .3rem}
+.py-guide .py-shared-part dl{margin-top:.15rem}
+.py-guide .py-shared-part .py-explain dt span{white-space:normal}
+.py-guide .py-shared>.py-probe{margin:1rem 0}
+.py-guide details.py-hand{padding:.2rem 0 0;scroll-margin-top:.5rem}
+.py-guide .py-hand>summary{color:#194f71;padding:.55rem 0 .4rem;line-height:1.47}
+.py-guide .py-hand[open]{margin:.9rem 0 0;padding:.2rem 1rem .9rem;background:#f0f6f9;color:#153b48;border-radius:.5rem}
+.py-guide .py-hand[open]>summary{padding:.7rem 0 1rem}
+.py-guide .py-hand table{display:table;max-width:100%;width:100%;min-width:0;background:transparent;border:0;border-collapse:collapse;border-spacing:0;table-layout:auto;margin:.35rem 0 1rem;font-size:.96rem;font-variant-numeric:tabular-nums;white-space:normal}
+.py-guide .py-hand caption{font-weight:650;line-height:1.35;padding:.3rem .1rem .55rem;text-align:left;color:#2c5368;background:transparent}
+.py-guide .py-hand tr{background:transparent}
+.py-guide .py-hand th,.py-guide .py-hand td{font-size:inherit;line-height:1.45;padding:.48rem .36rem;white-space:normal;overflow-wrap:normal;word-break:normal;min-width:0;letter-spacing:normal;text-align:right;background:transparent;color:#143951;text-transform:none;border:0;border-bottom:1px solid #c4d8df}
+.py-guide .py-hand th:first-child{text-align:left}
+.py-guide .py-hand thead th{background:#dfedf2;vertical-align:bottom;font-weight:660}
+.py-guide .py-hand tbody th{font-weight:610}
+.py-guide .py-hand .hand-answer{border-top:1px solid #b9d4dd;background:none}
+.py-guide .py-hand .hand-answer summary{font-size:1rem;line-height:1.4}
+.py-guide .py-hand .hand-back{margin:0;padding:.4rem 0 0;font-size:.95rem}
+@media(max-width:620px){
+ .py-guide .py-hand[open]{margin-inline:0;padding-inline:.6rem}
+ .py-guide .py-hand table{font-size:.88rem}
+ .py-guide .py-hand th,.py-guide .py-hand td{padding:.39rem .18rem;line-height:1.35}
+}
+@media(max-width:380px){
+ .py-guide .py-hand[open]{padding-inline:.35rem}
+ .py-guide .py-hand table{font-size:.83rem}
+ .py-guide .py-hand th,.py-guide .py-hand td{padding:.4rem .12rem}
+}
+
+
+/* Read one difficult expression without losing the context of the whole cell. */
+.py-guide .py-shortcuts{margin:0 0 1.1rem;padding-left:1rem;border-left:3px solid #8da999}
+.py-guide .py-shortcuts p,.py-guide .py-shortcuts ul{padding:0;margin:0;line-height:1.5}
+.py-guide .py-shortcuts ul{list-style:none}
+.py-guide .py-shortcuts li{padding:0;margin:.2rem 0}
+.py-guide details.py-split{padding:0;border-top:1px solid var(--line);background:transparent;scroll-margin-top:.5rem}
+.py-guide .py-split>summary{font-size:1rem;color:#245946;padding:.55rem 0;line-height:1.46}
+.py-guide .py-split[open]{margin:.75rem 0 .2rem;padding:.25rem .95rem .9rem;background:#ecf2e6;border-radius:8px;border:0}
+.py-guide .py-split[open]>summary{padding:.6rem 0 .9rem}
+.py-guide .py-moves:not([hidden]){display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.8rem 0}
+.py-guide .py-moves button{padding:.35rem .65rem;font:600 .87rem/1.25 system-ui,sans-serif;color:#1a5442;background:#fffef8;min-height:2.6rem;cursor:pointer;border:1px solid #688d7a;border-radius:.5rem}
+.py-guide .py-moves button:disabled{opacity:.55;cursor:default}
+.py-guide .py-moves button:not(:disabled):hover,.py-guide .py-moves button[aria-pressed=true]{background:#245946;color:#fff}
+.py-guide .py-moves .py-count{min-width:4.5rem;text-align:center;line-height:1.33;font-size:.9rem;font-weight:600}
+.py-guide .py-moves .py-all{margin-left:auto}
+.py-guide .py-piece{margin:1rem 0 .75rem}
+.py-guide .py-piece p{margin:.25rem 0 .45rem}
+.py-guide .py-piece .py-print-label{color:#385848;font-weight:600;letter-spacing:.07em;font-size:.78rem;text-transform:uppercase;margin:.6rem 0 .3rem}
+.py-guide .py-piece pre{margin:.25rem 0 .65rem;border:1px solid #d5e1d3}
+.py-guide .py-piece pre:not(:has(.py-line)){background:#fffef9;padding:.65rem .85rem}
+.py-guide .py-piece .py-print-label+pre{background:#dce9dc;border:0;margin-bottom:.75rem}
+.py-guide .py-split .py-whole{margin:.6rem 0 0;border-top:1px solid #b4cbb9;padding-top:.45rem}
+.py-guide .py-split .py-return{padding:.35rem 0 0;margin:0;font-size:.95rem}
+@media screen{.py-guide .py-piece.py-away{display:none}}
+@media print{.py-guide .py-moves:not([hidden]),.py-guide .py-return{display:none}.py-guide .py-piece{break-inside:avoid}}
+@media(max-width:570px){
+ .py-guide .py-split[open]{padding-inline:.55rem}
+ .py-guide .py-piece pre:not(:has(.py-line)){padding:.55rem}
+ .py-guide .py-moves .py-all{margin-left:0}
+ .py-guide .py-moves .py-count{font-size:.82rem}
+ .py-guide .py-moves button{font-size:.84rem;padding:.3rem .52rem}
+}
+
+
+/* Optional first steps. Keep the row names visible as a table shrinks. */
+.py-guide.warmup{margin:.25rem 0 1.4rem;border-bottom:1px solid var(--line);container-type:inline-size}
+.warmup .warm-task .py-piece .py-whole{border:0;padding:0;margin:.6rem 0 .3rem}
+.warmup .warm-task .py-piece .warm-lines,.warmup .warm-task .py-piece .warm-answer{border-top:1px solid #becdbd}
+.warmup .warm-task .py-piece summary{font-size:1rem;padding:.7rem 0}
+.warmup .warm-task .py-piece .warm-answer[open]{padding:.05rem .75rem .3rem;border:0;background:#fbfaf2;border-radius:.5rem}
+.warmup .warm-task .warm-answer>pre{font-variant-numeric:tabular-nums;background:#e6efe5}
+.warmup .warm-view{max-width:29rem;margin:.8rem 0 1rem}
+.warmup .warm-view table{display:table;width:100%;min-width:0;max-width:100%;margin:0;text-align:right;table-layout:auto;border-collapse:collapse;font-size:.96rem;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:normal;line-height:1.38}
+.warmup .warm-view table caption{padding:.2rem 0 .55rem;font-weight:650;text-align:left;line-height:1.4;font-size:1rem}
+.warmup .warm-view table :is(th,td){padding:.36rem .58rem;color:#24453a;text-align:right;vertical-align:middle;background:#fffefa;border:0;border-bottom:1px solid #ccd6c8;white-space:normal;word-break:normal;overflow-wrap:normal}
+.warmup .warm-view table tr>:first-child{text-align:left}
+.warmup .warm-view table thead th{background:#275844;color:white;font-weight:600}
+.warmup .warm-view table .warm-focus{background:#f6e5c3;color:#502c10}
+.warmup .warm-finish{margin-top:1rem;padding-top:.65rem;border-top:1px solid #becdbd}
+@container (max-width:28rem){
+ .warmup .warm-view table{font-size:.87rem}
+ .warmup .warm-view table :is(th,td){padding:.4rem .25rem}
+ .warmup .warm-task .py-piece .warm-answer[open]{padding-inline:.46rem}
+}
+@container (max-width:19rem){
+ .warmup .warm-view table{font-size:.81rem}
+ .warmup .warm-view table :is(th,td){padding:.4rem .12rem}
+ .warmup .warm-task .py-piece .warm-answer[open]{padding-inline:.25rem}
+}
+@media print{.warmup .warm-view,.warmup .py-piece .py-whole{break-inside:avoid}.warmup .warm-task .py-piece{break-inside:auto}}
+.warmup #python-symbols,.warmup .syntax-example{scroll-margin-top:.6rem}
+.warmup #python-symbols>summary{font-size:1.08rem}
+.warmup #python-symbols .syntax-example{margin:0}
+.warmup #python-symbols .syntax-example>summary{line-height:1.5;padding:.8rem 0}
+.warmup .syntax-example summary code{font-size:.94rem;color:inherit;overflow-wrap:anywhere}
+.warmup .syntax-example .warm-lines,.warmup .syntax-example .syntax-result{margin:.6rem 0}
+.warmup .syntax-example .syntax-result pre{white-space:pre;overflow-x:auto}
+.warmup .syntax-example .syntax-result .py-fragment{white-space:pre-wrap;overflow-wrap:anywhere}
+.warmup .syntax-example .syntax-tweak[open]{border-left:3px solid var(--green,#236550);padding-left:.85rem}
+
+
+/* A common scale under the three outcomes. The numbers work alone, too. */
+.py-guide .py-try fieldset{container-type:inline-size}
+.py-guide .py-try .py-trials{margin-bottom:0}
+.py-guide .py-try .try-lines,.py-guide .py-try .try-compare{padding:0;line-height:1.5;border-top:1px solid #ccd8cb}
+.py-guide .py-try .try-compare{margin:0 0 .1rem}
+.py-guide .py-try .try-compare>summary,.py-guide .py-try .try-lines>summary{padding:.7rem 0;font-size:1rem}
+.py-guide .py-try .try-lines .py-explain{padding-top:.55rem}
+.py-guide .cmp-data{max-width:35rem;line-height:1.5}
+.py-guide .cmp-data p{margin:.75rem 0 .3rem}
+.py-guide .cmp-data table{display:table;table-layout:auto;max-width:100%;min-width:0;width:100%;padding:0;margin:.35rem 0 0;border-collapse:collapse;font-size:.98rem;font-variant-numeric:tabular-nums;background:transparent;border:0}
+.py-guide .cmp-data table caption{text-align:left;padding:.5rem .65rem;background:#ecf2e7;font-weight:670;line-height:1.45}
+.py-guide .cmp-data :is(td,th){font-size:inherit;color:#193e35;text-align:right;padding:.6rem .65rem;white-space:normal;vertical-align:middle;background:transparent;border:0;border-bottom:1px solid #d7dfd3;line-height:1.25}
+.py-guide .cmp-data table tr>:first-child{text-align:left}
+.py-guide .cmp-data table tr>:nth-child(2){width:45%;text-align:center}
+.py-guide .cmp-data table tfoot td{padding-block:.15rem;font-size:.77rem;color:#425f53;border:0}
+.py-guide .cmp-limits{display:flex;justify-content:space-between;position:relative}
+.py-guide .cmp-limits .cmp-reference{position:absolute;transform:translateX(-50%);color:#60331b;font-weight:700}
+@container (max-width:20rem){.py-guide .cmp-data table tr>:nth-child(2){min-width:5.15rem}}
+.py-guide .cmp-scale{position:relative;display:block;height:1rem;background:#eaece6;margin:.36rem 0 0;border-left:1px solid #81938c;border-right:1px solid #81938c}
+.py-guide .cmp-mark,.py-guide .cmp-end,.py-guide .cmp-origin{position:absolute;display:block;top:50%;transform:translateY(-50%);color:#355e81;background:currentColor;height:.62rem}
+.py-guide .cmp-end{height:.76rem;width:2px;transform:translate(-50%,-50%)}
+.py-guide .cmp-end.range{height:.65rem;width:.65rem;color:#183c31;border-radius:50%}
+.py-guide .cmp-mark.range{height:.19rem}
+.py-guide .cmp-mark.range::before,.py-guide .cmp-mark.range::after{content:"";position:absolute;height:.65rem;width:2px;top:50%;left:0;background:currentColor;transform:translate(-50%,-50%)}
+.py-guide .cmp-mark.range::after{left:100%}
+.py-guide .cmp-data .loss{color:#9d4829}
+.py-guide .cmp-origin{width:1px;height:1.25rem;transform:translate(-50%,-50%);color:#60331b}
+.py-try input[value="0"]:checked~.try-compare tbody tr:nth-child(1),
+.py-try input[value="1"]:checked~.try-compare tbody tr:nth-child(2),
+.py-try input[value="2"]:checked~.try-compare tbody tr:nth-child(3){background:#faf0db;box-shadow:inset 3px 0 #91561c}
+@container (max-width:26rem){
+ .py-guide .cmp-data table{font-size:.9rem}
+ .py-guide .cmp-data :is(td,th){padding:.52rem .36rem;overflow-wrap:normal;word-break:normal}
+ .py-guide .cmp-data table tr>:nth-child(2){width:37%}
+}
+@container (max-width:19rem){
+ .py-guide .cmp-data table{font-size:.82rem}
+ .py-guide .cmp-data :is(td,th){padding:.48rem .21rem}
+}
+@media (forced-colors:active){
+ .py-guide .cmp-mark,.py-guide .cmp-end,.py-guide .cmp-origin{forced-color-adjust:none;color:CanvasText}
+ .py-guide .cmp-scale{outline:1px solid CanvasText}
+}
+@media print{
+ .py-guide .cmp-data table{break-inside:avoid}
+ .py-guide .cmp-data .cmp-mark,.py-guide .cmp-data .cmp-end,.py-guide .cmp-data .cmp-origin{print-color-adjust:exact}
+}
+
+
+/* Calendar of simultaneous studies, calculated from the public store-week rows. */
+.case-chart{margin:1rem 0;container-type:inline-size;color:#183b32}
+.case-chart table{display:table;border-collapse:collapse;border:0;table-layout:fixed;width:100%;min-width:0;max-width:100%;font-size:1rem;font-variant-numeric:tabular-nums;margin:0;line-height:1.35;background:#fffefa}
+.case-chart caption{background:transparent;font-weight:650;font-size:1.1rem;line-height:1.4;text-align:left;letter-spacing:0;text-transform:none;color:#1e4538;padding:.2rem 0 .75rem}
+.case-chart :is(th,td){font-size:inherit;font-variant-numeric:tabular-nums;border:0;border-bottom:1px solid #ced7cb;padding:.75rem;color:#163b31;background:transparent;text-align:center;white-space:normal;overflow-wrap:normal;vertical-align:middle;line-height:1.33}
+.case-chart tr>:first-child{width:24%;text-align:left}
+.case-chart thead th{background:#244f41;color:#fffefb}
+.case-chart small{display:block;color:#52655c;font-size:.91em;font-weight:500}
+.case-chart td span{display:block;margin:.36rem 0 0;height:.6rem;background:#edf0e9;box-shadow:inset 0 0 0 1px #d7ddd5}
+.case-chart td i{display:block;height:100%;background:#2c6953}
+.case-chart tr:nth-child(2) td i{background:#40658c}
+.case-chart tr:nth-child(3) td i{background:#a55427}
+.case-chart tfoot :is(th,td){font-weight:670;background:#e8eee3}
+.case-chart p{font-size:1rem;line-height:1.54;margin:.6rem 0;color:#345246}
+#timeline details.case-dates{border:0;border-top:1px solid #cbd3c7;background:transparent;margin:0;padding:0}
+#timeline details.case-dates>summary{color:#225441;font-weight:650;padding:.9rem 0;line-height:1.45;cursor:pointer}
+#timeline .case-sample{margin:0}
+#timeline .case-sample .warmup{container-type:inline-size;margin:.65rem 0}
+#timeline .warmup .warm-view th{white-space:normal}
+#timeline .case-sample p{max-width:69ch}
+#timeline .case-sample .week-cell{border-top:1px solid #cbd3c7}
+@container (max-width:35rem){
+ .case-chart table{font-size:.95rem}
+ .case-chart :is(th,td){padding:.65rem .32rem}
+ .case-chart tr>:first-child{width:27%}
+}
+@container (max-width:25rem){
+ .case-chart table{font-size:.87rem}
+ .case-chart :is(th,td){padding:.57rem .19rem}
+ .case-chart small{font-size:.86em}
+ .case-chart tr>:first-child{width:29%}
+}
+@container (max-width:18rem){
+ .case-chart table{font-size:.8rem}
+ .case-chart :is(th,td){padding:.57rem .09rem}
+ .case-chart tr>:first-child{width:30%}
+}
+@media (forced-colors:active){.case-chart td span,.case-chart td i{forced-color-adjust:none}.case-chart td span{border:1px solid CanvasText;background:Canvas}.case-chart td i{background:CanvasText!important}}
+@media print{.case-chart{break-inside:avoid}.case-chart td span,.case-chart td i{print-color-adjust:exact}}
+
+
+/* A single common axis. A cost change shifts every interval by the same amount. */
+.bill-check{margin:1.15rem 0;color:#213e36;max-width:100%;min-width:0}
+.bill-check .money-grid{margin:1.2rem 0;padding:.65rem 0 .2rem;position:relative;border:0;min-inline-size:0;width:100%;line-height:1.5}
+.bill-check .money-grid legend{font-weight:700;padding:0}
+.bill-check .money-grid input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.bill-check .money-grid>label{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:0 .35rem .3rem 0;min-height:42px;padding:.3rem .85rem;min-width:3.4rem;cursor:pointer;border:1px solid #8caa9f;border-radius:.32rem;color:#234c42;background:#fffefa;font-size:.94rem;font-weight:650}
+.bill-check .money-grid>input:checked+label{background:#205446;color:white;border-color:#205446}
+.bill-check .money-grid>input:focus-visible+label{outline:3px solid #ad4d18;outline-offset:2px}
+.bill-check .money-panel{display:none}
+#bill-20:checked~.money-plots .money-20,#bill-24:checked~.money-plots .money-24,#bill-35:checked~.money-plots .money-35{display:block}
+.bill-check .money-panel>p{margin:.65rem 0 1rem}
+.bill-check .money-axis{display:flex;justify-content:space-between;position:relative;line-height:1.2;color:#506860;font-size:.88rem;margin:0 0 .2rem}
+.bill-check .money-axis span:nth-child(2){position:absolute;left:40%;transform:translateX(-50%);color:#233e36;font-weight:700}
+.bill-check .money-panel ul{padding:0;margin:0;font-variant-numeric:tabular-nums;list-style:none}
+.bill-check .money-panel li{list-style:none;padding:.65rem 0 .7rem;border-top:1px solid #c6d4c9;margin:0;line-height:1.45}
+.bill-check .money-target,.bill-check .money-read{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:.35rem;row-gap:.1rem;font-size:1rem}
+.bill-check .money-target span{font-weight:700}
+.bill-check .money-read{font-size:.91rem;color:#354f48}
+.bill-check .money-track{margin:.28rem 0;height:1.45rem;position:relative;background:linear-gradient(to right,#f7e6d9 40%,#e2eee4 40%)}
+.bill-check .money-track:before{content:"";position:absolute;left:40%;height:100%;border-left:2px dashed #77513c;transform:translateX(-1px)}
+.bill-check .money-track i,.bill-check .money-track b{display:block;position:absolute;top:50%;border:solid #204d46}
+.bill-check .money-track i{box-sizing:border-box;border-width:2px 0 0;transform:translateY(-50%);color:#204d46}
+.bill-check .money-track i:before,.bill-check .money-track i:after{content:"";height:.7rem;width:0;border-left:2px solid;position:absolute;top:0;transform:translate(-50%,calc(-50% - 1px))}
+.bill-check .money-track i:before{left:0}
+.bill-check .money-track i:after{left:100%}
+.bill-check .money-track b{width:.82rem;height:.82rem;border-radius:50%;border-width:2px;background:#163d36;transform:translate(-50%,-50%)}
+@media(max-width:590px){
+ .bill-check .money-grid>label{padding:.26rem .46rem;font-size:.885rem}
+ .bill-check .money-read{display:grid;grid-template-columns:1fr;font-size:.92rem}
+ .bill-check .money-target{font-size:.94rem}
+}
+@media(forced-colors:active){
+ .bill-check .money-grid>input:checked+label{box-shadow:inset 0 -4px currentColor;text-decoration:underline}
+ .bill-check .money-track b{border-width:6px}
+}
+@media print{.bill-check .money-grid>input:not(:checked)+label{display:none}.bill-check .money-panel{break-inside:avoid}}

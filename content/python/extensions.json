@@ -1,0 +1,608 @@
+[
+  {
+    "title": "From weekly totals to a fair store comparison",
+    "probe": "print(by_store.tolist(), checks.tolist(), len(pairs) - len(assigned))",
+    "expected": "[27.0, 21.0] [280, 280] 8",
+    "why": "For S001 the two weeks contribute 27 of 280 possible stockouts, or 9.64%. S002 records 21 of 280, or 7.50%. In the separate assignment table, using all 24 candidate links would count eight extra links. Dates determine which manager was responsible.",
+    "lines": [
+      [
+        2,
+        "Read down the columns",
+        "`wide.sum()` adds stores within each column because the default is to work down the rows. Read the two levels of each column heading together. For example, the stockout counts of 30 and 18 are totals for weeks 1 and 2."
+      ],
+      [
+        3,
+        "Read across the weeks",
+        "The first brackets select the two columns under the heading `stockout_days`. `.sum(axis=1)` works across the columns in each row. You now have one total for each store."
+      ],
+      [
+        5,
+        "Match each total to its exposure",
+        "Use the same direction for the exposure columns. pandas keeps the store labels on each result, so the numerator and denominator line up. The decimal ending in `.0` reflects the storage type. The counted events here are whole product-days."
+      ],
+      [
+        6,
+        "Locate extra links",
+        "The earlier join by ID created `pairs`, the possible links between reports and managers. The date check kept `assigned`, the links valid in that week. `len` counts rows in each table."
+      ],
+      [
+        7,
+        "Find the handover",
+        "`.groupby` uses both the store and its manager as the group label. `.size()` counts links. Four reports for each of two managers can describe one store over eight weeks. Check each store-week has exactly one valid link before using these totals."
+      ],
+      [
+        8,
+        "Check coverage before ranking",
+        "`.query(\"weeks >= 2\")` keeps stores with two or more reports. `.sort_values(\"rate\")` orders the survivors from low to high. A two-week store can still rank first with much less evidence than one observed for eight weeks."
+      ]
+    ],
+    "goal": "Use the small teaching tables from the lab. The wide table has stores down the rows and a column for each measure and week. The manager file and the coverage example are separate checks.",
+    "question": "How many events and checks belong to each store in the two-week table? How many candidate manager links fall outside the dates?"
+  },
+  {
+    "title": "Deciding what to do at the boundary",
+    "probe": "print(totals[totals == 168].index.tolist(), int((totals >= 168).sum() - (totals > 168).sum()))",
+    "expected": "['S012', 'S017'] 2",
+    "why": "The two stores would raise demand for reviews from 29 to 31. The team must choose a rule for tied cases before seeing the names. Rounding rates first could create more apparent ties.",
+    "lines": [
+      [
+        1,
+        "Translate each column into visits",
+        "The rows of `visits` are delivery groups. The columns are candidate percentage limits. Summing down the rows produces one count of stores above each limit across the chain."
+      ],
+      [
+        2,
+        "Choose the baseline",
+        "`world()[\"panel\"]` supplies store-weeks. `.query(\"week <= 8\")` keeps weeks 1 to 8, including week 8. Check the time window before computing the threshold."
+      ],
+      [
+        3,
+        "Reduce to one count per store",
+        "Group by ID, pick the stockout count and add the eight weekly counts. Each store has 8 × 140 = 1,120 product-days, so 15% means exactly 168. This common count cutoff would fail with unequal exposure."
+      ],
+      [
+        4,
+        "Find ties",
+        "`totals == 168` produces a true or false flag beside each store. `totals[...]` keeps just the true rows. Their labels identify the stores whose treatment depends on the boundary rule."
+      ],
+      [
+        5,
+        "Compare two rules",
+        "`>` excludes the boundary while `>=` includes it. Summing the flags counts stores that qualify under each rule."
+      ],
+      [
+        6,
+        "Change counts to shares",
+        "The mean of the flags is the fraction that are true. Multiplying by 100 reports the percentage of all 150 stores flagged under each rule. These are percentages of stores, distinct from the original percentage of product-days."
+      ]
+    ],
+    "goal": "The capacity limit is 30 store reviews. Use eight weeks of baseline counts to locate stores sitting exactly on a rate cutoff.",
+    "question": "Which IDs account for the entire difference between the two 15% rules?"
+  },
+  {
+    "title": "Recreating the uncertainty of an audit",
+    "probe": "print(size, len(means), round(float(np.sqrt(selection)), 3), round(float(np.sqrt(checks)), 3))",
+    "expected": "150 2000 0.0 0.219",
+    "why": "At a census no store is left out. The standard deviation from selection is zero. Independent product-day outcomes still vary by about 0.219 points in the chain average under this simulation. If you only wanted the realised rate in a complete, fixed file, you could calculate that rate exactly.",
+    "lines": [
+      [
+        1,
+        "Make the exercise repeatable",
+        "`np.random.default_rng(303)` starts a sequence of random draws. Restarting the whole block with this seed repeats the sequence. Repeating just one loop can produce different values because the generator has advanced."
+      ],
+      [
+        2,
+        "Set the unknown truth for this simulation",
+        "Select week 16 and take `p0`, each store’s underlying probability without alerts. `.to_numpy()` returns one array with 150 entries. A real audit would seldom supply those exact probabilities."
+      ],
+      [
+        4,
+        "Name the target and output columns",
+        "All stores have equal exposure. The average probability times 100 is the expected chain percentage. The next `print` labels a table in which standard errors and standard deviations are measured in percentage points."
+      ],
+      [
+        6,
+        "Set up a separate experiment per size",
+        "The outer loop tries 30, 60, then 150 stores. Reset `means` inside that loop so each list represents just one audit size."
+      ],
+      [
+        8,
+        "Draw a different set of stores",
+        "The inner loop runs 2,000 times. `size=size` says how many entries to take. `replace=False` keeps a given store from entering one sample twice. A store can still appear in later audits."
+      ],
+      [
+        9,
+        "Generate a count per selected store",
+        "`rng.binomial(140, selected)` draws a count between 0 and 140 for each selected probability. This assumes independent trials at a fixed probability for each store. The simulation draws new counts even if two audits select the same stores."
+      ],
+      [
+        10,
+        "Keep one result per audit",
+        "Average the counts across the stores, divide by 140 checks per store and convert to percent. `.append` adds one audit estimate to the list. There will be 2,000 estimates, each based on many checks."
+      ],
+      [
+        12,
+        "Measure uncertainty from selecting stores",
+        "Read `np.var(100 * prob, ddof=1)` as the spread of the 150 expected percentages with divisor 149. Divide by the audit size for a mean. Multiply by the unsampled fraction to allow for sampling without replacement. It falls to zero at 150 stores."
+      ],
+      [
+        13,
+        "Measure uncertainty from counting events",
+        "A yes-or-no outcome has variance `p * (1 - p)`. Averaging these variances and dividing by the number of checks, `140 * size`, gives the counting contribution. `100**2` puts this variance in squared percentage points."
+      ],
+      [
+        16,
+        "Compare two ways to get a standard error",
+        "`np.std(means, ddof=1)` measures the spread of the 2,000 estimates directly. The last entry adds the two variance terms and takes one square root. Close agreement checks the derivation. Do not add the two square roots together."
+      ]
+    ],
+    "goal": "Simulate repeated audits using the case’s known shortage probabilities. Even if every store is included, a new set of 140 checks can give different counts.",
+    "question": "After the final loop, which source of uncertainty remains for 150 stores? Count the simulated audits and compare the two contributions in points."
+  },
+  {
+    "title": "Checking which errors a bend can fix",
+    "probe": "print(line.shape, curve.shape, int(grouped.mean().idxmin()))",
+    "expected": "(150, 2) (150, 3) 4",
+    "why": "The last loop over designs left the curve’s residuals in `grouped`. Its four-day stores average about 0.19 points below their predictions. Adding a parameter can improve fit in the same data. Check new observations before using that improvement as a forecast claim.",
+    "lines": [
+      [
+        3,
+        "Pair each wait with its rate",
+        "Start with the store table. `to_numpy(dtype=float)` requests decimal-valued waiting times. `rates` comes from the same row order. If you sort either array by itself, the pairs no longer describe the same stores."
+      ],
+      [
+        4,
+        "Build a straight line",
+        "`np.ones` supplies a column of ones for the intercept. `np.column_stack` places the wait beside it. A four-day store has the row `[1, 4]`."
+      ],
+      [
+        5,
+        "Allow a bend",
+        "`(days-3.5)**2` squares the distance from 3.5 days. It is 0.25 at four days and 2.25 at five. Adding this to the end of the line’s inputs lets the fitted slope change with waiting time."
+      ],
+      [
+        6,
+        "Count each group",
+        "`.agg([\"size\",\"mean\"])` asks for both the number of stores and the average rate at each wait. Read the count before trusting a small average error."
+      ],
+      [
+        8,
+        "Repeat the same fit for each design",
+        "The loop unpacks a label and an input matrix on each pass. `np.linalg.lstsq` chooses coefficients by least squares. Index `[0]` keeps its first returned object, the coefficient vector. The line has two coefficients and the curve has three."
+      ],
+      [
+        9,
+        "Compare a store with its fitted value",
+        "`design @ coef` multiplies every input row by its coefficient vector. Subtracting from `rates` gives positive errors for stores above the fit and negative errors for those below it."
+      ],
+      [
+        11,
+        "Ask which groups are missed systematically",
+        "`.assign(error=errors)` attaches the errors to a temporary table. Group by wait and keep just the error column. `.mean()` takes the signed average in each group. Opposite errors can cancel."
+      ],
+      [
+        13,
+        "Give every error a positive cost",
+        "Squaring removes the sign. Average across the 150 stores and take the square root. The resulting root mean squared error is in percentage points. Every store gets equal weight here. Larger groups therefore contribute more observations."
+      ],
+      [
+        15,
+        "Expose cancellation with two pairs",
+        "`np.square` squares each member of a pair. Both pairs average to zero, yet their root mean squared errors are 2 and 1. A zero mean alone gives little information about individual misses."
+      ]
+    ],
+    "goal": "Fit a line and a curve to the same 150 store rates. Inspect the signed errors within each delivery group before comparing overall error.",
+    "question": "How many input columns does the bend add? Which delivery group has the most negative mean residual under the curve?"
+  },
+  {
+    "title": "Moving the reference day without changing the line",
+    "probe": "print(round(float(four_coef[2] + four_coef[5]), 4), block_cov.shape)",
+    "expected": "2.1386 (2, 2)",
+    "why": "The four-day urban gap grows by one day’s slope difference, about 0.2283 points. That gives the five-day gap of 2.1386 points. A strong joint test can come from a large gap at four days even when the slope difference alone is imprecise.",
+    "lines": [
+      [
+        1,
+        "Define the comparison first",
+        "`def` gives a block of steps a name. Its body is indented and runs only when the function is called. Its working names stay inside the function unless returned."
+      ],
+      [
+        6,
+        "Keep the same observations",
+        "From the store table take the delivery times `x`, urban indicators `u` and measured rates `y` in the same order. An urban store has `u = 1`. The print call names the four quantities you will compare."
+      ],
+      [
+        8,
+        "Move the zero",
+        "For each reference day, subtract that day from every wait. With `ref` equal to 4, a four-day store has `z = 0` and a five-day store has `z = 1`. The original wait stays in `x`."
+      ],
+      [
+        10,
+        "Allow the urban gap to depend on the wait",
+        "The columns, starting at zero, are an intercept, the adjusted wait, urban status, demand relative to 100, promotion share and the interaction term `z*u`. When `z` is zero the last term disappears, leaving coefficient 2 as the urban gap at the reference wait."
+      ],
+      [
+        12,
+        "Fit and predict",
+        "The helper returns coefficients, their estimated covariance matrix and one other result that we ignore using `_`. Multiplication with `@` gives a prediction for every store. Keep this order throughout."
+      ],
+      [
+        16,
+        "Save two things for different purposes",
+        "With reference 0, save the whole prediction vector for comparison. With reference 4, save both the coefficients and their covariance for tests. The two `if` conditions run on different passes through the loop."
+      ],
+      [
+        19,
+        "Test whether fitted values move",
+        "Subtract the original predictions, take absolute values and find the largest difference. `coef[2]` is the gap at the current reference and `coef[5]` its change per day. `1e-6` is one millionth. Values like `4.6e-14` reflect numerical rounding."
+      ],
+      [
+        22,
+        "Return the four-day fit",
+        "The `return` aligns with the loop, so it runs after all four fits. The unindented function call starts the calculation and assigns the two returned objects to `four_coef` and `four_cov`."
+      ],
+      [
+        25,
+        "Extract a slope and its uncertainty",
+        "Import two reference distributions. Index 5 selects the sixth coefficient, the difference in slopes. Entry `[5, 5]` is its variance. Taking a square root gives the standard error in points per day."
+      ],
+      [
+        27,
+        "Ask one question",
+        "Add and subtract 1.96 standard errors for the approximate 95% interval. For the test of a zero slope difference, `abs` measures distance from zero in standard errors, `norm.sf` gives the upper tail and multiplying by two covers both directions."
+      ],
+      [
+        30,
+        "Keep the relationship between estimates",
+        "Use positions 2 and 5 to select the level gap and slope difference. `np.ix_` selects both rows crossed with both columns, retaining two variances and both copies of the covariance. Indexing only the diagonal would throw away their relationship."
+      ],
+      [
+        32,
+        "Ask two questions together",
+        "`solve` finds a vector that the covariance block maps to the pair of estimates. The dot product then gives a squared distance from the two-zero hypothesis, scaled for uncertainty and correlation. `chi2.sf(..., 2)` uses the upper tail with two restrictions. It tests whether both coefficients can be zero together."
+      ]
+    ],
+    "goal": "Hold customer demand and promotion share fixed. Move the zero of the delivery-time scale and look for the one part of the urban comparison that must remain unchanged.",
+    "question": "Does the four-day model reproduce the urban gap at five days? What shape is the covariance block used in the joint test?"
+  },
+  {
+    "title": "Deciding whether to drop last week’s rate",
+    "probe": "print(round(float(scores[1] - scores[0]), 4), round(float(max(increases)), 4), int(np.argmax(increases)) + 1)",
+    "expected": "0.0094 0.0232 3",
+    "why": "The pooled increase meets a 0.02-point limit. The window covering weeks 12 and 13 misses it. `argmax` starts counting positions at zero, so adding one reports window 3. The two rules answer different operational questions.",
+    "lines": [
+      [
+        2,
+        "Protect the final test",
+        "Select weeks 3 to 13. Weeks 14 to 16 have no role in comparing input lists here. Put `scores` outside the outer loop to keep both pooled results."
+      ],
+      [
+        5,
+        "Switch one input",
+        "First keep the prior rate, then exclude it. The list comprehension reads “take each feature if we are keeping everything or its name differs from lag_rate”. Start a fresh list of row labels for each version."
+      ],
+      [
+        7,
+        "Separate the two scores",
+        "`errors` will contain every individual miss for this version. `window_scores` will contain one summary per two-week window. Reset both here to keep results for the two versions apart."
+      ],
+      [
+        10,
+        "Roll the training cutoff forward",
+        "For `end` of 7, use weeks 3 to 7 to fit and 8 to 9 to assess. `between` includes both endpoints here. Ends of 9 and 11 move assessment to 10–11 and 12–13. A week may enter later training after its outcomes become known."
+      ],
+      [
+        11,
+        "Fit using past outcomes only",
+        "`LinearRegression()` creates a new model each time. `.fit` takes the selected predictor columns and the historical outcome. For each window the fitted coefficients stay fixed while lagged values can update each week."
+      ],
+      [
+        13,
+        "Match a miss to a store and a date",
+        "`zip` pairs each store ID with its week. `extend` adds each pair to the list. `.predict` uses the same columns in the same order. A positive residual means more shortages occurred than predicted."
+      ],
+      [
+        15,
+        "Keep the raw errors and a summary",
+        "`extend` adds every error separately. `append` adds a single root mean squared error for the current window. Squaring removes the sign, averaging pools the misses and the square root returns to percentage points."
+      ],
+      [
+        16,
+        "Check that dates were scored once",
+        "Three two-week windows at 150 stores give 900 errors. A set keeps distinct store-week pairs. With one key per error, these equal counts rule out repeats."
+      ],
+      [
+        20,
+        "Hold the evaluation rows fixed",
+        "On the first pass, save the ordered list of pairs. The second pass creates a separate list. Equality between lists checks the same members in the same order, a stronger test than matching their lengths."
+      ],
+      [
+        22,
+        "Compute the pooled score",
+        "`np.square(errors)` squares the individual errors across all three windows. Take the mean and one square root. The pooled result generally differs from the mean of the three square roots."
+      ],
+      [
+        25,
+        "Read the units",
+        "The expression with `if` inside the print call chooses the label. The window scores are rounded for display. The next line identifies the number of evaluation rows and the pooled error in points."
+      ],
+      [
+        29,
+        "Subtract in the right order",
+        "Store the first set of three scores as a NumPy array. On the second pass subtract that array from the new one, window by window. A positive change means dropping last week’s rate made that window worse."
+      ],
+      [
+        32,
+        "Apply the decision rule",
+        "`np.all` requires every window increase to be at most 0.02. The final unindented line runs after both versions and asks the pooled question instead. Apply the criterion you set before inspecting these results."
+      ]
+    ],
+    "goal": "Compare two input lists on the same places and dates. The cost-saving rule accepts an increase of at most 0.02 percentage points. Decide first whether that limit should apply to each window or to the whole validation period.",
+    "question": "Compare the pooled increase with the largest increase for one window. Which window produces it?"
+  },
+  {
+    "title": "Changing the fee and checking a lottery",
+    "probe": "print(round(float(8.40 * effect[\"value\"] - cost), 2), round(float(lower_limit), 3))",
+    "expected": "-0.72 11.784",
+    "why": "The estimate gives a loss of 0.72 CU per offered store-week at the proposed fee of 22 CU. For a strictly positive lower endpoint, a whole-CU fee must be at most 11 CU. These policy calculations use the pilot estimates. The four-store example only illustrates random allocation.",
+    "lines": [
+      [
+        3,
+        "Convert the fee to a required effect",
+        "`lesson_result(7)[\"effect\"]` retrieves the estimated reduction and interval endpoints. The fee and holding cost add to 30 CU. Each point prevents an average 1.4 shortages valued at 6 CU each. Divide by 8.40 CU per point to get the break-even reduction."
+      ],
+      [
+        5,
+        "Price each estimate",
+        "`key` successively selects the point estimate, lower endpoint and upper endpoint. Because the conversion factor is positive, the endpoints keep their order when multiplied and reduced by the same cost."
+      ],
+      [
+        7,
+        "Give four stores two possible outcomes",
+        "Position zero describes the first store in both arrays. It has outcome 5 under usual operations and 4 when offered alerts. In real data you would see just one of these at the same time."
+      ],
+      [
+        10,
+        "Change who receives the offer",
+        "`np.arange(4)` gives positions 0 through 3. `np.isin` marks offered positions. The tilde reverses the flags for controls. Use each group’s appropriate outcome, then take offered minus control. In this toy calculation a negative gap favours the offer."
+      ],
+      [
+        11,
+        "Calculate a different quantity",
+        "Subtract the two arrays entry by entry before averaging. This compares each store with itself in the simulated worlds. Reassigning the offer changes the observed gap, while this average of the four effects stays fixed."
+      ],
+      [
+        13,
+        "Hold outcomes fixed and swap labels",
+        "`np.where` takes the offered outcome for a true flag and the usual outcome otherwise. `[:2]` then selects the first two recorded values and `[2:]` the last two. This swap keeps the original outcomes even for stores whose labels change. A new allocation can change outcomes too."
+      ],
+      [
+        16,
+        "Return to the actual pilot",
+        "Here a positive reduction means fewer stockouts. Subtract the 8 CU holding cost from the estimated benefit to get the maximum fee at break-even. The same calculation with the lower endpoint gives a more cautious ceiling."
+      ],
+      [
+        18,
+        "Check two fee offers",
+        "For each fee subtract it from the cautious ceiling. A positive result leaves room for the fee under the lower endpoint. At equality the net saving would be zero."
+      ]
+    ],
+    "goal": "The first and last lines of analysis concern the actual pilot in the case. The small arrays in the middle are a separate four-store example to explain why a lottery can give very different observed gaps.",
+    "question": "At the revised fee, calculate the estimated net saving and compare it with the fee that would just cover costs at the lower endpoint."
+  },
+  {
+    "title": "Taking the comparison to a different group",
+    "probe": "print(round(float(24 * critical_share), 3), int(24 * critical_share) + 1)",
+    "expected": "6.118 7",
+    "why": "A fractional threshold of 6.118 long waits requires at least seven actual stores in this example. This threshold assumes a positive advantage for the long-wait group and holds both group gaps and costs fixed. Selection within waits could still bias those gaps.",
+    "lines": [
+      [
+        2,
+        "Read the two strata",
+        "One record in `groups` describes each waiting-time group. Each record has counts of all stores, adopters and nonadopters, plus the estimated reduction in points. The second line prints column headings."
+      ],
+      [
+        4,
+        "Choose whose experience to average",
+        "The dictionary connects short field names to readable labels. Iterating over a dictionary supplies its keys. When `weight` is `\"control\"`, the calculation uses the counts of nonadopters in each group."
+      ],
+      [
+        5,
+        "Count the target stores",
+        "`g[weight]` reads the chosen count from one group. The expression inside `sum` visits each group in turn. The total depends on the target, so you must recompute it inside the loop."
+      ],
+      [
+        7,
+        "Use the counts as weights",
+        "Multiply each reduction by the number of relevant stores in its group. Add the products and divide by the target count. Every target store then contributes once. Convert points to CU at 8.40 per point and subtract 20 CU."
+      ],
+      [
+        8,
+        "Index by wait group",
+        "The expression inside braces constructs a dictionary. `split()[0]` takes the first word of a group label as its key. This works because the two labels have different first words."
+      ],
+      [
+        9,
+        "Find the extra benefit for a long wait",
+        "Subtract the short-wait gap from the long-wait gap. The average for a proposed group equals the short-wait gap plus the fraction of long waits times this difference."
+      ],
+      [
+        11,
+        "Solve for the share",
+        "`20 / 8.40` is the required reduction in points. Subtract the short-wait gap, then divide the shortfall by the extra benefit of a long wait. If that benefit were zero, changing the mix would have no effect and division would fail. Multiply by 100 only for display."
+      ],
+      [
+        15,
+        "Test whole stores",
+        "Try six long waits out of 24 and then seven. In each pass the remaining stores are short waits. Examine the unrounded gap in the monetary calculation because rounding near break-even can alter the sign."
+      ]
+    ],
+    "goal": "Start with estimated gaps within the two wait groups. Keep those gaps fixed and change how much influence each group has. This arithmetic cannot repair bias from unrecorded supplier warnings.",
+    "question": "If the company can expand to 24 stores, what is the first whole number of long waits that gets past the break-even share?"
+  },
+  {
+    "title": "Auditing a match before looking at outcomes",
+    "probe": "print(uses, len(pairs), round(float(updated - matched), 3))\nprint(round(float(refitted - np.mean((X0 - X1) @ b)), 3))",
+    "expected": "3 18 -0.167\n-0.047",
+    "why": "Each control appearance has weight 1 ÷ 18. Three appearances shift the matched reduction by −3 ÷ 18 of a point. The fitted model uses all 50 outcomes and its coefficients respond differently. Its reduction falls by about 0.047 points. The resulting estimates are further apart, even though both fell.",
+    "lines": [
+      [
+        3,
+        "Bring in three tools",
+        "`make_pipeline` links a sequence of operations. `StandardScaler` puts each profile variable on a common scale. `LogisticRegression` uses those profiles to estimate the chance of adoption. The target here is the store’s decision, before we inspect what happened to its shelves."
+      ],
+      [
+        6,
+        "Keep store profiles only",
+        "Open the simulated case. Select the Voluntary group in the store table. The plus sign joins the ID and adoption names to the three names in `cols`. Make a copy because the next lines add a score. Store IDs label stores, while the table’s original row labels identify positions for matching."
+      ],
+      [
+        7,
+        "Specify the model",
+        "The pipeline standardises the three inputs before fitting a penalised logistic model. `C=1` sets the inverse penalty strength and `max_iter=1000` sets a limit on fitting steps. The latter does not create additional observations."
+      ],
+      [
+        9,
+        "Estimate log odds",
+        "`.fit` learns from the 50 profiles and their adoption flags. For this binary model `decision_function` returns a log-odds score for each store. A score of zero corresponds to probability one half. A difference of 0.2 in scores is not a 20-point probability difference."
+      ],
+      [
+        10,
+        "Set a maximum distance",
+        "Compute the sample standard deviation of the scores across all 50 stores with divisor 49. Multiplying by 0.2 sets the maximum allowed gap, sometimes called a caliper. It is determined before comparing outcomes."
+      ],
+      [
+        12,
+        "Set aside two pools",
+        "Use adoption status to separate adopters from eligible controls. `pairs` starts empty. The matching procedure does not delete a control after selection, so it can appear again."
+      ],
+      [
+        16,
+        "Enforce the location rule first",
+        "`.iterrows()` supplies the row label `i` and that adopter’s data. Keep only controls with its urban status. If none remain, `continue` skips directly to the next adopter."
+      ],
+      [
+        19,
+        "Take the nearest acceptable control",
+        "The helper chooses the nearest score in the eligible pool, breaking numerical ties by store ID. Use the absolute score gap so a control on either side can qualify. Save the two row labels only if their gap is at most the limit."
+      ],
+      [
+        20,
+        "Separate the two sides",
+        "`*pairs` supplies the pairs one at a time to `zip`. This collects all first entries in `left` and all second entries in `right` in matching order. It assumes at least one match was found. Repeated controls stay repeated."
+      ],
+      [
+        21,
+        "Choose a reference spread",
+        "`.var()` gives one sample variance per column in each original group. Average the two variances for each variable and take its square root. Keep this original scale so balance before and after matching is comparable."
+      ],
+      [
+        23,
+        "Measure remaining imbalance",
+        "`.loc` uses the row labels in the pair lists. Repeated labels give the corresponding rows repeated influence. Subtract the control mean from the adopter mean for each variable. Dividing by the reference spread gives gaps in standard deviation units. Negative means controls started higher."
+      ],
+      [
+        24,
+        "Count stores behind the pairs",
+        "`len(left)` counts pairs. `set(right)` keeps each control label once. A large difference between these counts warns that a few stores can drive the comparison."
+      ],
+      [
+        28,
+        "Inspect whole distributions",
+        "`unique` finds each observed wait. The loop visits those values in order. The equality test flags rows at the current wait and `sum` counts them. Matching means can hide different distributions or the loss of an entire wait category."
+      ],
+      [
+        29,
+        "Check influence before proceeding",
+        "`.value_counts()` counts appearances of each control ID. Compare the most frequently used controls with the total number of pairs. Pause before viewing the outcomes. Which stores are absent, and whose results do these pairs represent?"
+      ],
+      [
+        33,
+        "Open the outcome file only now",
+        "Keep eight weeks after voluntary adoption. Average the rates with one group per ID, then `map` them to the 50 profile rows by ID. `y` inherits the same row labels as the profiles, allowing each pair to look up the right outcomes."
+      ],
+      [
+        35,
+        "Fit on all stores and select the target",
+        "The design helper combines the observed choice with each pre-adoption profile. `fit_ols` fits the outcome model on all 50 rows. The two underscores discard the other returned values. `kept` contains the 18 adopter profiles for the comparison."
+      ],
+      [
+        37,
+        "Change adoption on the same profiles",
+        "Build the same design for each retained profile twice. An array of zeros represents no adoption and an array of ones represents adoption. All other starting conditions remain fixed."
+      ],
+      [
+        39,
+        "Use one sign for both methods",
+        "For each pair, subtract the adopter’s rate from the matched control’s rate. The fitted version subtracts the predicted alert rate from the predicted usual rate using `@ b`. Both means target the same retained adopters. A positive value favours alerts."
+      ],
+      [
+        41,
+        "Correct one rate once",
+        "`.copy()` preserves the original outcome series. `.loc` identifies S064 and `-= 1` subtracts one percentage point from its eight-week average. Its profile, adoption score and match eligibility stay fixed."
+      ],
+      [
+        45,
+        "Verify how often the change enters",
+        "Recalculate the mean pair difference. `sum` counts matches where S064 supplies the control. Each such pair loses a point, so divide the negative appearance count by all pairs. `np.isclose` allows small numerical roundoff."
+      ],
+      [
+        48,
+        "Refit on the corrected outcomes",
+        "Use the original design and the corrected rates to get new coefficients. Reuse the two target designs, so the stores being compared do not change. A new match search would mix two changes together."
+      ],
+      [
+        50,
+        "Compare the final estimates",
+        "First subtract the original model average from the refit. Then subtract the corrected match from the refit. The first difference measures sensitivity within one method and the second measures disagreement between methods."
+      ]
+    ],
+    "goal": "In this extension the rule requires the same urban status and a small distance in the adoption score. It keeps 18 adopters. The score-only rule in the main lab keeps 19. Stop after the first block to decide whether its comparison is credible. Read the blocks separately. First inspect balance, then compare outcomes.",
+    "question": "With the 18 pairs held fixed, how often does S064 enter the comparison? What is the change in each estimate when its rate falls by one point?"
+  },
+  {
+    "title": "Asking how much a second change could explain",
+    "probe": "print((8.40 * (points - (2 - 2)) - 20).round(2).tolist())\nprint(round(float(points[1] - 20 / 8.40), 3))",
+    "expected": "[12.91, 18.52, 24.13]\n2.205",
+    "why": "Equal gains leave the original comparison intact. An extra staffing gain of about 2.205 points among adopters would erase the central estimate of net savings. The lower endpoint reaches zero earlier, at about 1.537 points. These are sensitivity thresholds, without evidence that staffing actually changed.",
+    "lines": [
+      [
+        2,
+        "Keep three numbers in a known order",
+        "`lesson_result(10)` retrieves the rollout calculations. The list visits the lower endpoint, estimate and upper endpoint in that order. `np.array` makes it possible to apply a single calculation to all three values. Each entry is a reduction in percentage points."
+      ],
+      [
+        4,
+        "Name both gains",
+        "The heading states how to read the output. Each pair in the loop gives the staffing gain among adopters first and comparison stores second. The pair `(2, 1)` means both groups gained, by different amounts."
+      ],
+      [
+        5,
+        "Take the difference once",
+        "The comparison group’s improvement is already reflected in the original estimate. Subtract the comparison gain from the adopter gain to isolate the extra improvement that might be mistaken for the alert effect."
+      ],
+      [
+        7,
+        "Value the adjusted effect",
+        "Subtract the same assumed extra gain from all three entries. One point corresponds to 1.4 stockout product-days per store-week worth 6 CU each. Multiply by 8.40 and subtract 20 CU for alerts and holding costs. `.round(2)` affects only the printed values."
+      ],
+      [
+        10,
+        "Try two possible differences directly",
+        "Here `extra_gain` already means the difference between groups. Do not subtract the comparison gain again. Moving both endpoints by a fixed amount assumes that the chosen offset is known in this scenario. Its own uncertainty is outside that interval."
+      ],
+      [
+        12,
+        "Distinguish an estimate from its lower endpoint",
+        "`net[1]` is the estimate because indexing begins at zero. `net[0] > 0` checks whether the lower endpoint is positive using the underlying value. The two criteria need not produce the same decision."
+      ],
+      [
+        13,
+        "Solve the break-even equation",
+        "Zero savings requires a remaining reduction of `20 / 8.40` points. Subtract that required amount from each original estimate. Read the three answers as the extra staffing gains that would erase the corresponding savings, in points."
+      ]
+    ],
+    "goal": "Suppose staffing also improved during the rollout. The original comparison already subtracts the change shared by both groups. Only an extra gain among adopters could explain away part of the estimated benefit.",
+    "question": "What happens when staffing improves by two points for both groups? How much additional improvement for adopters alone would put the estimated saving at zero?"
+  }
+]
+

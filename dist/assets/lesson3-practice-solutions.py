@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -479,13 +481,18 @@ from scipy.stats import norm
 sigma = 4.0  # SD in percentage points across independent store outcomes
 margin = 1.0
 audit_n = int(np.ceil((norm.ppf(.975)*sigma/margin)**2))
-budget_n = 40
+budget_n = 1000 // 25
+extra_funding = max(0, 25*audit_n - 1000)
 budget_margin = norm.ppf(.975)*sigma/np.sqrt(budget_n)
 # Two equal randomized arms: two-sided 5% test, 80% power, worthwhile reduction 2 points.
 delta = 2.0
 per_arm = int(np.ceil(2*(norm.ppf(.975)+norm.ppf(.8))**2*sigma**2/delta**2))
+# Test the last rejected sample size as well as the first size that meets the target.
+margins = norm.ppf(.975)*sigma/np.sqrt([audit_n-1, audit_n])
+assert margins[0] > margin >= margins[1]
 assert audit_n==62 and per_arm==63
 answer = dict(audit_n=audit_n,budget_margin=float(budget_margin),per_arm=per_arm,
-              audit_cost=25*audit_n,budget_cost=25*budget_n)
+              audit_cost=25*audit_n,budget_cost=25*budget_n, margins_at_61_and_62=margins.tolist(),
+              total_trial_stores=2*per_arm,extra_funding=extra_funding)
 
 print(json.dumps(answer, indent=2, allow_nan=False))

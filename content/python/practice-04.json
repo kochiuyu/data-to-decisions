@@ -1,0 +1,93 @@
+{
+  "starter": [
+    "`x` is a one-dimensional array of five inputs. `X` has one row per input and two columns. Capitalisation matters. Try `print(X.shape, X[0])` and identify what the leading 1 multiplies.",
+    "`@` combines one row of inputs with a vector of coefficients. If a rule has intercept 3 and slope 2, try `print(X[0] @ np.array([3., 2.]))` and check the result by hand.",
+    "`axis=1` adds across a row, leaving one total per rule. A near-zero total of signed errors can still hide a large sum of squared errors."
+  ],
+  "steps": [
+    {
+      "title": "What does the best straight line miss?",
+      "lines": [
+        [
+          3,
+          "Read the pairs in order",
+          "`np.array` keeps the order you give it. The first pair is x = −2 and mean outcome 4. Its mirror at +2 has the same outcome. There are five pairs in all."
+        ],
+        [
+          5,
+          "Allow an intercept and a slope",
+          "`np.ones(5)` makes the first column of `X`. `np.column_stack` sets x beside it. `lstsq` finds the coefficients that minimise the sum of squared gaps. The first item `[0]` of its return value contains both coefficients. `rcond=None` uses the library’s default threshold for identifying dependent columns."
+        ],
+        [
+          6,
+          "Find the signed gaps",
+          "`X @ beta` gives the five fitted values in one operation. For the first observation, subtract the fitted value of 2 from 4. A positive residual means the line predicted too little."
+        ],
+        [
+          8,
+          "Compare three prediction rules",
+          "`np.vstack` places three arrays in separate rows. They predict zero, the constant 2 or 2 + x. Python reuses the five outcomes across every row when computing `errors`. This reuse of a smaller array is called broadcasting."
+        ],
+        [
+          10,
+          "Score each rule",
+          "`**2` squares every error separately. Summing across columns leaves three numbers, one per prediction rule. `.tolist()` changes the array into an ordinary list."
+        ],
+        [
+          12,
+          "Check the fit two ways",
+          "The first assertion checks all three losses. In the second, `X.T` turns the original columns into rows. Its product with the residuals sums the residuals and sums x times the residuals. Both are near zero for the least-squares fit."
+        ]
+      ],
+      "probe": "print((np.round(beta, 3) + 0.0).tolist(), np.round(residual, 3).tolist())\nprint(candidate_loss)",
+      "why": "Among the three rules, the constant 2 gives the smallest loss, 14. The two positive residuals at the ends and the three negative ones in the middle trace a curve even though the signed sum is zero.",
+      "expected": "[2.0, 0.0] [2.0, -1.0, -2.0, -1.0, 2.0]\n[34.0, 14.0, 24.0]"
+    },
+    {
+      "title": "Does a zero correlation rule out useful prediction?",
+      "lines": [
+        [
+          2,
+          "Pick one off-diagonal entry",
+          "`np.corrcoef` returns a two-by-two table. The diagonal compares each variable with itself. `[0,1]` selects the correlation between x and the outcome."
+        ],
+        [
+          4,
+          "Ask a different prediction question",
+          "`x**2` squares each input, so −2 and +2 both become 4. Compare each prediction with its actual outcome, square the gaps and add them to obtain the loss."
+        ],
+        [
+          6,
+          "Separate linear fit from dependence",
+          "A zero correlation can coexist with a perfect curved rule. `np.allclose(residual,0)` would require every gap from the straight line to vanish. `not` reverses that test."
+        ]
+      ],
+      "probe": "print(correlation, curved_predictions.tolist(), curved_loss)",
+      "why": "The correlation is zero. Squaring x recovers all five outcomes. The two quantities answer different questions about this particular set of points.",
+      "expected": "0.0 [4.0, 1.0, 0.0, 1.0, 4.0] 0.0"
+    },
+    {
+      "title": "How do we compare rules on fresh service times?",
+      "lines": [
+        [
+          3,
+          "Align observed and predicted minutes",
+          "Each row of `forecasts` gives one rule’s predictions in the order of the three observed service times. At the first desk the two forecasts are 12 and 14 minutes against an actual 13."
+        ],
+        [
+          5,
+          "Average squared gaps within rules",
+          "`minutes - forecasts` forms two rows of three signed errors. Averaging their squares across columns gives a mean squared error in minutes squared for each rule."
+        ],
+        [
+          9,
+          "Read the report in the right units",
+          "The service example is under `desk_mse_minutes_squared`. The coefficients, residuals and loss refer to the earlier five-point example. A value printed as `2e-16` means 2 times 10 to the power −16, effectively zero at this scale."
+        ]
+      ],
+      "probe": "print(desk_errors.tolist())\nprint(desk_mse.round(3).tolist())",
+      "why": "The errors for the first rule are 1, −1 and 3. Squaring gives 11 in total and 3.667 on average. The second rule misses by one minute each time, giving an average squared error of 1.",
+      "expected": "[[1.0, -1.0, 3.0], [-1.0, 1.0, 1.0]]\n[3.667, 1.0]"
+    }
+  ]
+}

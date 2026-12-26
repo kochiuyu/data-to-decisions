@@ -1,0 +1,329 @@
+[
+  {
+    "title": "Looking up a value by name",
+    "probe": "print(key[0], row[\"exposure\"], row[\"stockout_days\"] / row[\"exposure\"] > 0.10)",
+    "expected": "S001 140 True",
+    "why": "The comparison uses the fraction 18 ÷ 140. With a percentage instead, compare with 10. Comparing a fraction to 10 would hide this breach.",
+    "lines": [
+      [
+        1,
+        "Keep the store and week together",
+        "Quotation marks keep the leading zeros in `\"S001\"`. The number `1` is the week. A pair in parentheses is a tuple, an ordered collection. `key[0]` means the first item because Python starts counting positions at zero."
+      ],
+      [
+        2,
+        "Name the two counts",
+        "Inside the braces, each label on the left names a value on the right. Python evaluates `20 * 7` first, so `row[\"exposure\"]` looks up 140. The variable `row` now holds this dictionary."
+      ],
+      [
+        3,
+        "Read the printout",
+        "The comma asks `print` to display two things. First comes the pair. Then `*` multiplies the stockout count by 100 and `/` divides by all possible product-days, giving a percentage."
+      ]
+    ]
+  },
+  {
+    "title": "Generating labels in a loop",
+    "probe": "print(len(weeks), weeks[1], weeks[-2])",
+    "expected": "8 week_02 week_07",
+    "why": "The position 1 is the second item. Negative positions count from the end, so −2 picks the next-to-last item.",
+    "lines": [
+      [
+        1,
+        "Build a list",
+        "Read the part after `for` first. `range(1, 9)` supplies 1 through 8, one value of `i` at a time. The leading `f` makes a string that fills in the value between braces. `02d` formats an integer using two positions and pads it with zero if needed. The brackets collect all eight labels."
+      ],
+      [
+        2,
+        "Test the length",
+        "`if` runs the indented lines only when its comparison is true. A colon ends the condition. `==` tests equality. Use a single `=` when giving a result a name."
+      ],
+      [
+        3,
+        "Print the ends",
+        "Indentation puts the print call inside the condition. Positions `0` and `-1` give the first and last labels. Silence could mean the length test failed, so inspect `len(weeks)` if the cell prints nothing."
+      ]
+    ]
+  },
+  {
+    "title": "Selecting columns and checking duplicates",
+    "probe": "print(clean[columns].shape, clean.store_id.nunique(), clean.week.nunique())",
+    "expected": "(1200, 4) 150 8",
+    "why": "The subset has 1,200 rows and four columns. It contains 150 distinct stores and eight distinct weeks. Totals alone cannot prove each pair is present. The next check compares the actual pairs.",
+    "lines": [
+      [
+        1,
+        "Open the case",
+        "`world()` is a function defined by the course setup. The parentheses run it. The result, called `w` here, is a collection of tables. A name error here usually means the setup still needs to run."
+      ],
+      [
+        2,
+        "Make a working table",
+        "`w[\"clean\"]` retrieves one table, a pandas DataFrame. `.copy()` gives it separate working data so your later edits here do not change the original."
+      ],
+      [
+        3,
+        "Set the order",
+        "These four strings are names of columns. A list holds them in the order you want to see. Spelling and capital letters matter."
+      ],
+      [
+        4,
+        "Inspect five rows",
+        "`clean[columns]` selects the four named columns from every row. `.head()` returns the first five rows for a quick look. The expression inside `print` leaves `clean` intact."
+      ],
+      [
+        5,
+        "Test a pair of labels",
+        "`len(clean)` counts rows. `.duplicated(...)` flags every repeat of a store and week after the first occurrence. `.sum()` counts the true flags. Using only store IDs would incorrectly flag legitimate later weeks."
+      ]
+    ]
+  },
+  {
+    "title": "Checking that no scheduled row is missing",
+    "probe": "print((\"S001\", 8) in observed, (\"S001\", 9) in observed, len(expected - observed))",
+    "expected": "True False 0",
+    "why": "The first pair belongs to the schedule and the second falls outside it. Subtracting sets finds scheduled pairs absent from the reports. Reverse the subtraction to find unexpected entries.",
+    "lines": [
+      [
+        2,
+        "Write the schedule",
+        "The outer `for` visits every store ID. For each ID the second `for` supplies weeks 1 to 8. The pair at the front becomes one entry in a set, a collection that keeps distinct entries. Python lets the expression continue onto the next line inside the braces."
+      ],
+      [
+        3,
+        "Read the actual pairs",
+        "`zip` takes the first ID and first week together, then the second ID and second week, and so on. `set(...)` keeps one copy of each pair, so it cannot tell you whether any pair was duplicated."
+      ],
+      [
+        4,
+        "Check how many",
+        "This chained comparison requires the two lengths to agree and equal 1,200. An `AssertionError` stops the analysis when the condition fails. Identify what changed before proceeding."
+      ],
+      [
+        5,
+        "Check which pairs",
+        "Two sets can have the same length but different members. Equality checks membership. The row count and the membership test work together to detect missing or repeated reports."
+      ],
+      [
+        6,
+        "Check every exposure",
+        "`.eq(140)` creates a true or false flag for every row. `.all()` requires every flag to be true. A total of 280 could otherwise hide two rows of 130 and 150."
+      ]
+    ]
+  },
+  {
+    "title": "Combining conditions in a row filter",
+    "probe": "print(len(week2), week2.stockout_days.tolist(), week2.exposure.tolist())",
+    "expected": "1 [9] [140]",
+    "why": "There is one row. The brackets in the printout show a list of values from the selected column. A longer list would call the uniqueness check into question.",
+    "lines": [
+      [
+        1,
+        "Keep one store in one week",
+        "Each comparison produces one flag per row. Parentheses protect each comparison and `&` combines the two sets of flags row by row. `.loc[...]` keeps the rows where both are true. Using `and` would ask for a single truth value for an entire column."
+      ],
+      [
+        2,
+        "Check the denominator",
+        "The sums add only the selected rows. If you drop the week condition, you get the rate across all eight weeks for this store. Check the number of selected rows before interpreting a result."
+      ]
+    ]
+  },
+  {
+    "title": "Adding counts before dividing",
+    "probe": "print(opportunities == 150 * 8 * 140, round(rate / 100, 4))",
+    "expected": "True 0.1274",
+    "why": "The first result checks how many chances the chain had to record a shortage. The second expresses the percentage as a fraction of one. Never add stockout percentages to find the chain rate.",
+    "lines": [
+      [
+        1,
+        "Total the numerator",
+        "`clean.stockout_days` selects the count column. Using `.sum()` reduces the 1,200 values to a single count of product-days with a shortage."
+      ],
+      [
+        2,
+        "Total the denominator",
+        "`clean.exposure` counts all checks, including checks that found stock. This sum must cover the same stores and weeks as the numerator."
+      ],
+      [
+        3,
+        "Calculate the rate",
+        "Python evaluates the right side first. `100 * count / opportunities` gives the percentage of checks that found a shortage. The expression is meaningful only with a positive denominator."
+      ],
+      [
+        4,
+        "Round only for display",
+        "`round(rate, 2)` returns a value rounded to two decimal places. The original `rate` remains available at full precision for further calculations."
+      ]
+    ]
+  },
+  {
+    "title": "Grouping many rows into store totals",
+    "probe": "print(totals.loc[\"S001\"].tolist(), round(float(store_rates.loc[\"S001\"]), 2))",
+    "expected": "[103, 1120] 9.2",
+    "why": "Store S001 has one row of totals. The first entry counts shortages and the second counts all product-days. A single bad week can exceed the threshold even when the eight-week store average meets the target.",
+    "lines": [
+      [
+        1,
+        "Choose groups and values",
+        "Read from left to right. `groupby(\"store_id\")` puts each store’s rows together. The inner brackets make a list of the two column names. The outer brackets select both columns. `.sum()` adds each column within each store. The row labels of `totals` are now IDs."
+      ],
+      [
+        2,
+        "Divide matching totals",
+        "Both columns carry the same ID labels. pandas lines up those labels, divides one pair at a time and leaves one percentage per store. Summing first also works when weeks differ in exposure."
+      ],
+      [
+        3,
+        "Locate one store",
+        "`len` counts the resulting stores. `.loc[\"S001\"]` uses the ID as a row label. Using `.iloc[0]` would just take the first position, which could change after a sort."
+      ],
+      [
+        4,
+        "Count a decision",
+        "`> 10` gives a true or false answer for every store. `.sum()` counts one for each true answer and zero otherwise. A rate of exactly 10% stays off the list."
+      ]
+    ]
+  },
+  {
+    "title": "Matching a rate to its store ID",
+    "probe": "print(stores.measured.isna().sum(), len(stores))",
+    "expected": "0 150",
+    "why": "All 150 stores received a value. A missing ID would give a missing rate. Check the ID labels on both sides before blaming the model.",
+    "lines": [
+      [
+        1,
+        "Open the store profiles",
+        "The table contains one row per store. `.copy()` lets you add a column without changing the shared profiles."
+      ],
+      [
+        2,
+        "Look up the value for each ID",
+        "Read the right side first. `stores.store_id` contributes IDs in profile order. `.map(store_rates)` looks each one up among the labels of the rate series. The result goes into a new column called `measured`. Using a bare list of rates instead could silently attach them to the wrong stores."
+      ],
+      [
+        3,
+        "Test agreement",
+        "`np.allclose` compares the two columns in their current order and allows small differences from numerical precision. `assert` expects the whole comparison to pass. No output means Python continued."
+      ]
+    ]
+  },
+  {
+    "title": "Turning a fitted line into one prediction",
+    "probe": "print(X.shape, X[0].tolist(), round(float(X[0] @ beta), 2))",
+    "expected": "(150, 2) [1.0, 4.0] 13.43",
+    "why": "The first row here belongs to S001. Its 1 picks up one copy of the intercept and its 4 picks up four copies of the daily slope. The result is a predicted percentage, while the residual is a difference in percentage points.",
+    "lines": [
+      [
+        1,
+        "Build the inputs",
+        "The capital `X` names a rectangular array. `np.ones(len(stores))` makes 150 ones. `np.column_stack` places the ones and delivery days side by side. The first column lets the line have an intercept, a level that need not be zero."
+      ],
+      [
+        2,
+        "Fit the line",
+        "`np.linalg.lstsq` chooses the intercept and slope that minimise the sum of squared errors for the measured rates. `rcond=None` lets NumPy decide when an input direction is too small to distinguish numerically. The function returns several objects. `[0]` takes the first object, the whole coefficient array."
+      ],
+      [
+        3,
+        "Read both numbers",
+        "In `beta` the order follows the columns of `X`. First read the intercept in percent, then the slope in percentage points per delivery day. A zero-day prediction is outside this sample."
+      ],
+      [
+        4,
+        "Multiply and add",
+        "`X @ beta` applies the same two numbers to every row. For each store it multiplies the first entry by the intercept and the second by the slope, then adds those products. The result has 150 values."
+      ],
+      [
+        5,
+        "Keep the sign",
+        "Subtract the fitted rate from the measured rate. Use the unrounded columns to keep rounding from changing your last reported digit."
+      ],
+      [
+        6,
+        "Give rows meaningful labels",
+        "`set_index` makes the store ID the row label of a table called `review`. A lookup can now name the store you want."
+      ],
+      [
+        8,
+        "Select a row and four columns",
+        "In `.loc[\"S001\", fields]` the first argument selects a row by ID and the second selects the columns in the order given by `fields`. Displayed decimals can be shorter than the values used by the calculation."
+      ]
+    ]
+  },
+  {
+    "title": "Reading two thresholds together",
+    "probe": "print(int((store_rates > 10).sum()) - len(leaving), int((store_rates > 12).sum()))",
+    "expected": "88 88",
+    "why": "The two counts agree. A store at exactly 12% passes the new rule and leaves the review list. A store at exactly 10% was never on it.",
+    "lines": [
+      [
+        1,
+        "Identify stores that change status",
+        "The first comparison finds stores originally on the list. The second finds stores at or below the new limit. `&` keeps their intersection. The outside brackets apply that filter to the labelled rates."
+      ],
+      [
+        2,
+        "Inspect both count and membership",
+        "`len` counts the selected rows. `.index` gives their ID labels. `.tolist()` turns the labels into a plain list. Two lists of the same length might still cover different stores."
+      ]
+    ]
+  },
+  {
+    "title": "Comparing named rows",
+    "probe": "print(review.loc[[\"S003\", \"S013\"], \"residual\"].gt(0).tolist())",
+    "expected": "[True, False]",
+    "why": "Only the first store lies above its fitted line. With a rule based on the absolute rate, both stores still need review.",
+    "lines": [
+      [
+        1,
+        "Keep IDs and fields together",
+        "The inner list gives two row labels in the order you want. The comma separates those rows from `fields`, the four requested columns. `.round(2)` rounds this selected table for printing. It leaves the full-precision values in `review` available for the next check."
+      ]
+    ]
+  },
+  {
+    "title": "Reading a file and repeating an action",
+    "probe": "print(ids[:3], i)",
+    "expected": "['S001', 'S002', 'S003'] 3",
+    "why": "The slice `[:3]` gives positions 0, 1 and 2. The loop printed these three entries. At position 3 the test fails and Python stops repeating.",
+    "lines": [
+      [
+        1,
+        "Load the reader",
+        "`import csv` makes Python’s built-in tools for comma-separated records available under the name `csv`."
+      ],
+      [
+        2,
+        "Open the file",
+        "The quoted name is relative to the working folder. `encoding=\"utf-8\"` specifies how to read the text. `as source` names the open file. Leaving the indented `with` block closes it."
+      ],
+      [
+        4,
+        "Prepare the rows and the results",
+        "`DictReader` uses the first row as field names. Each following row becomes a dictionary. `ids = []` starts an empty list to fill as the file is read."
+      ],
+      [
+        6,
+        "Collect one ID at a time",
+        "The `for` loop takes the next record. The more deeply indented `.append(...)` adds that record’s ID to the end of the list. An ID is text so its leading zeros survive."
+      ],
+      [
+        7,
+        "Compare all and unique IDs",
+        "The print call is outside both blocks. `len(ids)` counts the collected IDs. `set(ids)` keeps distinct IDs, so a smaller second count would reveal repeats."
+      ],
+      [
+        9,
+        "Print up to three entries",
+        "Start at position zero. `min(3, len(ids))` chooses at most three entries, even for a shorter file. `while` checks the condition before every pass."
+      ],
+      [
+        11,
+        "Move to the next position",
+        "Print the current item, then use `i += 1` to add one to the position. Keep both statements indented so the position changes on every pass."
+      ]
+    ]
+  }
+]
+

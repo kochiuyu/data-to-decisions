@@ -1,0 +1,111 @@
+{
+  "starter": [
+    "`Z` is the table of controls. Try `print(Z.shape, Z[0])` and identify the last entry. It is the number of delivery days multiplied by the urban indicator. Keep it in both auxiliary fits.",
+    "For one column `v`, `np.linalg.lstsq(Z, v, rcond=None)[0]` gives coefficients. Multiply by `Z` on the left using `@` to get one prediction per row. A residual is the observed value minus that prediction.",
+    "For the full fit, number the columns from 0 before reading `V`. On its diagonal are variances. An off-diagonal entry tells you how two coefficient estimates vary together."
+  ],
+  "steps": [
+    {
+      "title": "What is left after accounting for the other variables?",
+      "lines": [
+        [
+          2,
+          "Preserve the store order",
+          "`world()['stores']` returns the simulated baseline table. `.to_numpy()` keeps values in their current order without row labels. Each position must still refer to the same store in both arrays."
+        ],
+        [
+          3,
+          "Build an identical adjustment for both fits",
+          "The columns in `Z` are a constant, location, demand relative to 100, promotion share and the delivery-by-location product. Leave the separate delivery column out of this table. Its coefficient is the one we want."
+        ],
+        [
+          5,
+          "Remove the predictable part of delivery time",
+          "`lstsq` fits delivery days using the other five columns. `[0]` chooses its coefficient vector. `Z @` that vector gives the fitted delivery times. Subtract these from the actual times to obtain residuals in days."
+        ],
+        [
+          6,
+          "Do the same for stockout rate",
+          "Change only the outcome on the right to `y`. Now the residuals describe how many percentage points above or below its fitted rate each store was."
+        ],
+        [
+          9,
+          "Fit a slope to the two sets of leftovers",
+          "For vectors, `@` multiplies corresponding entries and adds. The numerator is the sum of residual products. The denominator is the sum of squared delivery residuals. Dividing cancels one factor of days, leaving percentage points per day."
+        ]
+      ],
+      "probe": "print(round(float(rx[0]), 3), round(float(ry[0]), 3))\nprint(round(numerator, 3), round(denominator, 3), round(partial, 3))",
+      "why": "The first store contributes about 0.379 × (−1.497), a negative term. Across all stores the numerator is positive at about 134.282. Dividing by 87.715 gives 1.531 points per day.",
+      "expected": "0.379 -1.497\n134.282 87.715 1.531"
+    },
+    {
+      "title": "Which full-model coefficient should agree?",
+      "lines": [
+        [
+          2,
+          "Return the focal variable to the model",
+          "Delivery days occupy column 1, directly after the constant. The interaction stays in column 5. When the urban indicator is zero, the product column stays zero as delivery time changes."
+        ],
+        [
+          4,
+          "Check the two routes",
+          "`fit_ols` returns coefficients, a covariance matrix with a correction for unequal error variances, and residuals. `np.isclose` allows for rounding in two numerically different ways to compute the same coefficient."
+        ]
+      ],
+      "probe": "print(X.shape, V.shape, round(abs(float(b[1] - partial)), 8))",
+      "why": "The full design has 150 rows and six columns. Its covariance matrix is six by six. Both calculations give the same nonurban slope to rounding precision.",
+      "expected": "(150, 6) (6, 6) 0.0"
+    },
+    {
+      "title": "Why do two coefficients need three variance terms?",
+      "lines": [
+        [
+          2,
+          "Extract both variances and the shared movement",
+          "Index 1 points to delivery days and index 5 to the interaction. The variance of their sum includes `V[1,5]` and its mirror `V[5,1]`. They are equal, hence the factor of two."
+        ],
+        [
+          3,
+          "Increase urban delivery time by one day",
+          "For an urban store the delivery column and the interaction both increase by one, so the prediction changes by the sum of their coefficients."
+        ],
+        [
+          4,
+          "Return from squared units",
+          "`sum` combines the three variance terms with their signs. Taking one square root after adding gives the standard error in percentage points per day."
+        ]
+      ],
+      "probe": "print(np.round(variance_parts, 5).tolist())\nprint(round(urban_slope, 3), round(se, 3))",
+      "why": "The variance terms are about 0.01471, 0.02593 and −0.02965. The negative covariance term cancels part of the uncertainty. The slope is about 1.759 with standard error 0.105.",
+      "expected": "[0.01471, 0.02593, -0.02965]\n1.759 0.105"
+    },
+    {
+      "title": "How costly are shortcuts for uncertainty?",
+      "lines": [
+        [
+          3,
+          "Calculate two alternative answers",
+          "Adding the two standard errors gives the result for perfect positive correlation. Adding only their variances before taking a square root sets the covariance to zero. Neither assumption fits these estimates."
+        ],
+        [
+          5,
+          "Check with a contrast vector",
+          "The entries equal to 1 choose the two coefficients we add. Multiplying the covariance matrix on both sides by this vector picks their two variances and two covariance entries. This reproduces the three-term calculation."
+        ],
+        [
+          9,
+          "Keep track of the alternatives",
+          "The named fields separate the two correct ways to calculate the delivery coefficient from the two incorrect shortcuts for its urban standard error. Save the numerator and denominator to make a hand calculation possible."
+        ],
+        [
+          11,
+          "Read the interval and inspect three stores",
+          "The endpoints use the urban slope plus or minus 1.96 times its standard error. `range(3)` picks positions 0, 1 and 2. Each small list contains an identifier and that store’s two residuals."
+        ]
+      ],
+      "probe": "print(np.round([sum_of_errors, se_ignoring_covariance, se], 3).tolist())\nprint(np.round([2*b[1], 2*urban_slope, 2*b[5]], 3).tolist())",
+      "why": "The shortcuts give 0.282 and 0.202 against 0.105 using the estimated covariance. For two extra delivery days the fitted rise is 3.062 points at a nonurban store and 3.518 at an urban one. Use the unrounded slopes to compare them. The extra urban rise is twice the interaction coefficient, about 0.457 points.",
+      "expected": "[0.282, 0.202, 0.105]\n[3.062, 3.518, 0.457]"
+    }
+  ]
+}

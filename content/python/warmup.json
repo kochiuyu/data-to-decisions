@@ -1,0 +1,365 @@
+[
+  {
+    "id": "four-rows",
+    "name": "Follow four rows through Python",
+    "headline": "Does one difficult week put a store over the limit?",
+    "description": "S001 and S002 each carry 20 products for seven days. Every store-week therefore contains 140 product-days. A product missing all week contributes seven. Look for a rate above 10%, first by week and then across two weeks.",
+    "steps": [
+      {
+        "title": "Give four records a shape",
+        "ask": "Two stores report for two weeks. How many rows would you expect if a row describes a store for one week?",
+        "code": "import pandas as pd\nreports = pd.DataFrame({\n    \"store\": [\"S001\", \"S001\", \"S002\", \"S002\"],\n    \"week\": [1, 2, 1, 2],\n    \"empty\": [18, 9, 12, 9],\n    \"checks\": [140, 140, 140, 140]\n})\nprint(reports.shape)",
+        "expected": "(4, 4)",
+        "lines": [
+          [
+            1,
+            "Load the table tools",
+            "`import` makes a library available. `as pd` lets you type the short name `pd` whenever you use pandas. pandas is a collection of tools for working with tables."
+          ],
+          [
+            2,
+            "Start a table",
+            "`pd.DataFrame(...)` builds a labelled table. `reports =` gives the result a name. The opening brace starts a dictionary of column names and their values."
+          ],
+          [
+            3,
+            "Name the stores",
+            "The quoted word before the colon names a column. The four strings (text values) in square brackets supply its four entries. Quotes keep `S001` as text. It appears twice because there are two weeks."
+          ],
+          [
+            4,
+            "Line up the weeks",
+            "The first entry in each list belongs to row 0, the second to row 1, and so on. Use the week together with the store to identify one report."
+          ],
+          [
+            6,
+            "Keep both counts",
+            "The third entries, `12` and `140`, belong to S002 in week 1. They count missing product-days and monitored product-days. A rate needs both."
+          ],
+          [
+            7,
+            "Finish creating the object",
+            "The brace ends the dictionary. The parenthesis completes the call to `DataFrame`. Until both close, Python is still waiting for input."
+          ],
+          [
+            8,
+            "Read the dimensions",
+            "The dot in `reports.shape` asks the table for an attribute. It already holds a pair of numbers, so there are no parentheses after `shape`. `print(...)` displays the pair."
+          ]
+        ],
+        "why": "Read `(4, 4)` as four rows and four data columns. The row labels 0 through 3 sit outside those four columns. Row label 1 selects the second report, for S001 in week 2.",
+        "check": "Which report has label 2?",
+        "answer": "S002 in week 1. Read across the third row to find 12 of 140 product-days missing. The label 2 matches its zero-based position in the initial table. After filtering, the labels and positions can differ."
+      },
+      {
+        "title": "Turn counts into percentages",
+        "ask": "How many missing product-days would give a rate of exactly 10% for one week?",
+        "code": "reports[\"rate\"] = (\n    100 * reports[\"empty\"] / reports[\"checks\"]\n)\nprint(reports[\"rate\"].round(2).tolist())",
+        "expected": "[12.86, 6.43, 8.57, 6.43]",
+        "lines": [
+          [
+            1,
+            "Make room for the result",
+            "On the left of `=`, brackets with a name tell pandas which column to create or replace. The parentheses allow a calculation to continue over several lines."
+          ],
+          [
+            3,
+            "Work down two columns",
+            "On the right, `reports[\"empty\"]` selects one whole column, called a Series. pandas lines up its row labels with the `checks` column. Python multiplies each count by 100 and divides by the checks on the same row."
+          ],
+          [
+            4,
+            "Print a short list",
+            "`.round(2)` returns values rounded for reading. `.tolist()` removes the row labels for this printout. Because we did not save the rounded result back, `reports` keeps the full rates. Parentheses tell Python to run the operation. Empty parentheses mean no extra instructions are needed."
+          ]
+        ],
+        "why": "Exactly 14 out of 140 gives 10%. For row 0, 100 × 18 ÷ 140 = 12.857…%, printed as 12.86. The column now holds percentages on a 0 to 100 scale.",
+        "check": "Would comparing this column with 0.10 identify the 10% threshold?",
+        "answer": "No. Here `0.10` means one tenth of a percentage point. Compare with `10`. Without the factor of 100, you would compare a fraction with `0.10`."
+      },
+      {
+        "title": "Ask the same question of each row",
+        "ask": "Only reports strictly above 10% qualify. Predict the four yes or no answers.",
+        "code": "over = reports[\"rate\"] > 10\nprint(over.tolist())",
+        "expected": "[True, False, False, False]",
+        "lines": [
+          [
+            1,
+            "Save a comparison",
+            "The single `=` saves a result. The `>` compares each rate with 10. Python gives one Boolean, `True` or `False`, per row. The resulting column of choices with its original labels is called a mask. An equality test would use two equals signs, for example `reports[\"week\"] == 2`."
+          ],
+          [
+            2,
+            "Read the decisions in row order",
+            "The first value belongs to row 0. A `False` is useful information. The report is still present in `reports`, even though it fails this particular test."
+          ]
+        ],
+        "why": "Only the first week at S001 is above 10%. Each row still has a partner in the mask. No record has been deleted.",
+        "check": "What would change if a store had exactly 14 missing product-days?",
+        "answer": "Its rate would be exactly 10. The test `> 10` would be false for it. Using `>= 10` would include it. Pick the rule that matches the manager’s wording."
+      },
+      {
+        "title": "Read the two sides of the comma in .loc",
+        "ask": "Which store and week should appear if you keep only the rows marked True?",
+        "code": "flagged = reports.loc[over, [\"store\", \"week\"]]\nprint(flagged.shape)\nfirst = flagged.iloc[0]\nprint(first[\"store\"], first[\"week\"])",
+        "expected": "(1, 2)\nS001 1",
+        "lines": [
+          [
+            1,
+            "Choose rows, then columns",
+            "In `.loc[rows, columns]`, `over` on the left of the comma keeps the rows marked `True`. On the right, the inner square brackets make a list of two column names. The outer square brackets belong to `.loc`."
+          ],
+          [
+            2,
+            "Check what is left",
+            "The shape now has one row and two columns. Only `flagged` has been reduced. `print(reports.shape)` confirms the full four rows with the added rate column."
+          ],
+          [
+            3,
+            "Take the first matching row",
+            "`.iloc[0]` chooses the first row by position. `.loc[0]` would search for a row labelled `0`. These coincide here, but a filter can leave gaps in the labels."
+          ],
+          [
+            4,
+            "Look up both fields",
+            "`first` is a single row whose labels are the column names. The two lookups return its store and week. The comma between the two inputs to `print` puts a space between their displayed values."
+          ]
+        ],
+        "why": "The flagged report belongs to S001 in week 1. This answers a question about a particular week. Keep both weeks for a decision about the two-week period.",
+        "check": "If you first kept only week 2, which labels would remain? How would you get the first remaining row?",
+        "answer": "The original labels would be 1 and 3. Use `.iloc[0]` for the first row by position or `.loc[1]` for the row with label 1. `.loc[0]` would look for a label that is absent."
+      },
+      {
+        "title": "Change the unit from a week to a store",
+        "ask": "Revisit all four reports. Before running this cell, add the two counts for S001 by hand.",
+        "code": "totals = reports.groupby(\"store\")[[\"empty\", \"checks\"]].sum()\nprint(totals.shape)\nprint(totals.loc[\"S001\"].tolist())",
+        "expected": "(2, 2)\n[27, 280]",
+        "lines": [
+          [
+            1,
+            "Read this chain from left to right",
+            "`.groupby(\"store\")` gathers rows with the same store name. `[[\"empty\", \"checks\"]]` selects a list of two columns within each group. `.sum()` adds each column separately. One store now occupies one row. Start with `reports`, because dropping quiet weeks would make the problem look worse."
+          ],
+          [
+            2,
+            "Look for the missing column",
+            "The two data columns are the two totals. The group name is now a row label, called the index. It does not add a third data column to `shape`."
+          ],
+          [
+            3,
+            "Ask for a store by its label",
+            "`.loc[\"S001\"]` retrieves the row named S001. The two printed entries follow the order of the selected columns. The first is missing product-days and the second is all monitored product-days."
+          ]
+        ],
+        "why": "S001 contributes 18 + 9 = 27 missing product-days in 140 + 140 = 280 checks. S002 contributes 12 + 9 = 21. Each store has one pair of totals.",
+        "check": "What would go wrong if you started this step with only high-rate reports?",
+        "answer": "You would omit S001’s quieter second week and lose S002 entirely. You would also need the count columns, which the narrow `flagged` table no longer contains."
+      },
+      {
+        "title": "Make the decision at the intended level",
+        "ask": "Should S001 go on a list based on a two-week rate above 10%?",
+        "code": "rates = 100 * totals[\"empty\"] / totals[\"checks\"]\nprint(rates.round(2).to_dict())\nprint(int((rates > 10).sum()))",
+        "expected": "{'S001': 9.64, 'S002': 7.5}\n0",
+        "lines": [
+          [
+            1,
+            "Divide within each store",
+            "Both columns use the store names as row labels. pandas aligns them before dividing. A store with more checks would contribute its own larger denominator."
+          ],
+          [
+            2,
+            "Keep the labels in the output",
+            "`.to_dict()` pairs each store name with its rate. The printed `7.5` and `7.50` describe the same percentage."
+          ],
+          [
+            3,
+            "Count qualifying stores",
+            "The comparison in parentheses produces two Booleans. `.sum()` counts `True` as 1 and `False` as 0. `int(...)` converts that count to a Python integer."
+          ]
+        ],
+        "why": "Neither store qualifies over two weeks. For S001 the decision changed because the period changed. Its week 1 alert still deserves investigation. A two-week rule answers a different question.",
+        "check": "Can you always average the two weekly percentages?",
+        "answer": "Only equal exposure guarantees that the simple average gives the pooled rate. For example, 1 of 10 and 9 of 30 give weekly rates of 10% and 30%. Their simple average is 20%. Pooling gives 10 of 40, or 25%."
+      }
+    ]
+  },
+  {
+    "id": "array-steps",
+    "name": "See how a matrix calculation uses rows and columns",
+    "headline": "Can a calculation run successfully and still answer the wrong question?",
+    "description": "Return to the same four counts. A row now represents one store and a column one week. Trace both directions before using the same operations for regression, uncertainty and matching.",
+    "steps": [
+      {
+        "title": "Read a pair of positions",
+        "ask": "The first row is S001 and the next is S002. The columns are weeks 1 and 2. Where will you find the first week at S002?",
+        "code": "import numpy as np\nM = np.array([[18, 9], [12, 9]])\nprint(M.shape)\nprint(M[1, 0])",
+        "expected": "(2, 2)\n12",
+        "lines": [
+          [
+            1,
+            "Bring in array operations",
+            "NumPy works with arrays of numbers. `as np` creates a short name for the library. This small example does not require any other data."
+          ],
+          [
+            2,
+            "Build a rectangle",
+            "`np.array` reads an outer list containing two inner lists. Each inner list becomes one row. Store and week names are in our explanation, so changing the order of the entries would change their meaning."
+          ],
+          [
+            3,
+            "Count rows, then columns",
+            "A matrix is a two-dimensional array. Here the first 2 counts stores and the second counts weeks. A shape by itself cannot tell you which one is which."
+          ],
+          [
+            4,
+            "Read one entry",
+            "In `M[1, 0]`, the first position is the row, the second the column. Numbering starts at zero. Row 1 is S002 and column 0 is week 1."
+          ]
+        ],
+        "why": "The lower-left entry is 12 missing product-days. A NumPy array uses positions. The letters S001 and S002 are labels we have added to the picture.",
+        "check": "What does `M[0, 1]` return?",
+        "answer": "9. Swapping the two indices switches to S001 in week 2. A square array makes the wrong order particularly hard to spot because both positions exist."
+      },
+      {
+        "title": "Choose the dimension that disappears",
+        "ask": "You need one total for each store. Which way should your eyes travel?",
+        "code": "by_store = M.sum(axis=1)\nby_week = M.sum(axis=0)\nprint(by_store.tolist())\nprint(by_week.tolist())",
+        "expected": "[27, 21]\n[30, 18]",
+        "lines": [
+          [
+            1,
+            "Add across the weeks",
+            "`axis=1` names the second dimension, the columns. Adding over that dimension removes it. Each row gives one total, so the results belong to the stores. Here the equals sign inside the parentheses sets an option for the call."
+          ],
+          [
+            2,
+            "Add down the stores",
+            "`axis=0` names the first dimension, the rows. Adding over that dimension combines the stores and leaves one result per week."
+          ],
+          [
+            4,
+            "Inspect both lists",
+            "`.tolist()` gives an ordinary Python list in the original order. The two lists have the same length because the input happens to be square."
+          ]
+        ],
+        "why": "S001 contributes 18 + 9 = 27 and S002 contributes 12 + 9 = 21. Week 1 instead has 18 + 12 = 30. Both directions give a grand total of 48, so that total cannot detect an axis mistake.",
+        "check": "With 50 stores and eight weeks in this layout, how long would each list be?",
+        "answer": "Summing over columns gives 50 store totals. Summing over rows gives eight weekly totals. Imagine unequal dimensions whenever a square example leaves you unsure."
+      },
+      {
+        "title": "See what the @ sign does",
+        "ask": "Suppose the latest week should receive three times the weight of the first. What number would represent S001?",
+        "code": "weights = np.array([0.25, 0.75])\nweighted = M @ weights\nprint(weighted.tolist())",
+        "expected": "[11.25, 9.75]",
+        "lines": [
+          [
+            1,
+            "Put the weights in week order",
+            "One quarter and three quarters add to 1. The array has one weight for each column. Its order is part of the input."
+          ],
+          [
+            2,
+            "Multiply and then add",
+            "`@` is matrix multiplication. Match the two entries of each row with the two weights, multiply each pair, then add the products. A two-row matrix times a two-entry vector (an ordered list of numbers) produces one number for each row."
+          ],
+          [
+            3,
+            "Read the result in store order",
+            "The weights apply to both stores. The output is in missing product-days per week. To express it as a percentage of 140 product-days, multiply each result by 100 and divide by 140."
+          ]
+        ],
+        "why": "S001 contributes 18 × 0.25 + 9 × 0.75 = 4.5 + 6.75 = 11.25. S002 gives 9.75. Regression uses the same multiply-and-add operation with estimated coefficients, which need not add to 1.",
+        "check": "How would `M * weights` differ?",
+        "answer": "The star multiplies each entry by its column’s weight and stops there. You still have two rows and two columns. Summing those products across columns gives the same values as `M @ weights`."
+      },
+      {
+        "title": "Check the direction of a transpose",
+        "ask": "If you turn rows into columns first, do the same weights still apply to weeks?",
+        "code": "turned = M.T\nalternative = turned @ weights\nprint(turned.tolist())\nprint(alternative.tolist())",
+        "expected": "[[18, 12], [9, 9]]\n[13.5, 9.0]",
+        "lines": [
+          [
+            1,
+            "Exchange the two dimensions",
+            "`.T` means transpose. The first column of `M`, `[18, 12]`, is now the first row of `turned`. Rows are weeks and columns are stores."
+          ],
+          [
+            2,
+            "Reuse the same numbers on a different dimension",
+            "The inner lengths match, so `@` runs. The two weights now act on stores. That changes the meaning of the result, even though nobody changed the numbers in `weights`."
+          ],
+          [
+            4,
+            "Check the new row labels",
+            "Each inner list is a week. The first weighted sum belongs to week 1. Here S002 has three times S001’s weight."
+          ]
+        ],
+        "why": "The first number is 18 × 0.25 + 12 × 0.75 = 13.5 for week 1. The second is 9 for week 2. This answers a different business question.",
+        "check": "If the table had three stores and two weeks, would the same two-entry vector still work after transposing?",
+        "answer": "No. The transposed table would have three columns, so multiplying by a length-two vector would fail. In the square example the shape allowed the error to pass silently."
+      },
+      {
+        "title": "Keep one mean beside each row",
+        "ask": "Subtract each store’s own average from its two weekly counts. What should the two differences for one store add to?",
+        "code": "centres = M.mean(axis=1, keepdims=True)\noffsets = M - centres\nprint(centres.shape)\nprint(offsets.tolist())",
+        "expected": "(2, 1)\n[[4.5, -4.5], [1.5, -1.5]]",
+        "lines": [
+          [
+            1,
+            "Retain a column for the means",
+            "`axis=1` averages across weeks. `keepdims=True` preserves the dimension as a column of width one. The two rows now hold 13.5 and 10.5."
+          ],
+          [
+            2,
+            "Stretch the column across weeks",
+            "NumPy can reuse a single entry along a dimension of size one. This is called broadcasting. It uses 13.5 at both positions of the first row and 10.5 at both positions of the second."
+          ],
+          [
+            3,
+            "Check the comma",
+            "`(2, 1)` is a two-row, one-column array. A flat vector with shape `(2,)` has only one dimension and behaves differently when subtracted from a matrix."
+          ],
+          [
+            4,
+            "Look at the signs",
+            "A positive value means above that store’s own average. A negative value means below it. The entries are differences in product-days, so −4.5 is a meaningful deviation."
+          ]
+        ],
+        "why": "The two offsets in each row sum to zero. For S001, 18 − 13.5 = 4.5 and 9 − 13.5 = −4.5. For S002 they are 1.5 and −1.5. In numbers kept at limited precision, a tiny remainder close to zero can be a rounding effect.",
+        "check": "What does `centres[1, 0]` hold?",
+        "answer": "The second store’s mean, 10.5. Column 0 is the only column here. This shape allows both weekly entries for that store to share the same mean."
+      },
+      {
+        "title": "Catch a mistake that raises no error",
+        "ask": "Imagine recomputing the means without the instruction to keep a column. Will both stores still have row totals of zero after subtraction?",
+        "code": "flat = M.mean(axis=1)\nwrong = M - flat\nprint(flat.shape)\nprint(wrong.sum(axis=1).tolist())\nprint(offsets.sum(axis=1).tolist())",
+        "expected": "(2,)\n[3.0, -3.0]\n[0.0, 0.0]",
+        "lines": [
+          [
+            1,
+            "Let the second dimension disappear",
+            "The two means are still 13.5 and 10.5. Removing `keepdims=True` puts them in a one-dimensional array."
+          ],
+          [
+            2,
+            "Follow NumPy’s alignment",
+            "For subtraction NumPy lines up dimensions from the right. The length 2 now matches the two columns. Every row loses 13.5 from week 1 and 10.5 from week 2. That is the wrong comparison for our question."
+          ],
+          [
+            3,
+            "Recognise one dimension",
+            "The comma in `(2,)` is how Python writes a tuple with one item. No second dimension is recorded."
+          ],
+          [
+            5,
+            "Test the property you care about",
+            "Compare the two sets of row sums. `offsets` came from the previous step and used a column. Only that calculation gives two zeros."
+          ]
+        ],
+        "why": "A grand total of zero would still pass because +3 and −3 cancel. Check each store separately. In larger calculations, write down the intended row and column meanings before trusting the output.",
+        "check": "You already have `flat`. How can you give it a column shape without calculating the means again?",
+        "answer": "Use `flat[:, None]`. The colon keeps every entry and `None` inserts a dimension of size one. Then `M - flat[:, None]` produces the intended row differences. Lesson 9 uses this idea to compare every adopter with every possible match."
+      }
+    ]
+  }
+]

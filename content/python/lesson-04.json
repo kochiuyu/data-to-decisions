@@ -1,0 +1,325 @@
+{
+  "goal": "Follow one store from its delivery time to a fitted value and a signed error. Then ask whether a different equation, a more flexible curve or one influential store changes the story.",
+  "helpers": [
+    "`np.linalg.lstsq(X, y, rcond=None)` solves a least-squares problem. Start by asking what each column of `X` means and which outcome is in `y`. Ordinary least squares chooses coefficients that minimise the sum of squared residuals.",
+    "`fit_ols(X, y)` wraps that calculation in a course function. It also returns a covariance matrix that allows the error spread to vary across stores and the array of actual minus fitted outcomes. You will use the covariance matrix more in Lesson 5."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          1,
+          "Use the baseline store table",
+          "The call to `world()` supplies a collection of simulated tables. This one pairs each of 150 stores’ usual delivery time, `lead_days`, with its average stockout percentage, `baseline_rate`."
+        ],
+        [
+          2,
+          "Give every store two numbers",
+          "`len(stores)` counts the rows. `np.ones(...)` makes a column of that many ones. `np.column_stack` puts this column beside delivery time. The column of ones lets every store receive the same starting value, called the intercept. The result `X` is the design matrix, the table of inputs to the model."
+        ],
+        [
+          3,
+          "Choose the line that minimises squared errors",
+          "`np.linalg.lstsq` looks for coefficients that make the sum of squared vertical gaps as small as possible. The arguments supply the inputs, the actual outcomes and the library’s default numerical cutoff `rcond=None`. `[0]` takes the vector of coefficients from the returned results. Its first entry multiplies the ones and its second multiplies days."
+        ],
+        [
+          4,
+          "Turn one equation into 150 predictions",
+          "`@` means matrix multiplication. For each row Python multiplies the first entry by the intercept, the second by the slope, then adds the two products. A row `[1, 4]` gives the intercept plus four times the slope."
+        ],
+        [
+          5,
+          "Calculate signed vertical distances",
+          "Convert the observed column to an array in the same order. Subtract the corresponding prediction for each store. The difference is called a residual. If the dot lies below the line, the prediction was too high and the residual is negative."
+        ],
+        [
+          6,
+          "Check the coefficient on days",
+          "Positions start at zero. `beta[1]` is the second entry of the coefficient vector. `np.isclose` compares the resulting slope with the course calculation while allowing for very small rounding differences."
+        ]
+      ],
+      "question": "What prediction does the first input row give? Check it against S001’s observed percentage.",
+      "probe": "print(X.shape, X[0].tolist())\nprint(beta.round(3).tolist())\nprint(np.round([stores.baseline_rate.iloc[0], prediction[0], residual[0]], 2).tolist())",
+      "why": "The first of 150 rows has a 1 and four delivery days. About 6.958 + 1.619 × 4 gives 13.43% using the unrounded fit. The observation is 9.20%, so the line overpredicts by 4.24 points. Python subtracts before rounding.",
+      "trap": "`X * beta` would multiply each column by its coefficient but leave the two contributions separate. Use `@` to add them within each row. An intercept at zero days is an extrapolation here.",
+      "expected": "(150, 2) [1.0, 4.0]\n[6.958, 1.619]\n[9.2, 13.43, -4.24]"
+    },
+    {
+      "lines": [
+        [
+          5,
+          "Recreate the inputs",
+          "Use `x` for delivery days and `y` for the rate. The capital `X` has the extra constant column. Keeping these separate helps you distinguish a single explanatory variable from the table used to fit the line."
+        ],
+        [
+          6,
+          "Unpack three outputs",
+          "`fit_ols` is the course function for ordinary least squares. The three names on the left receive the coefficients, a matrix describing their estimated uncertainty and the signed residuals. Their order comes from the function’s `return` statement."
+        ],
+        [
+          7,
+          "Measure variation before using delivery time",
+          "`y.mean()` is the prediction you would give every store if you knew only the overall average. Subtract it from each actual rate. `**2` squares each difference before `np.sum` adds them. This total is `sst`, in squared percentage points."
+        ],
+        [
+          9,
+          "Split total variation into two parts",
+          "`sse` adds the squared gaps remaining between observations and predictions. In `ssr`, `X@beta` computes the fitted values first. Subtracting the overall mean measures how much the predictions themselves vary. Follow these definitions because different books swap the letters used for the two sums."
+        ],
+        [
+          11,
+          "Check the split and read R squared",
+          "For this least-squares fit with an intercept, the two parts add to `sst`. The unexplained fraction is `sse/sst`. Subtracting it from 1 gives the fraction of variation accounted for by the line in these same stores."
+        ],
+        [
+          12,
+          "Try a different outcome scale",
+          "`np.log(y)` takes the natural logarithm of every positive rate. The fit now minimises squared gaps on that scale. The underscore receives a result that this calculation will not use. The residuals kept in `log_residual` are now log differences."
+        ],
+        [
+          14,
+          "Return to predicted percentages",
+          "`np.exp` reverses a natural logarithm. An average on the log scale does not generally turn back into an arithmetic average by exponentiation alone. `smearing` averages the multiplicative errors, then scales the predictions. A common factor assumes this correction is appropriate across delivery times."
+        ]
+      ],
+      "question": "How much of the squared variation is left? Compare the two predictions for S001 on the same percentage scale.",
+      "probe": "print(np.round([sst, sse, ssr, 1 - sse / sst], 3).tolist())\nprint(np.round([prediction[0], rate_predictions[0]], 2).tolist())",
+      "why": "The fitted line leaves 386.39 out of 854.61 squared points unexplained. R squared is about 0.548. For S001 the original scale gives 13.43% and the corrected log fit gives 13.34%. Neither value is the observed rate.",
+      "trap": "Explaining about 55% of the variation in this sample does not imply a 55% reduction in stockouts if management changes delivery time.",
+      "expected": "[854.613, 386.39, 468.223, 0.548]\n[13.43, 13.34]"
+    },
+    {
+      "lines": [
+        [
+          1,
+          "Check the conversion factor",
+          "`['forms'][1]` chooses the second specification, which models log rates against days. Its saved `smearing` factor should match the one you just calculated."
+        ],
+        [
+          3,
+          "Return to the original line",
+          "`beta` still contains the coefficients from the level-on-level model, which uses days and rate directly. The log fit was saved separately as `log_beta`. Use the original line for these identities."
+        ],
+        [
+          5,
+          "Compare the totals",
+          "If all the residuals together were positive, lifting the fitted line a little would reduce the squared error. At the best fit with an intercept their sum is zero. The fitted mean must therefore equal the actual mean. `atol=1e-9` allows a numerical difference as small as one billionth around zero."
+        ],
+        [
+          6,
+          "Look for leftover linear association",
+          "`np.dot` multiplies entries in corresponding positions and adds the products. A zero dot product between centred fitted values and residuals means no remaining linear alignment with those predictions in this sample. The residuals can still trace a curve."
+        ],
+        [
+          7,
+          "Connect two familiar measures",
+          "`np.corrcoef(x,y)[0,1]` retrieves the correlation between days and rate. `**2` removes its sign. With one predictor and an intercept, the square equals this model’s R squared."
+        ],
+        [
+          9,
+          "Recover the slope by hand",
+          "Divide the sample covariance between days and rates by the sample variance of days. `ddof=1` uses the same divisor in both terms, so it cancels. The resulting units are percentage points per day. Check this against the second coefficient."
+        ]
+      ],
+      "question": "Can the errors add to zero and still matter? Compare their signed sum with their average magnitude.",
+      "probe": "print(bool(np.isclose(residual.sum(), 0)))\nprint(round(float(np.abs(residual).mean()), 3), round(float(slope_manual), 3))",
+      "why": "The sum is effectively zero. A typical absolute miss still averages 1.285 points. The slope of about 1.619 points per day describes a change in fitted rate across stores, which answers a different question from prediction error.",
+      "trap": "These zero-sum checks describe the fitting sample with an intercept. The same line can overpredict systematically on future stores. Check residual plots as well as totals.",
+      "expected": "True\n1.285 1.619"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Lay out four possible equations",
+          "`[]` starts an empty list for results. Each item in the `for` loop is a triple. The names `xx` and `yy` receive the chosen versions of days and rates. `logged` is True only when the outcome was logged. A logarithm on days alone does not require reversing the predicted outcome."
+        ],
+        [
+          7,
+          "Apply exactly the same fitting rule",
+          "Put a column of ones beside `xx`, fit the chosen `yy` by least squares, then calculate each observed `yy` minus its prediction. These errors are in the units of the chosen outcome. Comparing their magnitudes directly would mix scales."
+        ],
+        [
+          9,
+          "Use the switch to recover comparable predictions",
+          "Read `a if logged else b` as use a when the condition holds and b otherwise. For a log outcome, calculate the smearing factor and multiply it by the exponentiated predictions. For a rate outcome leave the predictions alone. All four results now have percentage units."
+        ],
+        [
+          10,
+          "Keep the score with the fitted equation",
+          "For each store subtract the rate prediction from the observed `y`. Square each gap, average, then take the square root. This is the root mean squared error, or RMSE, in percentage points. `.append` adds one record containing the coefficients, conversion factor and score."
+        ],
+        [
+          12,
+          "Check all four results together",
+          "`[v[2] for v in form_fits]` looks at each record and extracts position 2, the third item. The second list retrieves the comparable scores in the same order from the reference report."
+        ]
+      ],
+      "question": "Which of the four specifications has the smallest error on this sample? How much better is it than the first?",
+      "probe": "print([round(float(v[2]), 4) for v in form_fits])\nprint(round(float(form_fits[0][2] - form_fits[1][2]), 4))",
+      "why": "The second specification, log rate against days, lowers RMSE by only about 0.0032 percentage points relative to the straight line. It would take a test on new observations to show whether that tiny advantage persists.",
+      "trap": "A low error measured in logs can reflect the scale alone. Compare with identical outcomes, rows and units. Also check for zeros before taking any logarithm.",
+      "expected": "[1.605, 1.6017, 1.6351, 1.6183]\n0.0032"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Change the question and the unit",
+          "The predictor is now the demand index, held in `dx`. First subtract 100, then divide by 10. Thus `z=0` means demand of 100 and `z=1` means 110. This scale makes the powers of demand easier to handle."
+        ],
+        [
+          5,
+          "Set up locations for drawing",
+          "`np.linspace` places 121 evenly spaced values from the smallest through the largest observed demand. Apply the same conversion to these locations. The 121 values are places to draw a curve. The fitting observations are still the 150 stores."
+        ],
+        [
+          8,
+          "Make the columns appropriate to each degree",
+          "`curve_fits` is an empty dictionary keyed by degree. For degree 2, `range(degree+1)` gives 0, 1 and 2. The list inside `column_stack` therefore gives ones, `z` and `z**2`. Degree 3 adds a cube. The model still fits one coefficient per column."
+        ],
+        [
+          10,
+          "Fit only to the observations",
+          "Estimate the coefficients from the 150 store rows. `design@coef` applies them to those same rows, giving a prediction for every observed rate. The training error uses these values."
+        ],
+        [
+          12,
+          "Draw and score separately",
+          "Form the same powers with `zg` and reuse the fitted coefficients to get a smooth-looking line through the plot locations. Store each degree’s coefficients, predictions at actual stores, predictions on the drawing grid and RMSE. `curve_fits[3][3]` means degree three, fourth item."
+        ]
+      ],
+      "question": "How much training error do you save by moving from degree 2 to degree 3? Why do the two prediction arrays have different lengths?",
+      "probe": "print([round(float(curve_fits[k][3]), 4) for k in [1, 2, 3]])\nprint(len(curve_fits[3][1]), len(curve_fits[3][2]))",
+      "why": "The RMSE falls from 2.2130 to 2.2120 points, a gain of about one thousandth of a point in the training data. There are 150 data predictions and 121 drawing positions. The tiny gain alone gives little reason to prefer the cubic.",
+      "trap": "The line is drawn continuously between observations. A dense grid makes it look smooth without adding any evidence about its shape.",
+      "expected": "[2.2328, 2.213, 2.212]\n150 121"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Build a switch that starts at zero",
+          "`np.maximum(z-1,0)` compares each value of `z-1` with zero. At demand 100, 110 and 120 it gives 0, 0 and 1. Put this new column beside the constant and `z`. It is called a hinge because it lets the fitted line bend at a chosen point."
+        ],
+        [
+          4,
+          "Read the coefficient as a change in slope",
+          "Fit the three columns by least squares and predict at all stores. Below 110 the hinge contributes zero. Above 110 both `z` and the hinge climb by one for every ten demand points. Their coefficients must therefore be added for the upper slope."
+        ],
+        [
+          5,
+          "Carry the same bend into the plot",
+          "Use `zg` for the drawing locations and the same threshold of 1. Matrix multiplication then evaluates the fitted two-part line on the grid."
+        ],
+        [
+          7,
+          "Meet at the threshold",
+          "At `z=1` the left formula is the intercept plus the ordinary slope. On the right, expand the hinge contribution into its slope term and a subtraction from the intercept. At 1 the two hinge terms cancel. `np.isclose` checks that the predictions agree there."
+        ]
+      ],
+      "question": "Calculate both slopes per ten demand points. What is the fitted percentage at the bend?",
+      "probe": "print(np.round([spline_coef[1], spline_coef[1] + spline_coef[2]], 3).tolist())\nprint(round(float(spline_coef[0] + spline_coef[1]), 2))",
+      "why": "The slope falls from 1.125 to 0.161 points per ten demand points. At 110 the fitted rate is 13.46% from either side. The rate continues to rise, more slowly above the threshold.",
+      "trap": "The third coefficient measures the change in slope. Reading −0.964 as the upper slope would incorrectly suggest that the predicted rate falls.",
+      "expected": "[1.125, 0.161]\n13.46"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Define a reusable local calculation",
+          "`def` gives the steps below it a name. `at` will hold the positions to predict and `fraction` sets the size of each neighbourhood. Start an empty list. The indented loop chooses one prediction location at a time. Defining the function alone produces no curve."
+        ],
+        [
+          5,
+          "Measure how far each store is from the target",
+          "`dx-point` subtracts the chosen demand from each store’s demand. `abs` ignores direction. At a target of 100, demands of 97 and 103 are equally distant."
+        ],
+        [
+          6,
+          "Choose the neighbourhood by rank",
+          "Multiply the fraction by 150. For 0.35 that gives 52.5. `np.ceil` rounds up to 53. Convert to an integer, then subtract one because Python counts from zero. Position 52 in the sorted distances gives the distance to the 53rd nearest store."
+        ],
+        [
+          7,
+          "Let nearby observations count more",
+          "Divide every distance by the chosen width. At distance zero the formula gives weight 1. At the boundary it gives 0. `np.maximum(..., 0)` holds all more distant weights at zero. The two cubes make the influence fade smoothly. These data have positive widths."
+        ],
+        [
+          8,
+          "Move the origin to this target",
+          "The design columns are ones and distance with its sign restored. At the prediction point the second column equals zero. The local intercept is therefore the fitted value we want."
+        ],
+        [
+          10,
+          "Turn weighted fitting into least squares",
+          "`weight[:,None]` changes a one-dimensional array into a column so that both input columns in a row get the same multiplier. Multiply inputs and outcome by the square root of the weight. Squaring the resulting error in the fit then applies the desired weight exactly once."
+        ],
+        [
+          12,
+          "Keep just one estimate per location",
+          "Save `coef[0]`, the intercept, for this point. The `return` is outside the loop so it runs once all points have a value. `np.array(values)` turns that list into an array for the plot."
+        ],
+        [
+          14,
+          "Draw at two levels of smoothing",
+          "Call the function twice on the same grid. A fraction of 0.65 reaches more stores and usually gives a smoother line. `np.isfinite(...).all()` requires each computed value to be a real, finite number."
+        ]
+      ],
+      "question": "Compare the fitted rates at the left edge, centre and right edge of the drawing grid. Where does the neighbourhood choice matter most among these three?",
+      "probe": "print(smooth35[[0, 60, -1]].round(2).tolist())\nprint(smooth65[[0, 60, -1]].round(2).tolist())",
+      "why": "Positions 0, 60 and −1 select the first, middle and last of 121 grid positions. The left edge changes by about 0.43 points, compared with about 0.01 in the middle. At an edge, all nearby observations can lie on one side.",
+      "trap": "The fraction controls how far to reach in number of stores. It does not set a fixed distance in demand units. Many ties at the target could also give a zero width, which would require a different rule.",
+      "expected": "[10.12, 13.23, 14.47]\n[9.69, 13.24, 14.4]"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Return to the delivery model",
+          "Start with an empty list and loop once per store. Lower-case `x` again supplies delivery days. Use the original two-column `X` for these refits, leaving the more recent demand designs aside."
+        ],
+        [
+          4,
+          "Leave one row out",
+          "`np.arange(len(x))` makes positions 0 through 149. `!= i` is True for every position except the current one. Use the same mask on predictors and outcome to leave out the same store on both sides."
+        ],
+        [
+          5,
+          "Record the new slope",
+          "`X[keep]` retains 149 input rows and `y[keep]` the corresponding outcomes. `[0]` takes the coefficients from the fit, then `[1]` selects the slope. After 150 refits, the position of each new slope identifies which store was omitted."
+        ],
+        [
+          6,
+          "Find the largest change either way",
+          "Subtract the original slope from every new slope and take absolute values. `np.argmax` returns the position of the largest change. `int` makes that position an ordinary Python integer. The result is an index, so use it to look up a store ID."
+        ]
+      ],
+      "question": "Which store changes the delivery slope most? Compare the fit with and without that store.",
+      "probe": "print(stores.store_id.iloc[influential])\nprint(np.round([beta[1], leave_slopes[influential]], 3).tolist())",
+      "why": "Leaving S081 out changes the slope from 1.619 to 1.587 points per day. This is the largest single-store change in the sample. The direction stays positive.",
+      "trap": "An influential observation can be genuine. Check its original record and report sensitivity before deciding whether exclusion is defensible.",
+      "expected": "S081\n[1.619, 1.587]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Count how much flexibility you are allowing",
+          "`range(4)` produces 0, 1, 2 and 3. Stacking those powers of delivery days gives a constant, a straight-line term, a square and a cube. With just four distinct delivery times, four coefficients can fit their four group means exactly."
+        ],
+        [
+          4,
+          "Compare the fit with a direct calculation",
+          "`np.arange(2,6)` gives the four delivery times 2 through 5. Build the same powers and multiply by the fitted coefficients. Independently, `.groupby('lead_days')` collects the observed stores for each time and `.mean()` averages the rates. `np.allclose` checks the entire list of four pairs."
+        ]
+      ],
+      "question": "How many distinct delivery times were observed, and what does the cubic reproduce at those times?",
+      "probe": "print(len(np.unique(x)), len(x))\nprint(stores.groupby('lead_days').baseline_rate.mean().round(2).tolist())",
+      "why": "The 150 stores give only four distinct values of delivery time. The fitted percentages at those values are 10.23, 11.92, 13.14 and 15.22. Individual stores still vary around their group means.",
+      "trap": "The equation also gives a number at 2.5 or 6 days. Those predictions rely on the curve you chose. No store in this sample directly supports either value.",
+      "expected": "4 150\n[10.23, 11.92, 13.14, 15.22]"
+    }
+  ]
+}

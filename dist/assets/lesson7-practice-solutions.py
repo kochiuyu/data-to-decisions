@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -474,7 +476,7 @@ def expanded_results(w,core):
         controlled=dict(value=float(-bc[1]),low=float(-bc[1]-1.96*standard),high=float(-bc[1]+1.96*standard)),subgroups=subgroups,priority_weighted=weighted)
     return out
 
-# Separate fictional incomplete-delivery trial; assignment stays the analysis group.
+# Separate 100-store trial with ten missing reports
 # 50 offered: 40 observed at 12%, 10 missing. 50 controls: all observed at 15%.
 offer_observed_mean = 12.; control_mean = 15.
 complete_case_reduction = control_mean-offer_observed_mean
@@ -484,7 +486,19 @@ offer_high = (40*12+10*100)/50
 reduction_bounds = [control_mean-offer_high,control_mean-offer_low]
 # If a documented sensitivity assumption restricts missing outcomes to 12%-20%:
 sensitivity = [control_mean-(40*12+10*m)/50 for m in [20,12]]
+# Which missing mean would leave a two-point reduction?
+minimum_gain = 2.
+missing_mean_at_threshold = ((control_mean-minimum_gain)*50 - 40*offer_observed_mean)/10
+assert np.isclose(missing_mean_at_threshold,17)
+assert np.allclose(reduction_bounds, [-14.6,5.4]) and np.allclose(sensitivity,[1.4,3.0])
+# Six reports arrive. How much room is left for the remaining four?
+remaining_limit = (10*missing_mean_at_threshold - 6*16) / 4
+def gain_after_recovery(m):
+    return control_mean - (40*offer_observed_mean + 6*16 + 4*m) / 50
+assert np.isclose(gain_after_recovery(remaining_limit), minimum_gain)
 answer = dict(complete_case_reduction=complete_case_reduction,bounds=reduction_bounds,
+              remaining_limit=remaining_limit, gains_at_18_and_19=[gain_after_recovery(m) for m in (18,19)],
+              missing_mean_at_threshold=missing_mean_at_threshold,
               sensitivity=sensitivity,observed_fraction=.8)
 
 print(json.dumps(answer, indent=2, allow_nan=False))

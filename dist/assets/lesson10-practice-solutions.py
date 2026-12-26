@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -474,15 +476,27 @@ def expanded_results(w,core):
         controlled=dict(value=float(-bc[1]),low=float(-bc[1]-1.96*standard),high=float(-bc[1]+1.96*standard)),subgroups=subgroups,priority_weighted=weighted)
     return out
 
-# Separate no-treatment scenario: selection follows a temporary baseline shock.
+# Why can a reduction appear when nobody received alerts?
 before=np.array([18.,18.,10.,10.]); after=np.array([14.,14.,14.,14.]); D=np.array([1,1,0,0])
 did=(after[D==1]-before[D==1]).mean()-(after[D==0]-before[D==0]).mean()
 assert did==-8  # apparent reduction of 8 points even though nobody receives treatment
-# A separate composition example has identical changes within every store, but an unpaired mean misleads.
-pre=np.array([20.,10.]); post=np.array([18.,8.]); observed_post=np.array([True,False])
+# What can we conclude when only store A reports again?
+pre=np.array([20.,10.]); post=np.array([18.,np.nan]); observed_post=np.isfinite(post)
 unpaired=float(post[observed_post].mean()-pre.mean())
 paired=float((post-pre)[observed_post].mean())
-# Three periods, common trend +2 per period, treatment -3 only at final date in this illustration.
+# Solve (18 + B) / 2 = 15. Neither example value is a recovered record.
+b_for_no_change = float(2*pre.mean() - post[0])
+possible_means = [(float(post[0])+b)/2 for b in (8,16)]
+assert possible_means[0] < pre.mean() < possible_means[1]
+# How much of the week 4 reduction could staffing explain?
+rates = np.array([[18.,17.,16.,12.], [12.,11.,10.,9.]])
+gap = rates[0] - rates[1]
+placebo = gap[2] - gap[:2].mean()
+rollout_gain = gap[:3].mean() - gap[3]
+after_staffing = rollout_gain - 1
+# Separate regression check. Can the model recover a known three-point reduction?
+# Four stores start at different rates. All would rise by two points each period.
+# Only the first two receive alerts in the last period.
 period=np.tile([0,1,2],4); store=np.repeat(np.arange(4),3); treated=np.repeat(D,3)
 y=np.repeat([10.,12.,14.,16.],3)+2*period-3*treated*(period==2)
 design=np.column_stack([np.ones(12),pd.get_dummies(store,drop_first=True,dtype=float),
@@ -490,6 +504,8 @@ design=np.column_stack([np.ones(12),pd.get_dummies(store,drop_first=True,dtype=f
 coef=np.linalg.lstsq(design,y,rcond=None)[0]
 assert np.isclose(coef[-1],-3)
 answer=dict(false_reduction=-float(did),unpaired_change=unpaired,paired_change=paired,
+            b_for_no_change=b_for_no_change,possible_means=possible_means,
+            placebo=float(placebo),rollout_gain=float(rollout_gain),after_staffing=float(after_staffing),
             fixed_effect=float(coef[-1]))
 
 print(json.dumps(answer, indent=2, allow_nan=False))

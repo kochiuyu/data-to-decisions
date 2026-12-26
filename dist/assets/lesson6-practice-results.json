@@ -1,10 +1,16 @@
 {
+  "winner": "Linear regression",
   "metrics": [
     {
       "rule": "model",
       "rmse": 2.962798506063306,
       "reviewed": 15,
-      "burden": 352.0,
+      "weekly_stockouts": [
+        110,
+        115,
+        127
+      ],
+      "burden": 352,
       "mean_rate": 16.761904761904763,
       "share": 0.0484714954557973
     },
@@ -12,7 +18,12 @@
       "rule": "lag_only",
       "rmse": 4.162923488702274,
       "reviewed": 15,
-      "burden": 305.0,
+      "weekly_stockouts": [
+        100,
+        110,
+        95
+      ],
+      "burden": 305,
       "mean_rate": 14.52380952380952,
       "share": 0.04199944918755164
     }
@@ -30,5 +41,6 @@
       "variance": 0.10722078117590901,
       "expected_loss": 1.1072210908397917
     }
-  ]
+  ],
+  "all_stockouts": 7262
 }

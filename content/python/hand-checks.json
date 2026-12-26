@@ -1,0 +1,707 @@
+[
+  {
+    "n": 1,
+    "step": 4,
+    "line": 3,
+    "title": "See how four reports become two rows",
+    "prompt": "Look for S001 in week 2. Can you move that count into the right box without doing any arithmetic?",
+    "before": "Start with two measurements per report. The labels `store_id` and `week` tell Python which report it is looking at.",
+    "tables": [
+      {
+        "caption": "Before · one row per store-week",
+        "rows": [
+          [
+            "Shop",
+            "Week",
+            "Empty",
+            "At risk"
+          ],
+          [
+            "S001",
+            "1",
+            "18",
+            "140"
+          ],
+          [
+            "S001",
+            "2",
+            "9",
+            "140"
+          ],
+          [
+            "S002",
+            "1",
+            "12",
+            "140"
+          ],
+          [
+            "S002",
+            "2",
+            "9",
+            "140"
+          ]
+        ],
+        "after": "Each number is in product-days. `set_index` puts the two labels on the left. `unstack('week')` moves the week label to the top. Each measurement now has a column for each week."
+      },
+      {
+        "caption": "After · one row per store",
+        "rows": [
+          [
+            "Shop",
+            "Empty 1",
+            "Empty 2",
+            "At risk 1",
+            "At risk 2"
+          ],
+          [
+            "S001",
+            "18",
+            "9",
+            "140",
+            "140"
+          ],
+          [
+            "S002",
+            "12",
+            "9",
+            "140",
+            "140"
+          ]
+        ],
+        "after": "The 9 is now in row S001 and column (stockout_days, 2). The right-hand 140 in that row is its denominator. The table has two rows and four data columns. The label on the left is the index."
+      }
+    ],
+    "ask": "Could a fifth report for S001 in week 2 fit here?",
+    "answer": "It would compete for the same two boxes. The reshape needs one record per store-week. Check for duplicates before deciding which record to keep."
+  },
+  {
+    "n": 2,
+    "step": 1,
+    "line": 4,
+    "title": "Unpack the loop in the visits calculation",
+    "prompt": "Fix the limit at 10%. Which of these four stores with longer delivery times will Python count?",
+    "before": "Zoom in on the first four long-lead stores. The comparison `rates > limit` asks one yes/no question for each store. A true answer contributes 1 when you add the answers. A false one contributes 0.",
+    "tables": [
+      {
+        "caption": "A small part of the long-lead group",
+        "rows": [
+          [
+            "Store",
+            "Rate",
+            "Above 10%?",
+            "Adds"
+          ],
+          [
+            "S001",
+            "9.20%",
+            "False",
+            "0"
+          ],
+          [
+            "S004",
+            "14.64%",
+            "True",
+            "1"
+          ],
+          [
+            "S005",
+            "14.02%",
+            "True",
+            "1"
+          ],
+          [
+            "S006",
+            "15.54%",
+            "True",
+            "1"
+          ]
+        ],
+        "after": "The first four contribute 3. In the full group, Python counts 78 of 79. `lambda` defines a small function here. It takes the rates for one group as input and returns that group’s count."
+      },
+      {
+        "caption": "The resulting table of counts",
+        "rows": [
+          [
+            "Wait",
+            "10%",
+            "12%",
+            "15%"
+          ],
+          [
+            "4–5 days",
+            "78",
+            "66",
+            "28"
+          ],
+          [
+            "2–3 days",
+            "52",
+            "22",
+            "1"
+          ]
+        ],
+        "after": "The loop runs the same counting rule with 10, then 12, then 15. Each limit becomes the heading of a new column. `visits[10]` picks the column headed 10."
+      }
+    ],
+    "ask": "Does a rate of exactly 10% add one?",
+    "answer": "No. The operator `>` excludes equality. A policy to visit stores at or above the limit would use `>=`. Make that choice before calculating the workload."
+  },
+  {
+    "n": 3,
+    "step": 4,
+    "line": 4,
+    "title": "Follow a paired difference into the test",
+    "prompt": "The audit team and the system both measured the same 30 stores in week 16. Why does the calculation divide by the square root of 30?",
+    "before": "Subtract the two percentages at each store before combining stores. These first three rows illustrate the operation. Rates below are rounded for reading.",
+    "tables": [
+      {
+        "caption": "Three of the 30 matched readings",
+        "rows": [
+          [
+            "Store",
+            "Audit",
+            "System",
+            "Gap in points"
+          ],
+          [
+            "S030",
+            "15.00%",
+            "17.14%",
+            "−2.14"
+          ],
+          [
+            "S149",
+            "10.00%",
+            "10.71%",
+            "−0.71"
+          ],
+          [
+            "S079",
+            "18.57%",
+            "9.29%",
+            "+9.29"
+          ]
+        ],
+        "after": "The third gap comes from 26 − 13 = 13 product-days out of 140. That is 9.2857 points. Subtracting the two rounded labels would give 9.28 instead. Keep the unrounded data."
+      },
+      {
+        "caption": "Use all 30 differences",
+        "rows": [
+          [
+            "Quantity",
+            "Calculation",
+            "Result"
+          ],
+          [
+            "Mean gap",
+            "Sum ÷ 30",
+            "0.262"
+          ],
+          [
+            "Spread",
+            "Sample SD",
+            "3.273"
+          ],
+          [
+            "SE",
+            "3.273 ÷ √30",
+            "0.598"
+          ],
+          [
+            "t",
+            "0.262 ÷ 0.598",
+            "0.438"
+          ]
+        ],
+        "after": "The sample standard deviation (SD) describes differences between stores. The standard error (SE) describes how much the sample mean would vary across independent samples. The mean is less than half a standard error from zero."
+      }
+    ],
+    "ask": "Why multiply the tail probability by two?",
+    "answer": "The question asks whether either method reads higher on average. With 29 degrees of freedom, `t.sf` gives about 0.332 above +0.438. Symmetry gives the same below −0.438, so p ≈ 0.664. This is weak evidence of a mean shift. It does not establish agreement for an individual store."
+  },
+  {
+    "n": 4,
+    "step": 1,
+    "line": 5,
+    "title": "Do one row of X @ beta by hand",
+    "prompt": "Why can two stores receive the same prediction but errors with different signs?",
+    "before": "The operator `@` multiplies matching entries and adds the products. For the first row, `[1, 4]`, the 1 includes the intercept once. The 4 includes four days of slope. The fitted rate is 1 × 6.95803 + 4 × 1.61872 ≈ 13.43%.",
+    "tables": [
+      {
+        "caption": "Same line for all three stores",
+        "rows": [
+          [
+            "Store",
+            "Days",
+            "Actual",
+            "Fitted",
+            "Gap"
+          ],
+          [
+            "S001",
+            "4",
+            "9.20%",
+            "13.43%",
+            "−4.24"
+          ],
+          [
+            "S002",
+            "3",
+            "9.02%",
+            "11.81%",
+            "−2.80"
+          ],
+          [
+            "S003",
+            "3",
+            "14.20%",
+            "11.81%",
+            "+2.38"
+          ]
+        ],
+        "after": "The gap in points is actual minus fitted, using unrounded values. For S001, 9.1964 − 13.4329 ≈ −4.24. A negative gap puts the observation below the line. Repeating this operation down the table gives the vector `residual`."
+      }
+    ],
+    "ask": "Which two stores help explain why a fitted value is only an estimate?",
+    "answer": "S002 and S003 both wait three days. This model uses only delivery days, so both receive 11.81%. They differ in what actually happened. Comparing the errors can help you decide what other factors to investigate."
+  },
+  {
+    "n": 5,
+    "step": 1,
+    "line": 6,
+    "title": "See why the city slope uses two coefficients",
+    "prompt": "Move delivery time from three to four days. Which entries of each input row change?",
+    "before": "Use two hypothetical stores with demand 100 and promotion share 0.20. Both have a 1 for the intercept and a 0 for demand minus 100. The table keeps the three inputs that distinguish the comparisons and the forecast made by the fitted model.",
+    "tables": [
+      {
+        "caption": "Days × city is the product column",
+        "rows": [
+          [
+            "Store",
+            "Days",
+            "City",
+            "Product",
+            "Fitted"
+          ],
+          [
+            "Outside",
+            "3",
+            "0",
+            "0",
+            "10.518%"
+          ],
+          [
+            "Outside",
+            "4",
+            "0",
+            "0",
+            "12.049%"
+          ],
+          [
+            "City",
+            "3",
+            "1",
+            "3",
+            "12.200%"
+          ],
+          [
+            "City",
+            "4",
+            "1",
+            "4",
+            "13.959%"
+          ]
+        ],
+        "after": "Outside the city only the days column rises. The forecast rises by 1.531 points. In the city the product also rises by one. Add the interaction coefficient 0.228 to get 1.759 points."
+      }
+    ],
+    "ask": "Why leave the coefficient on the city indicator out of this change?",
+    "answer": "The indicator is 1 on both city rows. Subtracting one forecast from the other cancels its contribution. The product goes from 3 to 4, so its contribution survives. The city indicator still matters when comparing a city store to one outside."
+  },
+  {
+    "n": 6,
+    "step": 3,
+    "line": 12,
+    "title": "Follow a missing value into next week’s forecast",
+    "prompt": "A forecast is missing for S001 in the week 8 demonstration. Should its standardised demand be exactly zero after we fill the gap?",
+    "before": "The example deliberately blanks out entries on a copy. Save a flag while the gap is still visible. The earlier training rows give a median demand forecast of 106.835. Use it in place of `NaN`, Python’s marker here for a missing number.",
+    "tables": [
+      {
+        "caption": "Validation rows in week 8",
+        "rows": [
+          [
+            "Store",
+            "Input",
+            "Flag",
+            "Filled",
+            "z"
+          ],
+          [
+            "S001",
+            "NaN",
+            "1",
+            "106.835",
+            "−0.030"
+          ],
+          [
+            "S002",
+            "92.706",
+            "0",
+            "92.706",
+            "−1.287"
+          ],
+          [
+            "S003",
+            "107.816",
+            "0",
+            "107.816",
+            "+0.057"
+          ]
+        ],
+        "after": "Use the filled training data to find a mean of 107.173 and a standard deviation of 11.244. For S001 the calculation is (106.835 − 107.173) ÷ 11.244 ≈ −0.030. The median lies slightly below the mean. Zero on this scale means the training mean."
+      }
+    ],
+    "ask": "What would be lost by making the flag after filling?",
+    "answer": "All three values would look observed. Keeping the flag allows a later model to distinguish a genuine 106.835 from a replacement. The training statistics stay fixed when later records arrive, so the scale is available at forecast time."
+  },
+  {
+    "n": 7,
+    "step": 2,
+    "line": 6,
+    "title": "Replay one draw in the lottery",
+    "prompt": "The first draw offers the service to positions 0 and 1. Python counts positions from zero. Which values will `np.where` keep?",
+    "before": "Each row has two potential outcomes in this imaginary example. `assigned` gives one true or false value per row. `np.where(assigned, y1, y0)` takes the offer value where the flag is true and the no-offer value elsewhere.",
+    "tables": [
+      {
+        "caption": "Draw (0, 1) · select one outcome per row",
+        "rows": [
+          [
+            "Index",
+            "Offer?",
+            "y1",
+            "y0",
+            "Seen"
+          ],
+          [
+            "0",
+            "True",
+            "4",
+            "5",
+            "4"
+          ],
+          [
+            "1",
+            "True",
+            "6",
+            "6",
+            "6"
+          ],
+          [
+            "2",
+            "False",
+            "8",
+            "7",
+            "7"
+          ],
+          [
+            "3",
+            "False",
+            "7",
+            "8",
+            "8"
+          ]
+        ],
+        "after": "The mask `assigned` selects 4 and 6, averaging 5. Its reverse `~assigned` selects 7 and 8, averaging 7.5. Store the offer-minus-control difference 5 − 7.5 = −2.5. A decrease has a negative sign here."
+      }
+    ],
+    "ask": "Would the opposite draw give +2.5?",
+    "answer": "No. Giving the offer to positions 2 and 3 reveals 8 and 7 under the offer and 5 and 6 without it. The new difference is 7.5 − 5.5 = +2. Changing the draw changes which potential outcomes we see. The mean across all six draws is −0.25."
+  },
+  {
+    "n": 8,
+    "step": 4,
+    "line": 7,
+    "title": "Trace the search with and without R",
+    "prompt": "Suppose the arrows are B → A ← C and A → R. B and C are separate inputs to A. Can knowing a later result R open a path between B and C?",
+    "before": "Follow the fourth and fifth tests in `l8_queries`. Start with B, C and any variable held fixed. Work backwards to include their ancestors. The search then joins parents of retained children and ignores arrow directions.",
+    "tables": [
+      {
+        "caption": "Two runs of the same search",
+        "rows": [
+          [
+            "Operation",
+            "Nothing fixed",
+            "R fixed"
+          ],
+          [
+            "Start",
+            "B, C",
+            "B, C, R"
+          ],
+          [
+            "Add ancestors",
+            "None",
+            "A"
+          ],
+          [
+            "Keep A?",
+            "No",
+            "Yes"
+          ],
+          [
+            "Join B and C?",
+            "No",
+            "Yes"
+          ],
+          [
+            "Skip",
+            "Nothing",
+            "R"
+          ],
+          [
+            "Reach C from B?",
+            "No",
+            "Yes"
+          ],
+          [
+            "Separated?",
+            "True",
+            "False"
+          ]
+        ],
+        "after": "With no R in the starting set, A drops out because it is downstream of both endpoints. With R fixed, A is retained as its parent. B and C share that child, so a link joins them in the search graph. Removing R at the end leaves this link intact."
+      }
+    ],
+    "ask": "Does `False` mean B causes C?",
+    "answer": "No. The function returns `b not in reached`. False means a route survived. The extra link helps Python search for a route. It carries no causal direction. Under the assumed graph, conditioning on the descendant of a common result can create an association."
+  },
+  {
+    "n": 9,
+    "step": 1,
+    "line": 5,
+    "title": "Watch S051 move from eight rows to one",
+    "prompt": "There are 400 reports. Why does one store contribute only one value to the matching table?",
+    "before": "For S051, the adoption label `offer` stays at 0 in weeks 17 through 24. Picture `groupby` placing reports with the same store and label in one pile. Placing them together has done no arithmetic yet.",
+    "tables": [
+      {
+        "caption": "One group · S051, no adoption",
+        "rows": [
+          [
+            "Week",
+            "Empty",
+            "At risk",
+            "Rate"
+          ],
+          [
+            "17",
+            "19",
+            "140",
+            "13.57%"
+          ],
+          [
+            "18",
+            "20",
+            "140",
+            "14.29%"
+          ],
+          [
+            "19",
+            "16",
+            "140",
+            "11.43%"
+          ],
+          [
+            "20",
+            "24",
+            "140",
+            "17.14%"
+          ],
+          [
+            "21",
+            "15",
+            "140",
+            "10.71%"
+          ],
+          [
+            "22",
+            "15",
+            "140",
+            "10.71%"
+          ],
+          [
+            "23",
+            "16",
+            "140",
+            "11.43%"
+          ],
+          [
+            "24",
+            "17",
+            "140",
+            "12.14%"
+          ]
+        ],
+        "after": "The two counts use product-days. `.stockout_rate` selects the percentages. `.mean()` adds the eight unrounded rates and divides by eight. Equal exposures let you check this another way. Divide 142 empty product-days by 1,120 at risk to get 12.68%."
+      },
+      {
+        "caption": "What changes along the chain?",
+        "rows": [
+          [
+            "Expression",
+            "Rows",
+            "Where is the ID?"
+          ],
+          [
+            "l9_post",
+            "400",
+            "Column"
+          ],
+          [
+            "After mean",
+            "50",
+            "Index with offer"
+          ],
+          [
+            "After reset_index",
+            "50",
+            "Column again"
+          ],
+          [
+            "After merge",
+            "50",
+            "Key for one profile"
+          ]
+        ],
+        "after": "An index labels rows. After the mean, Python uses (S051, 0) as a two-part label for one number. `.reset_index()` brings both labels back as columns. Now S051, 0 and 12.68 form one row. The later join adds three starting characteristics without adding stores."
+      }
+    ],
+    "ask": "What if one week had only 70 product-days at risk?",
+    "answer": "An unweighted mean would still give each week one eighth of the weight. To describe a randomly selected product-day, divide the sum of empty product-days by the sum at risk. The choice depends on whether the question is about a week or a product-day."
+  },
+  {
+    "n": 9,
+    "step": 3,
+    "line": 4,
+    "title": "Unpack one cell of the distance matrix",
+    "prompt": "For adopter S053 and comparison store S052, what does the entry in row 0, column 1 measure?",
+    "before": "Use only information available before adoption. Compare the same characteristic in the two stores. Divide its difference by its spread across all 50 stores, then square the result. A day and a percentage point now have comparable scales.",
+    "tables": [
+      {
+        "caption": "S053 minus S052 · rounded values",
+        "rows": [
+          [
+            "Input",
+            "Gap",
+            "Spread",
+            "Scaled",
+            "Squared"
+          ],
+          [
+            "Days",
+            "1",
+            "1.020",
+            "0.980",
+            "0.961"
+          ],
+          [
+            "City",
+            "0",
+            "0.496",
+            "0",
+            "0"
+          ],
+          [
+            "Rate",
+            "3.661",
+            "2.458",
+            "1.489",
+            "2.218"
+          ]
+        ],
+        "after": "The rate is the baseline percentage. Both stores are in the city. The delivery times are 5 and 4 days and the starting rates are 17.50% and 13.84%. With full precision the three squared terms sum to 3.1796. This is one cell of the 26 × 24 table."
+      },
+      {
+        "caption": "Read the array dimensions left to right",
+        "rows": [
+          [
+            "Action",
+            "Shape",
+            "Last dimension"
+          ],
+          [
+            "Add an axis to adopters",
+            "26 × 1 × 3",
+            "Inputs"
+          ],
+          [
+            "Add an axis to controls",
+            "1 × 24 × 3",
+            "Inputs"
+          ],
+          [
+            "Subtract",
+            "26 × 24 × 3",
+            "Gaps"
+          ],
+          [
+            "Sum squares",
+            "26 × 24",
+            "Controls"
+          ]
+        ],
+        "after": "The extra dimensions of size 1 let NumPy reuse each row opposite every row in the other table. This is broadcasting. Dimension numbers start at 0. Summing along dimension 2 removes the three input terms, leaving one distance per pair."
+      }
+    ],
+    "ask": "How does Python decide that S052 is closest?",
+    "answer": "Compare the 24 entries for S053. S052 has squared distance 3.1796. The next closest, S093, has 3.2892. `argmin(axis=1)` returns column position 1, the second control. `l9_ct.index[1]` maps it back to the original index. The store ID lives in its own column."
+  },
+  {
+    "n": 10,
+    "step": 3,
+    "line": 8,
+    "title": "Turn four rows of switches into four means",
+    "prompt": "Which row is the only one that uses the estimated rollout effect?",
+    "before": "Read the four positions as constant, rollout group, after, and rollout group × after. A 1 includes that coefficient and a 0 leaves it out. Read the first row as “start from the comparison group before the rollout”.",
+    "tables": [
+      {
+        "caption": "One row per group and period",
+        "rows": [
+          [
+            "Group",
+            "Period",
+            "Switches",
+            "Mean"
+          ],
+          [
+            "Other",
+            "Before",
+            "1 0 0 0",
+            "10.357%"
+          ],
+          [
+            "Rollout",
+            "Before",
+            "1 1 0 0",
+            "13.732%"
+          ],
+          [
+            "Other",
+            "After",
+            "1 0 1 0",
+            "11.596%"
+          ],
+          [
+            "Rollout",
+            "After",
+            "1 1 1 1",
+            "10.386%"
+          ]
+        ],
+        "after": "For the last row, start with 10.357%, add the starting difference of 3.375 points, add the comparison increase of 1.239 and then add the interaction of −4.586. Using the unrounded coefficients throughout gives 10.386%."
+      }
+    ],
+    "ask": "What forecast would switching only the final 1 to 0 produce?",
+    "answer": "That hypothetical row removes the extra change for the rollout group. It predicts about 14.971%, the starting 13.732% plus 1.239 points. Interpreting this as the outcome without alerts requires parallel trends and no separate shock affecting rollout stores. The estimated reduction is 4.586 points, the negative of the interaction."
+  }
+]
+

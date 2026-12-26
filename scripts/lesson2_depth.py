@@ -42,11 +42,11 @@ def histogram_pair(y):
         body+=text(left,24,f'Bin width: {width} points',16)
         for tick in [0,20,40,60]:
             yy=250-3.2*tick
-            body+=f'<line x1="{left}" x2="{left+280}" y1="{yy}" y2="{yy}" stroke="#d5ddd4"/>'+text(left-5,yy+4,tick,12,'end')
+            body+=f'<line x1="{left}" x2="{left+280}" y1="{yy}" y2="{yy}" stroke="#d5ddd4"/>'+text(left-10,yy+4,tick,12,'end')
         for lo,share in zip(edges[:-1],shares):
             xx=left+(lo-4)*14; hh=share*3.2
             body+=f'<rect x="{xx+1}" y="{250-hh}" width="{width*14-2}" height="{hh}" fill="#276451"/>'
-        for tick in [4,8,12,16,20,24]:body+=text(left+(tick-4)*14,273,tick,12,'middle')
+        for tick in [4,8,12,16,20,24]:body+=text(left+(tick-4)*14,278,tick,12,'middle')
     body+=text(55,50,'Stores (%)',13)+text(405,50,'Stores (%)',13)+text(360,316,'Baseline stockout rate (%)',15,'middle')
     return figure('Both bin widths locate the same central concentration',body,'The same 150 stores, common 4–24% horizontal range and 0–60% vertical scale. Each bar is a within-bin share.')
 
@@ -68,7 +68,9 @@ def composition(s):
     body=''; colors=['#276451','#97b9a3','#b65b32']
     for j,(name,g) in enumerate(s.groupby('risk_group')):
         counts=[int((g.baseline_rate<=10).sum()),int(((g.baseline_rate>10)&(g.baseline_rate<=15)).sum()),int((g.baseline_rate>15).sum())]
-        xx=170;yy=65+90*j;body+=text(5,yy+16,name)+text(5,yy+36,f'n = {len(g)}')
+        xx=170;yy=65+90*j
+        label=name.replace(' lead (',' · ').replace(')','')
+        body+=text(5,yy+13,label)+text(5,yy+39,f'n = {len(g)}')
         for count,color in zip(counts,colors):
             share=100*count/len(g);ww=share*5
             body+=f'<rect x="{xx}" y="{yy}" width="{ww}" height="48" fill="{color}"/>'+text(xx+ww/2,yy+72,f'{share:.1f}%',12,'middle');xx+=ww

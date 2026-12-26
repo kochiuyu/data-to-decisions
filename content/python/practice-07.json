@@ -1,0 +1,96 @@
+{
+  "starter": [
+    "`n_offered` counts everyone assigned the offer. `n_observed` counts those whose outcomes came back. The difference is a count of missing reports. Participation and reporting are separate questions.",
+    "A weighted mean multiplies each group’s mean by its size before adding. For example, two scores averaging 10 and three averaging 20 have combined mean `(2*10 + 3*20)/5`.",
+    "Choose a name such as `m` for the missing mean. Trace what happens to the overall offered rate and then to the reduction when you increase `m`."
+  ],
+  "steps": [
+    {
+      "title": "Who enters the first comparison?",
+      "lines": [
+        [
+          3,
+          "Use percentages consistently",
+          "`12.` is Python’s short way of writing 12.0. It stands for 12% on a 0 to 100 scale. The 12 is an average of 40 reports. The 15 is an average of 50."
+        ],
+        [
+          4,
+          "Keep the direction clear",
+          "Comparison minus offered is positive when the offered stores have fewer stockouts. The calculation uses only reports in hand and says nothing about the ten outcomes that are still missing."
+        ]
+      ],
+      "probe": "print(complete_case_reduction, 40 / 50)",
+      "why": "The observed comparison gives a three-point reduction. Only 80% of offered outcomes are observed. A precise calculation on that subset can still describe the wrong population.",
+      "expected": "3.0 0.8"
+    },
+    {
+      "title": "Can the missing outcomes reverse the sign?",
+      "lines": [
+        [
+          3,
+          "Give every assigned store a place",
+          "The 40 reported rates sum to 40 × 12. Add the ten missing values at their smallest possible mean, then at their largest. Both calculations use all 50 offered stores in the denominator."
+        ],
+        [
+          4,
+          "Reverse the order of the bounds",
+          "Subtracting the largest offered mean gives the smallest possible reduction. Putting that result first orders the reduction interval from low to high."
+        ]
+      ],
+      "probe": "print(offer_low, offer_high)\nprint(np.round(reduction_bounds, 1).tolist())",
+      "why": "The possible offered means run from 9.6% to 29.6%. Subtract them from 15%. A reduction of −14.6 points means an increase in stockouts of 14.6 points.",
+      "expected": "9.6 29.6\n[-14.6, 5.4]"
+    },
+    {
+      "title": "What assumption would put the offer over the threshold?",
+      "lines": [
+        [
+          2,
+          "Test a narrower range",
+          "The list comprehension substitutes 20 and 12 for the missing mean in that order. For each one it recomputes the entire comparison. These are assumptions about the lost reports."
+        ],
+        [
+          5,
+          "Solve backwards from the target",
+          "A two-point reduction requires an offered mean of at most 13%. Multiply by 50 to obtain the permitted sum, subtract the 40 known contributions, and divide what remains among ten stores."
+        ],
+        [
+          7,
+          "Check the threshold and both intervals",
+          "`isclose` compares one boundary and `allclose` checks each pair of endpoints. Both tolerate tiny numerical rounding errors. They check the arithmetic under the assumptions."
+        ]
+      ],
+      "probe": "print(np.round(sensitivity, 2).tolist(), missing_mean_at_threshold)",
+      "why": "The narrower reduction range is 1.4 to 3.0 points, which still crosses 2. The missing mean must be at most 17% for the reduction to reach the target.",
+      "expected": "[1.4, 3.0] 17.0"
+    },
+    {
+      "title": "What do six recovered reports change?",
+      "lines": [
+        [
+          2,
+          "Allocate the remaining allowance",
+          "The ten reports can contribute a total of at most 10 × 17. Six have used 6 × 16 of that total. Divide what is left by four."
+        ],
+        [
+          4,
+          "Turn the comparison into a reusable function",
+          "`def` names a calculation. Each call supplies the remaining four stores’ mean as `m`. The indented `return` hands back the reduction using 40 original, six recovered and four hypothetical rates."
+        ],
+        [
+          5,
+          "Test equality at the boundary",
+          "Passing the exact boundary into the function must recover the required gain. If this fails, check each count and the order of subtraction."
+        ],
+        [
+          9,
+          "Test both sides before rounding",
+          "The list evaluates the function at 18 and 19. The final fraction 0.8 describes the initial 40 reports out of 50, before any reports came back."
+        ]
+      ],
+      "probe": "print(remaining_limit, [round(gain_after_recovery(m), 2) for m in (18, 18.5, 19)])",
+      "why": "The largest qualifying mean is 18.5%. Reductions of 2.04 and 1.96 fall on opposite sides of the threshold even though both would display as 2.0 to one decimal place.",
+      "expected": "18.5 [2.04, 2.0, 1.96]"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+[
+  [
+    "Counting shortages",
+    "A count needs a denominator",
+    "Two shops checked a milk shelf for different numbers of days. Follow the count and the number of checks together. Across the chain the unit changes. Twenty products observed for seven days give 140 product-days at risk per store-week.",
+    "Why can a sensible percentage hide a bad join?",
+    "A store can have several profiles over time. Matching reports and profiles by store name alone can count the very same report repeatedly. Follow one week before looking at the chain total."
+  ],
+  [
+    "Conditional probability",
+    "Which deliveries belong in the denominator?",
+    "Start with the same four cases, then ask which deliveries qualified for the question. The starting group changes the answer even when the count of cases stays fixed.",
+    "Would the same average lead to the same visit list?",
+    "Now look at small groups of stores. The manager flags each store above a threshold. Each dot stands for a store, so look at where the dots sit before using the average."
+  ],
+  [
+    "Sampling and uncertainty",
+    "What does a bigger sample buy?",
+    "Imagine planning an audit with the same spread and level of confidence. The estimate stays fixed in this illustration so you can focus on what happens to the range.",
+    "Which measurements belong together?",
+    "In the chain audit, the system and a person each recorded a rate for the same store. Subtracting the two readings inside each store removes the differences in level between stores from this comparison."
+  ],
+  [
+    "Reading a regression line",
+    "Which direction is the error?",
+    "Trace the prediction for a three-day delivery. The vertical gap tells you both how much the line missed by and whether the predicted rate was too high or too low.",
+    "Should another day always count the same?",
+    "A straight line in days assumes a fixed rise for each extra day. A model using the logarithm of days can instead give the same predicted change for the same proportional increase in the wait."
+  ],
+  [
+    "Interactions",
+    "Can two groups have different slopes?",
+    "The short example deliberately starts the two lines together. Compare movements along the lines from the same delivery time. In the fitted case the starting levels can differ too.",
+    "What does a slope mean after adjustment?",
+    "Take a store that waits longer than expected, given the other predictors. Does it also run out more often than expected? Use the same set of other predictors for both comparisons."
+  ],
+  [
+    "Choosing a forecast",
+    "Who gets the scarce review slots?",
+    "In the larger case, the retailer can review five of 150 stores per week. A store may qualify again the following week. Compare the shortages on the two historical lists with the same number of slots. Each slot covers 20 products over seven days.",
+    "What information did the analyst have at the time?",
+    "A forecast is only a fair test if it uses information available when the list was made. This includes the value used to fill a missing input. The lab removes two entries for the same store from a copy of the later records."
+  ],
+  [
+    "Randomised offers",
+    "Whom did the lottery select?",
+    "Start by comparing everyone who received an offer with everyone who did not. Managers make their own decisions about taking it up. A comparison of users alone can also reflect those decisions.",
+    "Can a useful average hide harm?",
+    "Suppose we could see the result both ways for every store. The next example uses invented values to reveal what an average loses. In a real trial we see only one of the two outcomes for each store."
+  ],
+  [
+    "Causal diagrams",
+    "Which differences came first?",
+    "Trace a common cause of adoption and shortages, then follow an order placed after adoption. Blocking a route through the order can remove part of the very effect we want to measure.",
+    "Will adding a control help?",
+    "Here the computer creates data under different stories, so we know the answer in advance. Compare each estimate with a reduction of three units. The invitation to use alerts and later pressure can both influence a decision to escalate."
+  ],
+  [
+    "Matching stores",
+    "How much weight does each store receive?",
+    "Give each adopter a comparison. The same store without alerts, called a control, may be used twice. Count its weight in the average, then count the distinct reports you actually have.",
+    "Did the comparison become fairer?",
+    "In the larger example, matching on the estimated chance of adoption retains 19 of the 26 adopters. Compare starting characteristics after matching. A gap farther from zero is a warning even when another gap shrinks."
+  ],
+  [
+    "Changes over time",
+    "What would have happened without alerts?",
+    "Carry the comparison group’s change over to the alert stores. This estimates the unobserved path only if the groups would have followed parallel trends. Separate the actual fall from the additional fall.",
+    "How much room is there for another explanation?",
+    "The larger rollout case estimates a reduction of about 4.586 percentage points. Each point is worth 8.40 currency units per store-week. Alerts cost 20. Explore what happens to the decision if a staffing change helped the rollout stores too."
+  ]
+]
+

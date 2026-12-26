@@ -47,7 +47,11 @@ def chart(title,x,y,xlabel,lines=(),marks=(),desc='',ylim=None,residual=None):
     for xx,yy in zip(x,y):body+=f'<circle cx="{sx(xx):.2f}" cy="{sy(yy):.2f}" r="2.7" fill="#677c73" opacity=".5"/>'
     for xx,yy,color,dash in lines:body+=path(xx,yy,sx,sy,color,dash)
     for xx,yy,label,col in marks:
-        body+=f'<circle cx="{sx(xx):.2f}" cy="{sy(yy):.2f}" r="5" fill="{col}"/>'+text(sx(xx)+8,sy(yy)-9,label,13)
+        body+=f'<circle cx="{sx(xx):.2f}" cy="{sy(yy):.2f}" r="5" fill="{col}"/>'
+        if label.startswith('n='):
+            body+=text(sx(xx),46,label,16,'middle')
+        else:
+            body+=text(sx(xx)-10,sy(yy)-12,label,16,'end')
     if residual:
         xx,actual,fitted=residual
         body+=f'<line x1="{sx(xx):.2f}" x2="{sx(xx):.2f}" y1="{sy(actual):.2f}" y2="{sy(fitted):.2f}" stroke="#b65b32" stroke-width="4"/>'

@@ -9,7 +9,7 @@
   "cost_per_stockout_day": 6,
   "weekly_alert_fee": 12,
   "weekly_extra_holding_cost": 8,
-  "cost_definition": "6 × stockout product-days + 20 when alerts are offered",
+  "cost_definition": "6 CU per stockout product-day plus 20 CU per store-week when alerts are active",
   "cost_status": "Management accounting scenario; no claim about recovered sales",
   "decision": "Reduce stockouts profitably; decide where to expand alerts",
   "releases": [

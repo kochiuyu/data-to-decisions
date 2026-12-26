@@ -1,0 +1,450 @@
+[
+  {
+    "n": 1,
+    "title": "Who is still eligible?",
+    "cols": [
+      "Minimum",
+      "Eligible",
+      "Lowest rate"
+    ],
+    "scale": [
+      0,
+      6
+    ],
+    "note": "Count the stores still in the analysis, out of six. Read the last column as the smallest rate among those stores.",
+    "ask": "Can the lowest reported rate rise without a single new shortage?",
+    "answer": "Yes. Tightening the reporting rule from two weeks to six removes S002. The new minimum belongs to S005. Neither store’s recorded history changed.",
+    "lines": [
+      [
+        1,
+        "Set a reporting rule",
+        "Give `required` the smallest number of observed weeks a store must have. It is a count of weeks, so a rule of 2 admits a store with exactly two reports."
+      ],
+      [
+        2,
+        "Apply the same rule to every row",
+        "`summary` has one row per store. The comparison creates one True or False value for each. `.loc[...]` retains rows marked True, including stores on the boundary because `>=` allows equality."
+      ],
+      [
+        3,
+        "Rank the retained stores",
+        "`sort_values(\"rate\")` sorts by the column named `rate`, smallest first by default. The store names stay attached to their rows. An earlier setting has not overwritten `summary`."
+      ],
+      [
+        4,
+        "Count stores, not weeks",
+        "`len(ordered)` counts rows. Because each row now represents one store, this is the number eligible for comparison."
+      ],
+      [
+        5,
+        "Take the first label",
+        "`.index` holds store identifiers here. The slice `[:1]` stops before position 1, so it keeps at most position 0. An empty result prints as `[]`, avoiding a request for a missing first store."
+      ],
+      [
+        6,
+        "Read the corresponding rate",
+        "`.head(1)` takes the first value of the rate column in that same order. `.round(2)` changes the displayed precision and `.tolist()` gives the brackets you see around the result."
+      ]
+    ]
+  },
+  {
+    "n": 2,
+    "title": "How many stores would we flag?",
+    "cols": [
+      "Limit",
+      "Flagged",
+      "Long / short"
+    ],
+    "scale": [
+      0,
+      150
+    ],
+    "note": "The bar counts flagged stores out of 150. The last column splits that count by usual delivery time, long waits first.",
+    "ask": "Why does the list shrink by 42 stores when the limit rises from 10% to 12%?",
+    "answer": "Among long-wait stores the count falls by 12. Among short-wait stores it falls by 30. Those 42 rates exceed 10% and are at most 12%. Only the rule changed.",
+    "lines": [
+      [
+        1,
+        "Choose one of the available limits",
+        "The earlier cell created three columns with numerical labels, `10`, `12` and `15`. Use a number here. A string such as `\"10\"` would ask for a different label."
+      ],
+      [
+        2,
+        "Read one column",
+        "`visits[limit]` returns the two group counts at the chosen limit. The comparison in the previous step used `>`, so a store exactly on the limit is absent from the count."
+      ],
+      [
+        3,
+        "Keep the group order in mind",
+        "`.tolist()` prints the counts without labels. The long-wait count comes first and the short-wait count second. Use `print(flagged)` to see the labels again."
+      ],
+      [
+        4,
+        "Combine the two counts",
+        "`.sum()` adds the counts across the two disjoint groups. `int` prints a whole number. Each store belongs to exactly one group, so it can contribute at most once."
+      ],
+      [
+        5,
+        "Compute a percentage inside each group",
+        "`summary[\"count\"]` supplies 79 long-wait stores and 71 short-wait stores. The pandas library matches the row labels before division. The parentheses make `.round(1)` apply to both percentages after multiplication and division."
+      ]
+    ]
+  },
+  {
+    "n": 3,
+    "title": "Which intervals include 10%?",
+    "cols": [
+      "Level",
+      "Audit rate",
+      "Endpoints"
+    ],
+    "scale": [
+      9,
+      14
+    ],
+    "ref": 10,
+    "note": "All three ranges use the same 30 stores. The dot marks 11.50%. The vertical line marks the 10% target. Read each pair of endpoints in percent.",
+    "ask": "Why does the 99% range include a value excluded by the 95% range?",
+    "answer": "The 99% procedure needs a larger cutoff to cover the true mean more often across repeated samples under the model. Its lower endpoint is 9.77%. No additional stores were inspected.",
+    "lines": [
+      [
+        1,
+        "Enter a fraction",
+        "`confidence` is written between 0 and 1. For example, 95% is `0.95`. Typing 95 would leave a negative tail area."
+      ],
+      [
+        2,
+        "Split the uncovered area",
+        "`1 - confidence` gives the fraction outside the central range. Divide it equally between the two tails because this is a two-sided interval."
+      ],
+      [
+        3,
+        "Look up the multiplier",
+        "`t.ppf` returns the location on Student’s t curve with the specified area to its left. Use `1 - tail` for the upper cutoff. The second argument is 30 − 1 = 29 degrees of freedom because the mean is estimated from the same stores."
+      ],
+      [
+        4,
+        "Scale the uncertainty",
+        "`se` is the estimated standard error of the sample mean, in percentage points. Multiplication by the cutoff gives the distance to travel in each direction."
+      ],
+      [
+        5,
+        "Print enough digits to compare",
+        "`float` converts each numerical result to a Python number. `round` shows three decimals for the multiplier and two for the margin. Neither rounded value is assigned back."
+      ],
+      [
+        6,
+        "Build the two endpoints",
+        "Inside the brackets subtract the margin once and add it once. `np.round` rounds the two-element result together. Only the displayed values are rounded."
+      ]
+    ]
+  },
+  {
+    "n": 4,
+    "title": "Which line leaves less error?",
+    "cols": [
+      "Slope",
+      "Squared error",
+      "Intercept"
+    ],
+    "scale": [
+      0,
+      900
+    ],
+    "note": "Shorter bars mean less total squared error in squared percentage points. Read the intercept in percent. Each line is allowed its own intercept.",
+    "ask": "Why is the slope of 2 a closer competitor than the flat line?",
+    "answer": "Its total squared error is about 26 above the fitted line’s, compared with about 468 for the flat line. A similar fit on these stores does not guarantee similar performance in a future week.",
+    "lines": [
+      [
+        1,
+        "Offer a slope",
+        "A slope of zero makes a horizontal line. A value of 2 adds two percentage points per day. `beta[1]` selects the second fitted coefficient, the slope, at its original precision."
+      ],
+      [
+        2,
+        "Keep the horizontal coordinate",
+        "`stores.lead_days` returns the usual delivery time for each store. This is the variable on the horizontal axis."
+      ],
+      [
+        3,
+        "Keep the observed vertical coordinate",
+        "`stores.baseline_rate` supplies the recorded rate at each store. Both columns use the original row labels, which is important for subtracting predictions later."
+      ],
+      [
+        4,
+        "Move the line through the means",
+        "At the average time the prediction should equal the average rate. Rearrange that statement to solve for the intercept. Keeping the old intercept would unfairly penalise a changed slope."
+      ],
+      [
+        5,
+        "Find each vertical gap",
+        "Inside the parentheses, multiply the trial slope by each time and add the intercept. Subtract that entire fitted column from the observations. A positive error means the stockout rate exceeded its prediction."
+      ],
+      [
+        6,
+        "Square before adding",
+        "`errors**2` squares every gap. Then `.sum()` adds them, so opposite signs cannot cancel. The first printed number is the intercept and the second is this total."
+      ]
+    ]
+  },
+  {
+    "n": 5,
+    "title": "Does the difference stay fixed?",
+    "cols": [
+      "Wait",
+      "City gap",
+      "Outside / city"
+    ],
+    "scale": [
+      0,
+      2.5
+    ],
+    "note": "The gap is the city prediction minus the outside-city prediction in percentage points. The final column gives both predicted rates in percent, outside the city first.",
+    "ask": "Why can subtracting the two displayed five-day predictions give a slightly different answer?",
+    "answer": "The two predictions are rounded separately. The code calculates the gap with full coefficients and rounds it once. The discrepancy is 0.001 percentage point here.",
+    "lines": [
+      [
+        1,
+        "Choose a shared delivery time",
+        "The variable `days` enters both hypothetical stores. If only one store waited longer, the comparison would mix two differences, time and location."
+      ],
+      [
+        2,
+        "Write an outside-city profile",
+        "The leading 1 multiplies the intercept. Next come days, a zero city flag, zero demand deviation from 100, a 0.2 promotion share and a zero interaction. Keep the order used to fit the model."
+      ],
+      [
+        3,
+        "Change both entries affected by the flag",
+        "The third entry is now 1. The last is `days` because multiplying days by 1 returns days. Forgetting to update the last entry would describe an impossible profile when days is positive."
+      ],
+      [
+        4,
+        "Form two predictions",
+        "For each `@`, multiply each profile entry by the coefficient in the same position, then sum those products. The brackets put the outside-city and city predictions into one list before rounding."
+      ],
+      [
+        5,
+        "Subtract profiles before rounding",
+        "`city - outside` leaves `[0, 0, 1, 0, 0, days]`. Applying `@ beta` keeps just the city coefficient plus days times the interaction coefficient. This is why the gap can change with time."
+      ]
+    ]
+  },
+  {
+    "n": 6,
+    "title": "More reports or a higher rate?",
+    "cols": [
+      "Per week",
+      "Shortage count",
+      "Rate"
+    ],
+    "scale": [
+      0,
+      700
+    ],
+    "note": "Bars count stockout product-days identified in three historical weeks. Percentages divide each count by every monitored product-day on that list.",
+    "ask": "How can ten places per week identify more shortages but give a lower rate than five?",
+    "answer": "The 15 extra store-weeks add 331 stockout product-days in 2,100 checks, about 15.76%. This is below the rate on the first 15 store-weeks. The total rises while the rate falls. No visit was tested.",
+    "lines": [
+      [
+        1,
+        "Set the same weekly capacity",
+        "`places` is a count for each week. Three historical weeks mean three times that many store-week slots. A store may take a slot again next week."
+      ],
+      [
+        2,
+        "Put the score beside the record it describes",
+        "`.assign` returns a new table with a column named `score`. The predictions follow the rows used to generate them. Assign the scores before sorting to avoid separating a prediction from its store-week."
+      ],
+      [
+        4,
+        "Resolve ties without peeking at outcomes",
+        "The three column names and the three directions are paired in order. Sort weeks from early to late, scores from high to low and store IDs from small to large. The last rule breaks a tie without looking at subsequent shortages."
+      ],
+      [
+        5,
+        "Restart the count each week",
+        "`groupby(\"week\")` separates the sorted rows by week. `.head(places)` takes the first rows within each group. A plain `.head(places)` would take that many across the whole file."
+      ],
+      [
+        6,
+        "Add observed stockouts only after selection",
+        "Now read `stockout_days` on the chosen rows. Adding these counts measures how many stockout product-days the rule would have identified. This is a historical targeting measure."
+      ],
+      [
+        7,
+        "Change the denominator with the list",
+        "Each selected store-week contributes 140 product-days. `.sum()` adds that exposure over the selected rows. Divide stockouts by the new total and multiply by 100 to compare lists of different lengths."
+      ],
+      [
+        8,
+        "Separate three units",
+        "`len(picks)` counts store-weeks. `int(stockouts)` counts stockout product-days. The rounded percentage is the rate among the selected rows. A higher selected rate means the list concentrates more shortages per check."
+      ]
+    ]
+  },
+  {
+    "n": 7,
+    "title": "How does the fee affect the pilot decision?",
+    "cols": [
+      "Fee",
+      "Net saving",
+      "95% interval"
+    ],
+    "scale": [
+      -12,
+      26
+    ],
+    "ref": 0,
+    "note": "The dot shows the estimated weekly saving per store in currency units. The horizontal line is an approximate 95% interval. The vertical line marks zero net saving.",
+    "ask": "When does the whole interval lie above break-even?",
+    "answer": "Only with the 15 CU fee among these choices. At 20 CU the estimate is positive but the interval extends down to −0.22 CU. Additional labour would reduce the net saving further.",
+    "lines": [
+      [
+        1,
+        "Name a fixed cost",
+        "Use one fee per store-week, expressed in currency units. Changing the fee here leaves the estimated effect on stockouts exactly as measured in the pilot."
+      ],
+      [
+        2,
+        "Convert a reduction to a saving",
+        "`reduction` is control minus offered, in percentage points. One point is worth 1.4 avoided stockout product-days at 6 CU each. Multiply by 8.4, then subtract the fee once."
+      ],
+      [
+        3,
+        "Move both limits together",
+        "`pilot_interval` contains the two endpoints in points. NumPy applies the same multiplication and subtraction to both. The positive multiplier preserves the order. The fee shifts the interval without changing its width."
+      ],
+      [
+        4,
+        "Distinguish the estimate from its uncertainty",
+        "`round(float(saving), 2)` reports one estimate. `bounds.round(2).tolist()` prints the two limits in square brackets. A positive central estimate can coexist with a negative lower limit."
+      ]
+    ]
+  },
+  {
+    "n": 8,
+    "title": "Whose mix of stores are we describing?",
+    "cols": [
+      "Long waits",
+      "Gap (points)",
+      "Short waits"
+    ],
+    "scale": [
+      0,
+      3.5
+    ],
+    "note": "Each bar combines the same two within-group differences. Only the proposed fraction of long-wait stores varies.",
+    "ask": "Would changing the mix remove all bias from voluntary adoption?",
+    "answer": "No. Reweighting changes the population described by the estimate. A difference in management quality between adopters and other stores within either group could still bias it.",
+    "lines": [
+      [
+        1,
+        "Choose the population mix",
+        "`long_share` is a fraction between zero and one. A value of `0.25` describes one long-wait store in four. It need not describe the original sample."
+      ],
+      [
+        2,
+        "Read a list comprehension",
+        "Read `for group in l8_strata` first. For each group dictionary take its `\"reduction\"` entry, then collect the two entries into a list. The existing records put long waits first."
+      ],
+      [
+        3,
+        "Pair the weights with the gaps",
+        "The second population share must be `1 - long_share` because there are two groups. `np.array` stores the two shares in the same order as the gaps. Check that they add to one."
+      ],
+      [
+        4,
+        "Print the inputs",
+        "`np.round(gaps, 3)` makes a rounded copy of the two gaps for inspection. Seeing the same pair after you change the share confirms that the comparisons inside groups stayed fixed."
+      ],
+      [
+        5,
+        "Add two contributions",
+        "`@` multiplies corresponding entries and adds them. With a quarter in the long-wait group the calculation is approximately 0.25 × 3.311 + 0.75 × 2.063. `float` and `round` prepare the single result for display."
+      ]
+    ]
+  },
+  {
+    "n": 9,
+    "title": "How many units are left?",
+    "cols": [
+      "Group by",
+      "Rows",
+      "Columns"
+    ],
+    "scale": [
+      0,
+      400
+    ],
+    "note": "The starting file has 400 store-weeks. Each bar counts rows immediately after averaging, before adding any store characteristics.",
+    "ask": "Why is the middle setting needed for matching?",
+    "answer": "We need one outcome per store and the store’s identity. Two status averages discard the individual comparisons. Four hundred weekly reports count each decision eight times. Only the middle setting retains one named row per store.",
+    "lines": [
+      [
+        1,
+        "Name the grouping columns",
+        "`keys` is a list of labels. Even a single label can be supplied as a list. In this voluntary group `offer` records adoption status. It does not mean that these stores were randomly assigned."
+      ],
+      [
+        2,
+        "Mark which rows belong together",
+        "`.groupby(keys)` prepares groups of rows that agree on every selected label. It has not averaged any rates yet. Adding a label can split a group into smaller ones."
+      ],
+      [
+        3,
+        "Calculate then restore the labels",
+        "Select the stockout percentage first. `.mean()` now gives one mean per group. `.reset_index()` turns the grouping labels into ordinary columns. Counting those columns plus the mean explains the second number in the shape."
+      ],
+      [
+        4,
+        "Check the size before reading examples",
+        "`.shape` gives the row count and then the column count. Two displayed rows could be the whole result or just the beginning of 400 rows. Use the shape to distinguish them."
+      ],
+      [
+        5,
+        "Show a preview without losing records",
+        "`.head(2)` creates a small view for printing. `.round(2)` shortens the decimals. `to_string(index=False)` hides the extra row numbers in the printout. The original `means` table remains available."
+      ]
+    ]
+  },
+  {
+    "n": 10,
+    "title": "How much of the saving remains?",
+    "cols": [
+      "Other gain",
+      "Saving (CU)",
+      "Points left"
+    ],
+    "scale": [
+      -5,
+      20
+    ],
+    "ref": 0,
+    "note": "The extra staffing gain and the remaining reduction are in percentage points. Bars show the estimated saving from alerts per store-week in currency units. The vertical line marks zero.",
+    "ask": "What changes between 2 and 2.5 points of help from staffing?",
+    "answer": "Another half point worth 4.20 CU changes the estimated saving from +1.72 to −2.48. The break-even gain lies between these scenarios. We still need evidence on what staffing actually did.",
+    "lines": [
+      [
+        1,
+        "Choose a competing explanation",
+        "`other_gain` is an assumed improvement in the adopting group beyond the comparison group’s change. Enter points, so `2` is two percentage points."
+      ],
+      [
+        2,
+        "Remove that contribution once",
+        "Read the unrounded reduction from the dictionary entry `l10_effect[\"value\"]`. It already subtracts the comparison trend. Subtract only the additional gain proposed for the adopters."
+      ],
+      [
+        3,
+        "Charge for the programme",
+        "Each remaining percentage point is worth 140 × 0.01 × 6 = 8.40 CU per store-week. Python multiplies first, then deducts the fixed cost of 20 CU. A positive reduction can still leave a loss."
+      ],
+      [
+        4,
+        "Round only for presentation",
+        "The first output has three decimals in percentage points and the second has two in currency units. The computation of `saving` used `remaining` before either round operation."
+      ]
+    ]
+  }
+]

@@ -2,17 +2,46 @@
   "retained": 18,
   "excluded": 8,
   "unique_controls": 10,
+  "excluded_by_days": {
+    "5": 6,
+    "4": 1,
+    "2": 1
+  },
+  "reuse_counts": {
+    "S064": 3,
+    "S060": 3,
+    "S051": 2,
+    "S052": 2,
+    "S065": 2,
+    "S059": 2,
+    "S071": 1,
+    "S087": 1,
+    "S075": 1,
+    "S068": 1
+  },
+  "all_adopters": 3.383562777710751,
+  "first_pair": [
+    "S054",
+    "S051",
+    4.375
+  ],
   "balance": [
     {
       "variable": "lead_days",
+      "gap": 0.0,
+      "scale": 0.9475706778497446,
       "smd": 0.0
     },
     {
       "variable": "urban",
+      "gap": 0.0,
+      "scale": 0.5060062879388633,
       "smd": 0.0
     },
     {
       "variable": "baseline_rate",
+      "gap": -0.18849206349206327,
+      "scale": 2.3748059488241005,
       "smd": -0.07937156447894038
     }
   ],

@@ -1,0 +1,440 @@
+{
+  "1": [
+    {
+      "section": "theory-collection",
+      "title": "a zero and a blank",
+      "idea": "A shelf team made ten scheduled checks. Eight recorded stock on the shelf, one recorded an empty shelf and one report is missing.",
+      "table": [
+        [
+          "What was recorded",
+          "Count",
+          "Code"
+        ],
+        [
+          "Stock present",
+          "8",
+          "0"
+        ],
+        [
+          "Shelf empty",
+          "1",
+          "1"
+        ],
+        [
+          "Unknown",
+          "1",
+          "Missing"
+        ]
+      ],
+      "why": "A zero records a visit that found stock. A blank means you cannot tell what the visit would have found. The observed shortage rate is 1 ÷ 9, or about 11.1% of the reports you have.",
+      "ask": "What range is possible across all ten scheduled checks?",
+      "answer": "If the missing check found stock, the rate is 1 ÷ 10 = 10%. If the shelf was empty, it is 2 ÷ 10 = 20%. Reporting 10% as certain would silently treat the blank as a zero."
+    },
+    {
+      "section": "theory-method",
+      "title": "how two labels identify one row",
+      "idea": "A store has a different manager in week 2. The reports and the manager schedule both name the store. Is that enough to link them?",
+      "table": [
+        [
+          "Store",
+          "Week",
+          "Shortages",
+          "Manager"
+        ],
+        [
+          "A",
+          "1",
+          "3",
+          "Jo"
+        ],
+        [
+          "A",
+          "2",
+          "5",
+          "Sam"
+        ]
+      ],
+      "why": "A join pairs each row in one table with every row in the other that shares its chosen labels. Matching on store alone gives two manager choices for each report. Matching on store and week gives one.",
+      "ask": "What would the same two reports add up to after each join?",
+      "answer": "Matching only on store duplicates both counts and gives 3 + 3 + 5 + 5 = 16. Matching on both labels gives 3 + 5 = 8. Check the number of matches per report as well as the total count."
+    }
+  ],
+  "2": [
+    {
+      "section": "reasoning-foundations",
+      "title": "reading probability symbols",
+      "idea": "For a day with 20 deliveries, let L stand for late and D for damaged. Five are late. Three arrive damaged, including two of the late ones.",
+      "table": [
+        [
+          "Arrival",
+          "Damaged",
+          "Intact",
+          "Total"
+        ],
+        [
+          "Late",
+          "2",
+          "3",
+          "5"
+        ],
+        [
+          "On time",
+          "1",
+          "14",
+          "15"
+        ],
+        [
+          "Total",
+          "3",
+          "17",
+          "20"
+        ]
+      ],
+      "why": "Read P(D | L) from the condition on the right. Pick only late deliveries, then count damage. Two of five gives 40%. P(D and L) keeps all deliveries in the denominator, giving 2 ÷ 20 = 10%.",
+      "ask": "The driver asks what share of damaged deliveries arrived late. Which letter belongs on the right?",
+      "answer": "D belongs after the bar. P(L | D) = 2 ÷ 3, about 67%. The overlap still contains two deliveries. Changing the reference group changes the answer."
+    },
+    {
+      "section": "theory-visual",
+      "title": "why area matters in a histogram",
+      "idea": "Suppose 20% of stores fall in each of two intervals. One interval covers two percentage points and the other covers four. How tall should the bars be?",
+      "table": [
+        [
+          "Bin width",
+          "Share",
+          "Height per point"
+        ],
+        [
+          "2 points",
+          "0.20",
+          "0.10"
+        ],
+        [
+          "4 points",
+          "0.20",
+          "0.05"
+        ]
+      ],
+      "why": "If bar area is the share, area equals width times height. Divide each share by its width. The height is a density, the fraction per percentage point. A wider bin needs a shorter bar to keep the same area.",
+      "ask": "A third bin runs from 8% to under 11%. Its height is 0.10 per point. What share of stores is in it?",
+      "answer": "The width is 11 − 8 = 3 points. Its area is 3 × 0.10 = 0.30, or 30% of stores. The height alone would have given only a third of that share."
+    }
+  ],
+  "3": [
+    {
+      "section": "theory-foundations",
+      "title": "from deviations to a standard deviation",
+      "idea": "In a small sample, three stores report rates of 8%, 10% and 12%. Subtract the sample mean, 10%, from each. The three deviations sum to zero even though the rates differ.",
+      "table": [
+        [
+          "Rate",
+          "Deviation in points",
+          "Square"
+        ],
+        [
+          "8%",
+          "−2",
+          "4"
+        ],
+        [
+          "10%",
+          "0",
+          "0"
+        ],
+        [
+          "12%",
+          "+2",
+          "4"
+        ]
+      ],
+      "why": "Square before adding. These squares add to 8. The sample variance divides by 3 − 1 because the last deviation is fixed once the others and the mean are known. That gives 4 squared percentage points.",
+      "ask": "Which operation changes that answer back to percentage points? What would the estimated standard error of the mean be for three independent, comparable draws?",
+      "answer": "The square root gives a sample standard deviation of 2 points. The estimated standard error of the average is 2 ÷ √3 ≈ 1.15 points. With only three observations this estimate of uncertainty is itself very uncertain."
+    },
+    {
+      "section": "test-visuals",
+      "title": "reading a tail under a bell curve",
+      "idea": "Suppose a test statistic follows a standard normal distribution when the benchmark holds. Its centre is zero and its spread is one. A result of +1.96 means 1.96 standard errors above the benchmark.",
+      "why": "About 2.5% of this curve lies to the right of +1.96. By symmetry about 2.5% lies to the left of −1.96. Area measures probability under the benchmark. The height at one value is a density.",
+      "ask": "If you decided in advance to flag changes in either direction, which tail areas would enter the p-value for +1.96?",
+      "answer": "Both tails, about 2.5% + 2.5% = 5%. The p-value measures how often the test would be at least this extreme if the benchmark held. It gives no probability that the benchmark itself is true. In the audit, estimating the spread from a sample leads to a t reference curve."
+    }
+  ],
+  "4": [
+    {
+      "section": "theory-foundations",
+      "title": "how a derivative finds a minimum",
+      "idea": "For two observed rates, 8% and 12%, try predicting a constant c for both. The sum of squared misses is (c − 8)² + (c − 12)². It is 10 at c = 9, 8 at c = 10 and 10 at c = 11.",
+      "why": "Expanding the squares gives 2c² − 40c + 208. A derivative measures the local slope of that cost. The derivative of c² is 2c, of c is 1, and of a constant is 0. So the slope here is 4c − 40.",
+      "ask": "Where does the slope change from negative to positive? Why does this locate a minimum?",
+      "answer": "Solving 4c − 40 = 0 gives c = 10. Moving right lowers cost below 10 and raises it above 10. You can also rewrite the cost as 2(c − 10)² + 8. The square cannot be negative, so the minimum cost is 8. Regression uses the same idea with an intercept and a slope."
+    },
+    {
+      "section": "functional-form",
+      "title": "logs and percentage changes",
+      "idea": "Suppose the fitted log of a rate rises by 0.10. The natural logarithm turns multiplication into addition. The exponential, written exp, undoes the logarithm.",
+      "why": "A rise of 0.10 on the log scale multiplies the original fitted level by exp(0.10) ≈ 1.1052. At a starting level of 10% this gives about 11.05%, a rise of 1.05 percentage points.",
+      "ask": "What if the starting level were 20%? Would the increase in percentage points stay the same?",
+      "answer": "No. Multiplying 20% by 1.1052 gives about 22.10%, a gain of 2.10 points. Both levels grew by about 10.52% relative to where they started. This calculation compares exponentiated fitted values. Predicting an arithmetic mean after logging needs another adjustment."
+    }
+  ],
+  "5": [
+    {
+      "section": "theory-foundations",
+      "title": "what “holding fixed” means",
+      "idea": "Use a small prediction rule in percent. Start at 6, add 1.5 for each delivery day, then add 2 for a city store. The last term is zero for a suburban store.",
+      "table": [
+        [
+          "Store",
+          "Days",
+          "City flag",
+          "Prediction"
+        ],
+        [
+          "A",
+          "3",
+          "0",
+          "10.5%"
+        ],
+        [
+          "B",
+          "4",
+          "0",
+          "12%"
+        ],
+        [
+          "C",
+          "4",
+          "1",
+          "14%"
+        ]
+      ],
+      "why": "Compare A with B to isolate the delivery change in this model. Comparing A with C changes delivery time and location together. That difference combines two terms.",
+      "ask": "How large is the city difference at four days? Can this table tell us the effect of moving a real store into the city?",
+      "answer": "Compare C with B. The fitted gap is 14% − 12% = 2 percentage points. These predictions hold the listed inputs fixed. Unmeasured differences could still explain the observed association, so relocation needs separate evidence."
+    },
+    {
+      "section": "theory-prediction",
+      "title": "why a single prediction is less precise",
+      "idea": "Imagine the estimated average rate at a four-day store has a standard error of 0.5 points. Stores with that profile also vary around the true average by about 2 points.",
+      "why": "For a new independent store under a constant-variance model, combine the uncertainty in the average and the new store’s own variation. Add their variances, then take a square root.",
+      "ask": "What are the two standard errors? Which would you use when planning for one store opening next month?",
+      "answer": "The average has standard error 0.5 points. For one new store use √(0.5² + 2²) = √4.25 ≈ 2.06 points. Even if we knew the average exactly, individual stores would still vary. These numbers are standard errors, before multiplying by a critical value for an interval."
+    }
+  ],
+  "6": [
+    {
+      "section": "theory-validation",
+      "title": "why testing on past rows flatters a forecast",
+      "idea": "A buyer compares three forecasting rules. The flexible rule can follow unusual weeks very closely. The same unusual events may never recur. Here are illustrative average absolute errors in percentage points.",
+      "table": [
+        [
+          "Rule",
+          "Training",
+          "Validation"
+        ],
+        [
+          "Simple",
+          "4.0",
+          "4.2"
+        ],
+        [
+          "Middle",
+          "1.8",
+          "2.0"
+        ],
+        [
+          "Flexible",
+          "0.5",
+          "3.1"
+        ]
+      ],
+      "why": "The flexible rule wins on the weeks used to fit it. Compare the later weeks instead to choose a rule for next Monday. A falling training error and rising validation error are a warning sign of overfitting.",
+      "ask": "Which rule would you select? Could you report its validation error as a completely independent final test?",
+      "answer": "Select the middle rule. On the later weeks its misses average 2 points. Those weeks helped select the winner, so reserve an untouched period to estimate how the chosen procedure performs."
+    },
+    {
+      "section": "theory-shrinkage",
+      "title": "how a penalty can set a slope to zero",
+      "idea": "Let b be one slope. Imagine a fitting cost of (b − 2)² ÷ 2. It is smallest at b = 2. The penalty adds α times the absolute size of the slope. At α = 1, compare three choices.",
+      "table": [
+        [
+          "b",
+          "Fitting cost",
+          "Penalty",
+          "Total"
+        ],
+        [
+          "2",
+          "0",
+          "2",
+          "2"
+        ],
+        [
+          "1",
+          "0.5",
+          "1",
+          "1.5"
+        ],
+        [
+          "0",
+          "2",
+          "0",
+          "2"
+        ]
+      ],
+      "why": "At positive b, the slope of the total cost is b − 2 + α. Setting it to zero gives b = 2 − α while that answer stays positive. A negative b would cost more than zero on both parts of this example.",
+      "ask": "What happens when α reaches 2? Why should we stop shrinking at zero?",
+      "answer": "At α = 2 the positive-side slope is b, so moving right from zero increases cost. Moving left also increases cost. For any larger penalty, zero still wins. A coefficient set to zero means the fitted rule can do without it at that penalty. It does not prove there is no relationship."
+    }
+  ],
+  "7": [
+    {
+      "section": "selection",
+      "title": "adding and subtracting the same number",
+      "idea": "Suppose stores that chose alerts report 8% stockouts. Other stores report 6%. For this illustration only, imagine we also know that the first group would have reported 11% without alerts.",
+      "why": "Insert the missing comparison twice. The gap 8 − 6 = +2 becomes (8 − 11) + (11 − 6). The two copies of 11 cancel. The first difference compares the same group under two policies. The second compares different groups under one policy.",
+      "ask": "Could alerts have helped the adopters even though they ended up with more stockouts?",
+      "answer": "Yes. In this illustration the signed effect is −3 points for adopters, offset by a +5 point starting disadvantage under usual operations. In practice the 11% is unobserved. The arithmetic tells us what evidence we still need."
+    },
+    {
+      "section": "experiment-design",
+      "title": "keeping track of missing outcomes",
+      "idea": "A lottery assigns ten stores to an offer. Eight send results averaging 10% stockouts. Two stores send nothing. Suppose the outcome for each missing store could be anywhere from 0% to 30%.",
+      "why": "The eight observed percentages add to 8 × 10 = 80. If both missing values are zero, the offered group averages 80 ÷ 10 = 8%. If both are 30%, it averages (80 + 60) ÷ 10 = 14%.",
+      "ask": "The control group has complete records averaging 12%. What range is possible for a reduction measured as control minus offered?",
+      "answer": "The smallest reduction is 12 − 14 = −2 points, a worsening. The largest is 12 − 8 = +4 points, an improvement. A lottery protects assignment. Whether the two outcomes are missing for a reason still matters."
+    }
+  ],
+  "8": [
+    {
+      "section": "identification",
+      "title": "who is available for a comparison",
+      "idea": "Two regions operate with different delivery times. Among stores with short waits, both adopters and nonadopters appear. At long waits every store adopts.",
+      "table": [
+        [
+          "Wait",
+          "Adopters",
+          "Nonadopters"
+        ],
+        [
+          "Short",
+          "6",
+          "9"
+        ],
+        [
+          "Long",
+          "5",
+          "0"
+        ]
+      ],
+      "why": "To estimate the effect for long-wait stores, we need a credible picture of their results without alerts. A zero in the nonadopter column tells us no such examples are available in that row. This is an overlap problem.",
+      "ask": "Would adding 50 more short-wait nonadopters repair the missing comparison for long waits?",
+      "answer": "No. More short waits cannot supply that missing profile. Restrict the target to supported profiles, gather comparable long-wait outcomes or explicitly justify a model that projects beyond the data. Even with overlap, unrecorded reasons for adoption may bias a comparison."
+    },
+    {
+      "section": "conditional-effects",
+      "title": "reading a conditional mean",
+      "idea": "In E[Y(0) | D = 1, X = x], read the part after the bar first. Keep actual adopters with profile x. Now ask for their average rate under usual operations, Y(0). The zero inside the parentheses names a policy.",
+      "why": "Adopters reveal Y(1) in the period after adoption. Their own Y(0) remains unobserved. A nonadopter with the same profile shows one example of Y(0), but substituting a whole group mean needs a reason to believe it applies to the adopters.",
+      "ask": "In E[Y(1) | D = 0, X = x], whose records are selected and which outcome is missing?",
+      "answer": "Select nonadopters with profile x. Their missing outcome is the rate they would have under alerts. Comparable adopters can supply the group average if the starting profile covers the relevant causes of both adoption and outcomes, the treatment is well defined and both choices occur there."
+    }
+  ],
+  "9": [
+    {
+      "section": "reasoning-foundations",
+      "title": "getting a probability back from log odds",
+      "idea": "A fitted adoption score of zero means equal odds. The number 0.693 means something quite different on the log-odds scale and on a probability scale.",
+      "table": [
+        [
+          "Log odds",
+          "Odds",
+          "Probability"
+        ],
+        [
+          "−0.693",
+          "≈ 0.5",
+          "≈ 33%"
+        ],
+        [
+          "0",
+          "1",
+          "50%"
+        ],
+        [
+          "+0.693",
+          "≈ 2",
+          "≈ 67%"
+        ]
+      ],
+      "why": "Exponentiation reverses a natural logarithm. For log odds of about 0.693, exp(0.693) ≈ 2. That is two adopters for every nonadopter. Divide by all three to get an adoption probability of about 2 ÷ 3.",
+      "ask": "What probability corresponds to log odds of about −0.693? Would a negative score mean a negative probability?",
+      "answer": "Exponentiating gives odds of 0.5, or one adopter for two nonadopters. The probability is 0.5 ÷ (1 + 0.5) = 1 ÷ 3. A negative score puts the probability below one half, still above zero."
+    },
+    {
+      "section": "matching-theory",
+      "title": "putting differences on the same scale",
+      "idea": "Suppose an adopter and a control differ by one delivery day and two percentage points in their baseline rate. To compare the gaps, divide each by the usual spread of that variable.",
+      "table": [
+        [
+          "Profile",
+          "Gap",
+          "Standard deviation"
+        ],
+        [
+          "Delivery",
+          "1 day",
+          "1 day"
+        ],
+        [
+          "Baseline rate",
+          "2 points",
+          "4 points"
+        ]
+      ],
+      "why": "The two gaps are 1 standard deviation and 0.5 standard deviations. Squaring and adding gives 1² + 0.5² = 1.25. The straight-line distance in these two standardised directions is √1.25 ≈ 1.12.",
+      "ask": "If the store reports delivery in hours instead of days, does the distance change?",
+      "answer": "The gap becomes 24 hours and the standard deviation becomes 24 hours as well. Their ratio stays 1, so the distance stays 1.12. Scaling removes arbitrary unit choices. You still need to decide which differences matter and how close a match must be."
+    }
+  ],
+  "10": [
+    {
+      "section": "regression-theory",
+      "title": "multiplying a group flag by a time flag",
+      "idea": "Let D be 1 for the group selected for alerts and 0 for comparisons. After is 1 in the later period and 0 before. Their product is 1 only for the selected group in the later period.",
+      "table": [
+        [
+          "Group",
+          "Before",
+          "After",
+          "Change"
+        ],
+        [
+          "Comparisons",
+          "11%",
+          "9%",
+          "−2 pt"
+        ],
+        [
+          "Selected",
+          "14%",
+          "10%",
+          "−4 pt"
+        ]
+      ],
+      "why": "Start from 11% for comparisons before rollout. Add 3 points for the selected group, subtract 2 points in the later period and subtract another 2 only when D × After = 1.",
+      "ask": "What does the model predict for adopters after rollout? What part of their fall is extra?",
+      "answer": "The fitted rate is 11 + 3 − 2 − 2 = 10%. The four-point fall includes a two-point fall shared with comparisons. The interaction coefficient is −2 points, so the extra reduction is +2. Attributing it to alerts requires a credible common trend without alerts."
+    },
+    {
+      "section": "diagnostics",
+      "title": "what an interval containing zero can tell you",
+      "idea": "Move the imagined rollout date to an earlier week when no stores had alerts. A difference in changes then would be a warning that the groups may move differently even without the policy.",
+      "why": "Suppose an earlier comparison gives +0.1 points with a 95% interval from −1.1 to +1.3. A zero gap fits the evidence. Several gaps large enough to matter also fit it.",
+      "ask": "The team cares about departures of half a point. Does this earlier estimate rule those out?",
+      "answer": "No. The interval includes both −0.5 and +0.5 points. Look at how precisely the earlier gap is estimated as well as its sign. Even a narrow earlier interval cannot exclude a new staffing change at rollout."
+    }
+  ]
+}
+

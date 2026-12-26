@@ -1,0 +1,280 @@
+{
+  "daily-checks": {
+    "name": "A fair comparison needs a denominator",
+    "look": "Read one mark as one day with a report. A fills one row of ten marks. B fills four rows, so B has four times as many chances to record an empty shelf.",
+    "work": "To put both on a 40-day scale, multiply A’s numerator and denominator by four. A’s rate is equivalent to 8 in 40. B recorded 3 in 40. Only B actually reported 40 days.",
+    "ask": "Which store would you visit to investigate a high shortage rate? What if you only cared about the number of shortages recorded?",
+    "answer": "Visit A for the rate, 20% versus 7.5%. B recorded the larger count, three versus two. Check whether the reported days cover comparable trading conditions before extrapolating."
+  },
+  "join-keys": {
+    "name": "Watch the same week reappear",
+    "look": "Follow week 1 across the picture. A join on the store ID alone links its report to profiles A, B and C. Week 2 repeats the pattern. A table that had two rows now has six.",
+    "work": "One profile per store can serve many reports. One repair per flagged store-week should match only that report. Here both tables repeat the chosen ID. The join produces every possible pairing for that ID, a many-to-many match.",
+    "ask": "The two reports had 3 and 5 shortages in 20 checks each. Would looking only at the rate reveal this error?",
+    "answer": "No. The correct rate is 8 ÷ 40 = 20%. The faulty join produces 24 ÷ 120 = 20% as well. Check counts and distinct keys. For profiles that change over time, match the report date to a valid start and end date."
+  },
+  "repair-counts": {
+    "name": "A correction can leave row count unchanged",
+    "look": "Follow the report count down the first column. Subtract 12 from 1,212 once. This leaves 150 stores × 8 weeks = 1,200 distinct store-weeks.",
+    "work": "The second set of 12 identifies suspect values inside those rows. Look up the approved correction using both store and week. Replace only the affected value, preserving its row and exposure.",
+    "ask": "What would a final count of 1,188 suggest?",
+    "answer": "It is 12 reports short. Someone may have deleted the damaged rows as well as the duplicate copies. Compare actual keys against the 1,200 scheduled pairs to see which disappeared."
+  },
+  "conditional-tree": {
+    "name": "Begin at the group named in the question",
+    "look": "Follow the late branch. Of the 20 late deliveries, four were followed by an empty shelf and 16 by a stocked shelf. The two counts add back to 20.",
+    "work": "For the share of all deliveries that were both late and followed by a shortage, use 4 ÷ 50. For the risk among late deliveries, start at the branch of 20 and use 4 ÷ 20.",
+    "ask": "Could we already tell whether a late delivery means greater risk?",
+    "answer": "No. We know 30 deliveries were on time, but we are missing the number of empty shelves in that group. Six empty shelves would give 6 ÷ 30 = 20%, the same risk. Fewer than six would put the on-time risk below 20%. More than six would put it above 20%."
+  },
+  "equal-means": {
+    "name": "Same mean, different stores to visit",
+    "look": "Look along the horizontal rate scale. All three circles occupy the 10% position. Stacking keeps the three stores visible. A higher circle here still means 10%.",
+    "work": "The squares represent rates of 2%, 8% and 20%. Their sum is 30%, so their equally weighted mean is also 10%. The rightmost store still has twice that rate.",
+    "ask": "How many stores would be flagged by a rule of strictly above 10%? What if 10% itself qualified?",
+    "answer": "With a strict cutoff only B’s 20% store qualifies. Including equality adds the three 10% stores from A. The mean of each group stays unchanged."
+  },
+  "store-grid": {
+    "name": "Read a grid of stores as a probability",
+    "look": "Each mark is one store. Count all marks within a delivery group before dividing. The long-wait group has 79 stores and the short-wait group has 71.",
+    "work": "Among stores waiting four or five days, 78 ÷ 79 ≈ 98.7% exceed the limit. In the shorter group, 52 ÷ 71 ≈ 73.2% do. The risk gap is about 25.5 percentage points.",
+    "ask": "Of all stores above the limit, what fraction waited four or five days?",
+    "answer": "There are 78 + 52 = 130 flagged stores, so 78 ÷ 130 = 60%. This conditions on being flagged. The much larger 98.7% conditions on having a long wait.",
+    "table": [
+      [
+        "Wait",
+        "Above 10%",
+        "At most 10%",
+        "All"
+      ],
+      [
+        "4 or 5 days",
+        "78",
+        "1",
+        "79"
+      ],
+      [
+        "2 or 3 days",
+        "52",
+        "19",
+        "71"
+      ]
+    ]
+  },
+  "precision": {
+    "name": "Why doubling the sample does not halve the margin",
+    "look": "Look at the centre of each bar, then at the distance to one end. All three estimates stay at 12% so you can focus on sample size. The margin is half the full width.",
+    "work": "With the same confidence level and spread, independent observations give a margin proportional to 1 ÷ √n. For 25 stores the margin is 2 points. At 50 it is 2 ÷ √2 ≈ 1.41 points.",
+    "ask": "How many independent stores would give a margin of 0.5 points under this rule?",
+    "answer": "Reducing 2 to 0.5 divides the margin by four, so multiply 25 by 4². That would require 400 independent stores. This chain has 150. Sampling without replacement from a fixed list or estimating a different target requires rethinking the calculation."
+  },
+  "comparison-test": {
+    "name": "Find the unit that repeats",
+    "look": "Start with A. Comparing its group with a fixed 10% target needs one set of store rates. When the same A appears on both sides, it can supply a change. D is a different store, so it cannot supply A’s second reading.",
+    "work": "With 30 stores measured twice there are 60 readings but only 30 within-store changes. Pair by store ID before subtracting. The uncertainty depends on how much those changes vary.",
+    "ask": "If one of the 30 stores is missing its second reading, how many complete pairs remain?",
+    "answer": "If every other pair is complete, 29 remain. Restricting the calculation to those stores can change the answer if the missing reading is related to the outcome. Check why the store dropped out."
+  },
+  "audit-histogram": {
+    "name": "Count stores on the vertical axis",
+    "look": "The horizontal axis is the audit rate minus the system rate. A negative value means the audit recorded fewer shortages. The height counts how many stores fell into that two-point interval.",
+    "work": "Add the bar counts, 3 + 10 + 5 + 7 + 2 + 2 + 0 + 1 = 30 stores. S095 has exactly seven extra stockout product-days out of 140, a gap of five points. It belongs in the bar starting at 5. Only S079 falls in the last bar.",
+    "ask": "How many stores had a negative difference? Can you tell exactly from these bars?",
+    "answer": "The first two bars put 13 stores below −1. The five from −1 up to 1 could be on either side of zero or exactly at zero. The chart alone gives a range of 13 to 18 negative differences. Step 7 counts the actual rows. Three more are negative and two are zero, so the answer is 16."
+  },
+  "residual": {
+    "name": "Read a residual vertically",
+    "look": "Move along the horizontal axis to three delivery days. Read the line at that position. Its intercept is 6% and it rises by 2 percentage points per day, giving 6 + 3 × 2 = 12%.",
+    "work": "Stay at the same wait and move down to the observed 10%. Subtract fitted from observed. The signed gap is −2 points. Squaring it adds 4 squared percentage points to the sum of squared errors.",
+    "ask": "What would an observed rate of 14% change at the same wait?",
+    "answer": "The residual would become +2 points. The squared error would still be 4. Keep the sign when looking for repeated overprediction or underprediction."
+  },
+  "log-wait": {
+    "name": "An extra day can be a different proportional change",
+    "look": "Count the extra block in each row. The extra time is one day in both cases. The earlier wait supplies the denominator for a proportional change.",
+    "work": "Moving from two days to three adds 1 ÷ 2 = 50%. Moving from four to five adds 1 ÷ 4 = 25%. The log change is ln(new wait ÷ old wait), approximately 0.405 and 0.223 respectively.",
+    "ask": "What change would give the same proportional increase as two to three days if the original wait were four days?",
+    "answer": "A 50% rise from four days gives six days. Both ratios are 1.5. A model using log waiting time treats those as equal input changes. A model using days treats them as different changes."
+  },
+  "slope-cost": {
+    "name": "Which slope makes the total miss smallest?",
+    "look": "Pick a slope on the horizontal axis. For that slope, choose the intercept that takes the line through the sample averages. Add the squared vertical misses for all 150 stores. The height of the curve is that total.",
+    "work": "At slope zero the best line is the same prediction for everyone and the total is 854.61. At about 1.619 the total falls to 386.39. Increasing the slope further to 2 raises it to 412.37.",
+    "ask": "How much of the original variation does the fitted line account for? What does the remaining height tell you?",
+    "answer": "The reduction is 854.61 − 386.39 = 468.22 squared percentage points, about 54.8% of the original total. Individual stores still miss the line. Dividing the remaining 386.39 by 150 and taking a square root gives an in-sample RMSE of about 1.60 points."
+  },
+  "daily-slopes": {
+    "name": "Compare two rises from the same starting rate",
+    "look": "Both lines start at 10% at four days. Moving to five days adds 1.5 points outside the city. In the city it adds 1.5 + 0.3 = 1.8 points.",
+    "work": "The vertical gap after that move is 11.8% − 11.5% = 0.3 points. The two slopes differ by 0.3 points per day. That additional change is the interaction.",
+    "ask": "If both straight lines continued for another day, would the gap still be 0.3 points?",
+    "answer": "It would widen to 0.6 points. The two rates would be 13.6% and 13.0%. That is an extrapolation in this illustration. The course stores have waits between two and five days."
+  },
+  "residual-slope": {
+    "name": "What is left after removing the same controls?",
+    "look": "First predict delivery days using all the other columns of the model. For a store that waits four days when three were predicted, the remaining wait is +1 day. Repeat for the stockout rate using those same columns.",
+    "work": "A store with a 14% rate and a 12% fitted rate has +2 points left. It contributes a point at (+1 day, +2 points) to a new plot. Fit the relationship across all stores in this plot.",
+    "ask": "If the original model includes a city flag and delivery days multiplied by that flag, what does the slope of this remaining relationship measure?",
+    "answer": "It recovers the coefficient on delivery days when the other columns, including the product, were used on both sides. In this coding that coefficient is the nonurban slope. Add the interaction coefficient for the city slope. One store cannot determine the fitted slope."
+  },
+  "covariance-shift": {
+    "name": "Why the last arrow points back",
+    "look": "The urban slope adds a delivery coefficient and an interaction coefficient. First add the variances of the two fitted coefficients. Their sum is about 0.04064.",
+    "work": "Their estimation errors move partly in opposite directions, so twice their covariance subtracts about 0.02965. The remaining variance is 0.01099. Taking the square root gives 0.105 percentage points per delivery day.",
+    "ask": "What would the standard error be if you ignored the covariance? Would the city slope itself change?",
+    "answer": "The standard error would be √0.04064 ≈ 0.202 points per day, nearly twice as large. The estimated slope is still the sum of the two coefficients. The covariance changes the uncertainty attached to that sum."
+  },
+  "review-slots": {
+    "name": "Read the shortlist and the score separately",
+    "look": "Each row represents one future week and each block represents five stores. Read the highlighted block in each row to locate 3 × 5 = 15 review slots. A store could appear more than once.",
+    "work": "Each slot covers 20 products for seven days. The 15 selected store-weeks can therefore contain as many as 2,100 stockout product-days. Use all 3 × 150 = 450 predictions to score errors in the rate.",
+    "ask": "The model selected store-weeks with 352 stockout product-days. Last week’s rule selected 305. Did anyone prevent 47 stockouts?",
+    "answer": "The extra 47 were identified in historical records using the same capacity. The replay cannot say what a visit would have prevented. Test the effect of visits separately."
+  },
+  "training-median": {
+    "name": "Which weeks can supply a missing forecast?",
+    "look": "The case inputs are complete. Imagine a missing demand forecast to see which information we can use. Fit the first model when week 7 closes. Set aside weeks 8 and 9 for checking the forecasts.",
+    "work": "Suppose five available training forecasts are 92, 100, 108, 130 and 160. The middle one is 108. Use that stored median for a missing week 8 forecast. Including a future forecast could change the replacement.",
+    "ask": "What can be updated for week 9 in a sequence of one-week forecasts?",
+    "answer": "You may use week 8’s realised rate as the previous rate once week 8 closes. Keep the fitted coefficients and the replacement rule fixed within this validation window. The next window can learn a new median using weeks 3 to 9."
+  },
+  "validation-reversal": {
+    "name": "Why the forecast ranking reverses",
+    "look": "Root mean squared error (RMSE) measures the size of prediction errors and penalises large misses. Read the training scores first. The quadratic rule wins by about 2.790 − 2.756 = 0.034 points. Both rules train on the same dates.",
+    "work": "Now compare the later validation windows. The quadratic rule scores about 2.800 while the line scores 2.780. The extra bends helped the fit to past data, yet the simpler line predicts later store-weeks more accurately here.",
+    "ask": "Would you use the 2.780 figure as the final estimate of next week’s error?",
+    "answer": "Use the validation score to choose the line. Reserve weeks 14 to 16 for a separate test after the choice. The selected model’s final error is about 2.96 points across 450 store-weeks. The small validation gap alone cannot establish a permanent advantage."
+  },
+  "offer-groups": {
+    "name": "Who did the lottery put together?",
+    "look": "Start with the offer, then follow it to the 12 users and eight nonusers. Put all 20 stores back together to calculate the offer group’s 11% rate. This is the small example from the short lesson. The main trial uses 25 stores per group.",
+    "work": "The full comparison gives 14% − 11% = 3 percentage points. In this illustration, the chain is deciding whether to offer the service, and managers may choose whether to use it.",
+    "ask": "Can the rate among the 12 users alone establish how much using the service helps?",
+    "answer": "No. The users chose to take part. They may differ from nonusers in staffing or need. The original lottery supports a comparison by offer status, provided outcomes are observed and stores do not affect one another."
+  },
+  "effect-variation": {
+    "name": "Read the zero line as no change",
+    "look": "Subtract the usual rate from the rate with the offer for the same store. A value of −1 means fewer stockouts. A value of +1 means more. The sign reverses if you report a reduction.",
+    "work": "C worsens by one point and D improves by one. Their average effect is zero. For all four stores add −1 + 0 + 1 − 1 and divide by four to obtain −0.25 points.",
+    "ask": "Could the team observe both possible rates for every real store in the same week?",
+    "answer": "No. We can display all four individual effects only because this is a constructed example. A well-run lottery can estimate an average effect even though a store reveals only one outcome."
+  },
+  "lottery-pairs": {
+    "name": "One lottery result can have the wrong sign",
+    "look": "Python counts from zero. Positions 0, 1, 2 and 3 stand for stores A, B, C and D. Each pair marks who gets the offer. There are 4 × 3 ways to choose two in order. Divide by two because reversing the order gives the same pair.",
+    "work": "Take the pair (2, 3). C and D reveal 8% and 7% with the offer. A and B reveal 5% and 6% without it. The gap is 7.5% − 5.5% = +2 points. Add all six equally likely gaps to get −1.5 and divide by six for −0.25 points.",
+    "ask": "Why does changing the pair change the observed gap even if the four stores’ possible outcomes stay fixed?",
+    "answer": "A different pair changes who receives the offer and which outcome each store reveals. The estimated difference is unbiased across these lotteries, but it need not equal the true average in an individual draw."
+  },
+  "timing": {
+    "name": "Follow causes in time order",
+    "look": "Start with the long wait. It can make alerts attractive and can also make shortages more likely. Compare stores with similar waits to reduce this source of bias.",
+    "work": "Next start at the alert. If it helps the manager order earlier, and that prevents a shortage, earlier ordering transmits some of the effect. Holding it fixed would block precisely that route.",
+    "ask": "Would every variable measured before sign-up be a safe control?",
+    "answer": "No. Timing helps you rule out later responses, but a prior variable can itself be a common result of other causes. Explain why each variable belongs in the comparison using the arrows and the effect you want."
+  },
+  "control-choice": {
+    "name": "The same operation can help or hurt",
+    "look": "Start at each circle and follow the arrow to the estimate after adjustment. The true reduction in these simulations is three index units. Closer to the dashed line is better.",
+    "work": "In the chain, controlling for review effort blocks the benefit and moves 2.99 to −0.02. In the fork, controlling for initial pressure makes the two groups more comparable and moves 1.13 to 3.09.",
+    "ask": "What happens when both the offer and later pressure can trigger escalation?",
+    "answer": "Escalation is their common result, a collider. Holding it fixed can create an association. The simulated estimate moves from 3.01 to 2.19, away from the known value. In real data you need a causal argument because the true effect is hidden."
+  },
+  "target-mix": {
+    "name": "Who supplies the weights?",
+    "look": "Keep two observed reductions fixed. Long waits have a gap of about 3.311 points and short waits about 2.063. The bars change the mix of stores to which those gaps apply.",
+    "work": "For expansion to the 24 nonadopters, six have long waits. Calculate (6 ÷ 24) × 3.311 + (18 ÷ 24) × 2.063 ≈ 2.375 points. It is smaller than the 2.512 points for all stores.",
+    "ask": "Why might an attractive all-store average fail to justify expanding to the remaining stores?",
+    "answer": "The remaining group has fewer long waits and a smaller weighted gap. At 8.40 CU per point and a cost of 20 CU, its unrounded gap implies a loss of about 0.05 CU per store-week. Both calculations still require credible comparisons within wait groups."
+  },
+  "reuse": {
+    "name": "Count how many arrows end at the same store",
+    "look": "Follow each adopter’s arrow once. Two finish at B and one at C. There are three comparisons, but the evidence on the comparison side comes from only two stores.",
+    "work": "For the average across matched adopters, B receives weight two thirds and C one third. The weighted rate is (12 + 12 + 9) ÷ 3 = 11%. Averaging the two unique controls gives 10.5% and answers a different question.",
+    "ask": "What if B’s reported rate was one percentage point too high?",
+    "answer": "Lowering B to 11% changes two of the three terms. The matched mean becomes (11 + 11 + 9) ÷ 3 ≈ 10.33%, a drop of two thirds of a point. Reuse affects both sensitivity and uncertainty."
+  },
+  "balance": {
+    "name": "Check every starting difference",
+    "look": "The zero line means equal means on one measured variable. Distances are in standard deviation units. For balance, compare each distance from zero regardless of the side it is on.",
+    "work": "Delivery moves from 0.88 to zero. The baseline gap falls in size from 0.64 to 0.24. The urban gap grows in size from 0.09 to 0.52. These results refer to the score-only match with 19 retained adopters.",
+    "ask": "Does a 3.54-point estimated reduction settle the expansion decision?",
+    "answer": "No. City representation is less balanced and seven adopters are missing. Try the same-location restriction and check what it costs. It keeps 18 adopters in the extension. A change in the estimate can reflect who is retained as well as how the matching works."
+  },
+  "weeks-to-store": {
+    "name": "From eight weekly bars to one store",
+    "look": "Read the first two bars. S051 recorded shortages on 19 of 140 product-days in week 17 and 20 of 140 in week 18. Their percentages are about 13.57% and 14.29%. Every bar has the same denominator.",
+    "work": "Add the eight counts to get 142 stockout product-days out of 1,120. The pooled rate is 100 × 142 ÷ 1,120 ≈ 12.68%, the same as the mean of the unrounded weekly rates. The dashed line marks it.",
+    "ask": "Why do 400 weekly observations give 50 adoption decisions? What would happen if week were a grouping key?",
+    "answer": "Each of 50 stores made one decision and supplied eight weekly outcomes. Group by store ID and status to keep one rate per decision. Adding week makes each row a separate group. You would keep 400 rows and still have 50 decisions.",
+    "table": [
+      [
+        "Week",
+        "Shortages",
+        "Rate"
+      ],
+      [
+        "17",
+        "19",
+        "13.57%"
+      ],
+      [
+        "18",
+        "20",
+        "14.29%"
+      ],
+      [
+        "19",
+        "16",
+        "11.43%"
+      ],
+      [
+        "20",
+        "24",
+        "17.14%"
+      ],
+      [
+        "21",
+        "15",
+        "10.71%"
+      ],
+      [
+        "22",
+        "15",
+        "10.71%"
+      ],
+      [
+        "23",
+        "16",
+        "11.43%"
+      ],
+      [
+        "24",
+        "17",
+        "12.14%"
+      ]
+    ]
+  },
+  "parallel-trends": {
+    "name": "Follow the path that could not be observed",
+    "look": "The comparison stores improve from 13% to 10%. Carry their fall of three percentage points across to the adopters’ starting rate of 18%. This sets the dashed endpoint at 15%.",
+    "work": "The adopter rate actually finishes at 11%. The difference between the assumed 15% and observed 11% is four points. The before-and-after fall alone was seven points.",
+    "ask": "What change would make the dashed line misleading?",
+    "answer": "Suppose the alert stores also received extra staff and would have fallen five points without alerts. Their no-alert rate would be 13% and the implied benefit just two points. The 15% assumption needs a credible reason to expect a shared change."
+  },
+  "cost-threshold": {
+    "name": "A gain can cover its cost and still be uncertain",
+    "look": "Each row assumes a different amount of improvement came from another change among adopters. Read the central estimate against zero. The line through it shows the adjusted interval, holding the assumed change fixed.",
+    "work": "An unrelated one-point gain removes 1.4 × 6 = 8.40 CU of benefit per store-week. Two such points bring the central saving down from 18.52 CU to 1.72 CU.",
+    "ask": "With two points attributed to other changes, is a positive saving established across the whole interval?",
+    "answer": "No. The lower endpoint becomes 12.91 − 16.80 = −3.89 CU. Preserve rollout dates and records of staffing and stock checks. The scenarios describe what would matter, without telling us what actually happened."
+  },
+  "rollout-calculation": {
+    "name": "Carry a rise across groups",
+    "look": "Read the comparison group first. It worsens by about 1.24 points, from 10.36% to 11.60%. A parallel change would raise the adopters’ rate from 13.73% to about 14.97% without alerts.",
+    "work": "The observed adopter rate is about 10.39%. Subtract it from the assumed rate. The full data give a benefit of 4.585714… points, which rounds to 4.59. Subtracting the rounded labels gives 4.58.",
+    "ask": "Why is the estimated benefit larger than the observed fall among adopters?",
+    "answer": "Adopters improved while the comparison group worsened. The calculation credits the programme with avoiding the rise as well as delivering the fall, conditional on parallel trends. Multiply the unrounded reduction by 8.40 CU per point and subtract 20 CU to get 18.52 CU per adopter-week."
+  }
+}
+

@@ -1,0 +1,154 @@
+{
+  "starter": [
+    "`final` has one row per store and week. Try `print(final.groupby('week').size())`. Each row is eligible for an error calculation, even if the store misses a place on the weekly list.",
+    "If `score` is a column name, `final.sort_values('score', ascending=False)` places the largest scores first. Apply a limit separately to each week. A single `head(5)` on all the weeks would fill only one week’s capacity.",
+    "The preceding week supplies the competing forecast for this exercise. Write down the denominator of the selected rate and of the fraction of shortages captured before you code either one."
+  ],
+  "steps": [
+    {
+      "title": "When did we learn each input?",
+      "lines": [
+        [
+          3,
+          "Split by date before judging the methods",
+          "`.query` restricts the weekly table. The earlier eleven weeks supply the development records. The last three supply the test records. `.copy()` creates a separate table in which we can add scores."
+        ],
+        [
+          5,
+          "Refit the chosen rule once",
+          "`prediction_analysis()` reproduces the validation choice. Its first result names the selected method and the second records the penalty chosen for the regularised candidate. `fit_forecast` uses the development records to train the selected rule. The penalty matters only when that rule uses it."
+        ],
+        [
+          7,
+          "Attach both forecasts to the same rows",
+          "The model reads the predictors available before each week. The second rule simply repeats the most recently observed rate for that store. A single call can score all three weeks because the previous-week input is already recorded for each row."
+        ],
+        [
+          9,
+          "Check the unit of observation",
+          "Three weeks of 150 stores should give 450 different store-week keys. `.duplicated` tests the pair of columns, `.any()` detects even one repeat, and `not` requires no repeats."
+        ]
+      ],
+      "probe": "print(selection['selected'], len(development), len(final))\nprint(final.groupby('week').size().tolist())",
+      "why": "Linear regression was selected using earlier data. The fit uses 1,650 store-weeks and the test includes 150 in each of weeks 14, 15 and 16. The method stays fixed as the available weekly inputs change.",
+      "expected": "Linear regression 1650 450\n[150, 150, 150]"
+    },
+    {
+      "title": "Can last week’s rate accidentally be this week’s outcome?",
+      "lines": [
+        [
+          2,
+          "Look up a rate using two labels",
+          "After `.set_index`, each rate is identified by store and week. The same store can appear repeatedly because the week distinguishes its records."
+        ],
+        [
+          3,
+          "Move the requested date back by one",
+          "`from_arrays` joins each store identifier to its test week minus one. This pairs week 14 with week 13 even though week 13 is outside the test set."
+        ],
+        [
+          4,
+          "Check every match",
+          "`.loc` retrieves rates in the requested order. `.to_numpy()` removes index labels so the values can be compared position by position. `np.allclose` checks all 450 pairs within a small rounding tolerance."
+        ]
+      ],
+      "probe": "print(final.week.min(), prior_keys.get_level_values('week').min())\nprint(np.max(np.abs(final.lag_only.to_numpy() - actual.loc[prior_keys].to_numpy())))",
+      "why": "The first forecast week is 14 and the earliest input week is 13. The largest discrepancy is zero. Sorting by week alone would fail to protect the identity of the store.",
+      "expected": "14 13\n0.0"
+    },
+    {
+      "title": "Why does the error use 450 rows but the lists use 15?",
+      "lines": [
+        [
+          3,
+          "Use one scoring routine twice",
+          "`metrics` starts empty. On each pass `name` becomes a forecast column. The same observations, tie rule and capacity apply to both methods."
+        ],
+        [
+          5,
+          "Rank separately inside each week",
+          "Each `g` is a weekly table. `False` orders the score from high to low and `True` breaks a tie by ascending store ID. `.head(5)` keeps that week’s five rows. `pd.concat` stacks the lists. The underscore ignores the group name because the week is already a column."
+        ],
+        [
+          7,
+          "Check the resource constraint",
+          "The three group sizes must all be five. Each place represents one store-week of 140 product-days, giving 2,100 product-days across the 15 places."
+        ],
+        [
+          10,
+          "Count what was already observed",
+          "Sum the actual stockout product-days within each selected week. Divide by all selected product-days and multiply by 100 for a percentage. It equals the simple average of the selected rates because exposures are equal here."
+        ],
+        [
+          11,
+          "Measure prediction error on the full test",
+          "`final[name]` supplies all 450 forecasts for this rule. Square each observed-minus-predicted error, take the mean, then the square root. The result is a root mean squared error in percentage points."
+        ],
+        [
+          14,
+          "Save the list’s yield and coverage",
+          "The last fields refer to the selected rows. `burden` adds their three counts. `share` divides that sum by all stockout product-days across the test set, including those outside the selected rows."
+        ]
+      ],
+      "probe": "print([(r['rule'], round(r['rmse'], 3), r['weekly_stockouts']) for r in metrics])\nprint((np.array(metrics[0]['weekly_stockouts']) - metrics[1]['weekly_stockouts']).tolist())",
+      "why": "The model has error 2.963 points versus 4.163 for the previous-week rule. Their weekly lists differ by 10, 5 and 32 stockout product-days, for 47 more identified in total. Week 16 contributes most. The lists describe historical targeting, so a claim about prevention would need a separate test.",
+      "expected": "[('model', 2.963, [110, 115, 127]), ('lag_only', 4.163, [100, 110, 95])]\n[10, 5, 32]"
+    },
+    {
+      "title": "Why simulate the same experiment 500 times?",
+      "lines": [
+        [
+          2,
+          "Set up a separate example",
+          "The seed 6112 fixes the random sequence. `np.linspace` makes 20 equally spaced inputs from −2 to 2, including both ends. We want a prediction at zero, between the two central inputs."
+        ],
+        [
+          4,
+          "Collect results by model degree",
+          "The dictionary has one empty list for degree 1, a straight line, and one for degree 2, a quadratic. `range(500)` repeats the entire sampling and fitting exercise 500 times."
+        ],
+        [
+          5,
+          "Draw fresh noise",
+          "Every time through the outer loop, add 20 new standard normal draws to the same true curve x². Within that repetition both rules see the very same noisy outcomes."
+        ],
+        [
+          7,
+          "Predict at a single point",
+          "The inner loop visits the two dictionary keys. This version of `polyfit` lists coefficients from the constant upwards. At x = 0 all powers vanish except the constant, so `[0]` is the prediction to append."
+        ]
+      ],
+      "probe": "print([len(predictions[d]) for d in (1, 2)])\nprint(np.round([np.mean(predictions[d]) for d in (1, 2)], 3).tolist())",
+      "why": "Each list contains 500 predictions at zero. The straight line tries to span the high outer ends of a U shape, placing its average prediction well above the true value of zero.",
+      "expected": "[500, 500]\n[1.472, 0.001]"
+    },
+    {
+      "title": "Does the extra variability of a curve matter here?",
+      "lines": [
+        [
+          3,
+          "Read the model and its predictions together",
+          "`.items()` supplies a degree and the 500 predictions stored under it. Begin a fresh results list for this simulation."
+        ],
+        [
+          4,
+          "Measure two sources of error",
+          "The truth at zero is zero, so the squared distance of the mean prediction from the truth is `values.mean()**2`. `ddof=0` uses 500 in the denominator for the empirical spread of predictions around their mean."
+        ],
+        [
+          6,
+          "Add future noise only once",
+          "For these 500 values, mean square equals squared mean plus variance using denominator 500. The assertion checks this identity before adding the variance of a fresh independent observation, here 1."
+        ],
+        [
+          8,
+          "Return both studies with distinct labels",
+          "The `metrics` entry refers to the weekly forecasts. `decomposition` refers to the separate simulation. `all_stockouts` is the denominator for historical coverage."
+        ]
+      ],
+      "probe": "print([(r['degree'], round(r['bias2'], 3), round(r['variance'], 3), round(r['expected_loss'], 3)) for r in decomposition])",
+      "why": "The quadratic’s prediction variance rises from about 0.052 to 0.107. Its squared bias falls from about 2.166 to almost zero. That larger saving lowers estimated expected squared loss from about 3.22 to 1.11 at x = 0.",
+      "expected": "[(1, 2.166, 0.052, 3.217), (2, 0.0, 0.107, 1.107)]"
+    }
+  ]
+}

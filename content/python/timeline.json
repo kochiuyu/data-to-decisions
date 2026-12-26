@@ -1,0 +1,56 @@
+{
+  "lines": [
+    [
+      1,
+      "Start with every store-week",
+      "`world()` recreates the simulated data. The key `\"panel\"` selects the table with all 150 stores over 32 weeks. Expect 4,800 rows. Unlike the shorter baseline file, it includes both group labels and actual service dates."
+    ],
+    [
+      2,
+      "Ask which rows belong to S101",
+      "The double equals tests every store ID. The single equals assigns that column of True and False answers to `chosen`. Keep the S in the store name and use quotation marks."
+    ],
+    [
+      3,
+      "Allow either week",
+      "`.isin([24, 25])` gives True for weeks in that list. Week 24 is the last week before rollout and week 25 is the first week with the new service."
+    ],
+    [
+      4,
+      "Use both conditions",
+      "`chosen & both` means the row must meet the store condition and the date condition. The ampersand combines two full columns of answers. `.loc[...]` retains those rows and `.sort_values(\"week\")` puts the earlier week first."
+    ],
+    [
+      5,
+      "Check that the filter worked",
+      "The actual week labels must be 24 and 25, in that order, once apiece. `assert` stops here if any row is missing or repeated. Silence means this check passed."
+    ],
+    [
+      6,
+      "Read the two flags side by side",
+      "The outer brackets select columns and the inner brackets give their names in order. `to_string(index=False)` prints a compact table without the original row labels. A store’s group can remain fixed while its operating status changes."
+    ],
+    [
+      7,
+      "Select the shortage counts",
+      "`stockout_days` counts missing product-days. Reading the weeks in date order lets you see whether the count rose or fell when alerts started."
+    ],
+    [
+      8,
+      "Charge only when alerts run",
+      "Each stockout product-day costs 6 currency units. The second term charges 20 when `active` is 1 and zero when it is 0. Substituting `offer` here would charge the store in both weeks."
+    ],
+    [
+      10,
+      "Display two lists in the same order",
+      "`.tolist()` gives the values in week order. Take the first number in each list for week 24 and the second for week 25. Never compare a product-day count directly with a cost."
+    ],
+    [
+      11,
+      "Use the file as a check",
+      "`.eq(...)` compares each calculated cost with the recorded value for the same row. `.all()` returns True only if both comparisons succeed. The earlier check for two rows matters because `.all()` on an empty column can also give True."
+    ]
+  ],
+  "code": "panel = world()[\"panel\"]\nchosen = panel[\"store_id\"] == \"S101\"\nboth = panel[\"week\"].isin([24, 25])\npair = panel.loc[chosen & both].sort_values(\"week\")\nassert pair[\"week\"].tolist() == [24, 25]\nprint(pair[[\"week\", \"offer\", \"active\"]].to_string(index=False))\nempty = pair[\"stockout_days\"]\ncost = 6 * empty + 20 * pair[\"active\"]\nprint(empty.tolist())\nprint(cost.tolist())\nprint(cost.eq(pair[\"operating_cost\"]).all())",
+  "expected": " week  offer  active\n   24      1       0\n   25      1       1\n[23, 21]\n[138, 146]\nTrue"
+}

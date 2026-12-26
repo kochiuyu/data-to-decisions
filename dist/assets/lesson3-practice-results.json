@@ -3,5 +3,11 @@
   "budget_margin": 1.2395900646091231,
   "per_arm": 63,
   "audit_cost": 1550,
-  "budget_cost": 1000
+  "budget_cost": 1000,
+  "margins_at_61_and_62": [
+    1.0037906934454213,
+    0.9956626998095451
+  ],
+  "total_trial_stores": 126,
+  "extra_funding": 550
 }

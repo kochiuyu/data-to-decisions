@@ -1,0 +1,567 @@
+{
+  "2": [
+    {
+      "chart": "Correlation measures linear pattern, not every relationship",
+      "name": "Look for a straight trend",
+      "look": "Cover the numbers above the four panels. Trace each cloud from low X to high X. In which panels can one straight line follow the dots closely?",
+      "work": "The curved panel falls and then rises. A line through its centre would be flat. The order of the dots still tells a precise story.",
+      "ask": "In the U-shaped example, Y = X². What would you predict at X = −3 and X = 3? Why does a correlation of zero miss that pattern?",
+      "answer": "Both give 9. A step to the right lowers Y on the left branch and raises it on the right. The opposite trends cancel in a straight-line summary. Plot the points before ruling out a relationship."
+    },
+    {
+      "chart": "Both bin widths locate the same central concentration",
+      "name": "Two ways to group the same stores",
+      "look": "Find the tick at 12% on both horizontal axes. Move right by four percentage points. Those bars cover the same stores in both panels.",
+      "work": "On the left, 41 of the 150 stores are in the first interval and 33 in the next. On the right they occupy a single bar.",
+      "ask": "The right bar looks taller. Did any store run out more often?",
+      "answer": "No. The two bars on the left together represent (41 + 33) ÷ 150 = 49.3% of the stores. A change in the bins can change which bar looks most important.",
+      "table": [
+        [
+          "Rate, lower end included",
+          "Stores",
+          "Share"
+        ],
+        [
+          "12% to below 14%",
+          "41",
+          "27.3%"
+        ],
+        [
+          "14% to below 16%",
+          "33",
+          "22.0%"
+        ],
+        [
+          "12% to below 16%",
+          "74",
+          "49.3%"
+        ]
+      ]
+    },
+    {
+      "chart": "Distribution of baseline stockout rates",
+      "name": "Find a store’s bar",
+      "look": "Check the vertical unit first. A height of 74 means 74 stores. The rate for a single store belongs on the horizontal axis.",
+      "work": "Include the left edge of each interval and leave out the right edge. That rule gives every store just one home.",
+      "ask": "Where would you count a store at exactly 12%? How many stores are below 12%?",
+      "answer": "Exactly 12% enters the third bar. The first two bars give 3 + 59 = 62 stores below 12%, or 41.3% of 150. Including both ends would count a boundary value twice."
+    },
+    {
+      "chart": "Density shape and quartiles of store stockout rates",
+      "name": "From a shape to the middle half",
+      "look": "Draw an imaginary line down from the widest part of the upper shape. It marks a rate around which many stores cluster. The height of that shape is smoothed.",
+      "work": "For a numerical reading, use the box underneath. Its left edge is 11.07%, its middle mark 12.63%, and its right edge 14.55%.",
+      "ask": "How wide is the middle half of store rates? Does a rate outside that interval mean a data error?",
+      "answer": "The width is 14.55 − 11.07 = 3.48 percentage points. This is the interquartile range. About a quarter of stores lie above the upper edge by construction. Check their records before judging them."
+    },
+    {
+      "chart": "The delivery groups overlap despite different centres",
+      "name": "Compare the centres, then the exceptions",
+      "look": "Find the central mark in each box and project it down to the horizontal axis. The long-wait median is about three percentage points higher.",
+      "work": "Now read the ranges. A short-wait store reached 15.27% and a long-wait store recorded 9.20%.",
+      "ask": "A manager says that any long-wait store should come before any short-wait store in the review queue. Which comparison challenges that rule?",
+      "answer": "The short-wait store at 15.27% has a rate 6.07 percentage points above the long-wait store at 9.20%. A higher group median leaves room for the opposite ordering of individual stores."
+    },
+    {
+      "chart": "The same chain over the first eight weeks",
+      "name": "Read a small movement on a long scale",
+      "look": "Place a finger at week 1. Follow the solid line to the highest point, week 3. A vertical axis starting at zero makes the rise look small.",
+      "work": "The rates are about 12.38% and 12.98%. The change is 0.60 percentage points using the displayed numbers.",
+      "ask": "If the weekly average barely changes, must every store have a stable rate?",
+      "answer": "No. For two equally weighted stores, one can rise from 10% to 14% while the other falls from 14% to 10%. Their average stays at 12%. Check individual histories before planning visits."
+    },
+    {
+      "chart": "Baseline demand and stockouts across all stores",
+      "name": "Read the spread at one level of demand",
+      "look": "Choose a narrow vertical strip near demand index 110. Within that strip the stores have similar demand. The vertical positions give their different shortage rates.",
+      "work": "Now compare the left and right halves of the whole cloud. A tendency to rise can coexist with large differences among stores with similar demand.",
+      "ask": "If two stores have the same demand index, can you use the upward pattern to say that both have exactly the same stockout rate?",
+      "answer": "No. The pattern helps estimate a typical rate. Individual outcomes still vary. To prioritise two similar stores, inspect extra information such as delivery waits and recent shortages."
+    },
+    {
+      "chart": "Within-group percentages reveal the heavier high-stockout share",
+      "name": "Which group supplies the denominator?",
+      "look": "Start with the segment labelled above 15%. Each full bar represents its own delivery group, so two equal lengths would mean equal shares even if the groups had different sizes.",
+      "work": "Read the long-wait segment as 28 of 79. The short-wait segment represents just 1 of 71.",
+      "ask": "Across all 150 stores, what share exceed 15%? Why not take the simple average of the two percentages?",
+      "answer": "Pool the counts first. There are 29 of 150, or 19.3%. Averaging 35.4% and 1.4% gives each group half the weight even though one has eight more stores.",
+      "table": [
+        [
+          "Wait",
+          "Above 15%",
+          "All stores"
+        ],
+        [
+          "4–5 days",
+          "28",
+          "79"
+        ],
+        [
+          "2–3 days",
+          "1",
+          "71"
+        ]
+      ]
+    },
+    {
+      "chart": "Binned demand–stockout relationship",
+      "name": "One dot now stands for 30 stores",
+      "look": "Compare the five dots with the earlier cloud. Each dot here sits at the mean demand and mean rate of a group. The gaps between dots can vary because demand values bunch together.",
+      "work": "The lowest-demand group averages 10.89% and the highest 13.57%. Their difference is about 2.68 percentage points.",
+      "ask": "The two middle-high dots lie almost level. Does that tell you all 60 stores had the same rate?",
+      "answer": "No. Each dot compresses 30 values. Two groups can both average about 13.33% and have very different spreads. Return to the individual dots when predicting one store’s rate."
+    }
+  ],
+  "3": [
+    {
+      "chart": "Larger samples concentrate the mean around its target",
+      "name": "One check or an average of checks",
+      "look": "Read one vertical spike as a possible sample proportion. The dashed line stays at 0.4 because the probability for each individual check stays the same.",
+      "work": "With a single check the only results are 0 and 1. With ten checks, four successes put the average on the dashed line. With 50, twenty do.",
+      "ask": "Why can the tallest spike in the last panel be shorter even though its results cluster more tightly?",
+      "answer": "There are more possible counts, from 0 through 50. At 50 checks the proportions are only 0.02 apart. Compare the total probability near 0.4 across many spikes, or compare the standard errors. Looking at the single highest spike misses the narrowing."
+    },
+    {
+      "chart": "Intervals vary across samples while the population mean stays fixed",
+      "name": "Count the intervals that cross the target",
+      "look": "Imagine an auditor repeating the entire study 24 times. Each row shows a new interval. The vertical reference at 10 belongs to the population and stays still.",
+      "work": "Read across one row. If a line stops short of 10 or starts beyond 10, the method missed on that draw. There is one such interval here.",
+      "ask": "How often did the intervals cover 10 in this picture? Should every set of 24 have this result?",
+      "answer": "23 ÷ 24 is about 95.8%. Another batch can miss more or fewer times. The 95% refers to repeated use of the same procedure under its assumptions. You generally cannot tell whether your one real interval missed."
+    },
+    {
+      "chart": "Small-sample t reference distributions have heavier tails",
+      "name": "Find the extra uncertainty in the tails",
+      "look": "Move out from zero towards 3. At that distance the curve for four degrees of freedom sits above the standard normal curve. Extreme values receive more probability.",
+      "work": "In a one-sample mean problem a sample of five gives four degrees of freedom. Estimating the spread from just five observations can leave a very noisy denominator.",
+      "ask": "For the same standard error, which gives a wider two-sided 95% interval, a normal cutoff or a t cutoff with four degrees of freedom?",
+      "answer": "Use about 2.78 standard errors on either side for t with four degrees of freedom, compared with 1.96 for the normal. The heavier tails push the cutoff farther from zero."
+    },
+    {
+      "chart": "A 5% rejection rule allocates tail area according to the alternative",
+      "name": "Keep the same false-alarm budget",
+      "look": "Find zero in each panel and move left to −2.20. The right-sided test has no rejection region on that side. The two-sided test has one beyond −2.045.",
+      "work": "You have 5% to allocate under the null. Splitting it into 2.5% in each tail moves the positive cutoff from 1.699 to 2.045.",
+      "ask": "For −2.20 with 29 degrees of freedom, which of the pictured tests would reject at 5%?",
+      "answer": "Only the two-sided test. The value lies to the left of −2.045. Even a large negative result does not support the increase specified by the right-sided alternative. Choose the direction before inspecting the result."
+    },
+    {
+      "chart": "Power is the alternative probability beyond the rejection boundary",
+      "name": "Read two areas against a single boundary",
+      "look": "Start with the cutoff at 1.645. Everything to the right would trigger a decision. Follow the solid curve first, then the dashed curve.",
+      "work": "Under the null, 5% of the area is on that side. If the true signal is two standard errors to the right, 63.9% is there. This second probability is the power.",
+      "ask": "Imagine 100 independent studies with that two-standard-error signal. About how many would fail to detect it?",
+      "answer": "Roughly 36. The area to the left under the dashed curve is 100% − 63.9% = 36.1%. The 5% figure answers how often you would raise a false alarm if the null were true."
+    },
+    {
+      "chart": "Replacement determines whether a store can appear twice in a draw",
+      "name": "Count the cards, then count the stores",
+      "look": "Trace S149 in the observed row and in the bootstrap row. Two copies can appear because the original card goes back into the stack after each draw.",
+      "work": "The five positions in the bottom row use just three stores. S149 and S004 have two positions each. S030 has one.",
+      "ask": "Suppose only S149’s recorded rate rises by five percentage points. How far would this particular five-card average move?",
+      "answer": "Two of five terms increase by five points. The mean increases by (5 + 5) ÷ 5 = 2 points. The weighting changes from draw to draw. The full exercise uses 30 positions."
+    },
+    {
+      "chart": "Two thousand bootstrap means summarize repetition within the audit",
+      "name": "Which quantity was counted 2,000 times?",
+      "look": "Imagine drawing 30 stores with replacement and writing just one number on a slip, their mean rate. Put that slip in the bin for its value.",
+      "work": "Repeat until there are 2,000 slips. About 50 fall below the lower percentile and about 50 above the upper one. Ties can affect the exact counts.",
+      "ask": "Can you conclude that 95% of individual stores have stockout rates between 10.357% and 12.738%?",
+      "answer": "No. The dashed limits enclose roughly the middle 95% of resampled means. They describe uncertainty about an average. For a range of individual rates, inspect the original 30 stores."
+    },
+    {
+      "chart": "Audit-minus-system differences across the 30 matched stores",
+      "name": "Read the sign before counting the bars",
+      "look": "The horizontal coordinate is the audit rate minus the system rate at the same store. A negative gap means the system recorded more stockouts.",
+      "work": "Use S095 to test the bin boundary. The audit recorded 17 and the system 10 out of 140 product-days. The exact gap is 7 ÷ 140 × 100 = +5 points, so it belongs in the bar starting at +5.",
+      "ask": "The mean gap is about +0.26 points. Would you certify that the two records agree at each store?",
+      "answer": "No. The standard deviation of the gaps is 3.27 points. Inspect large gaps on both sides and verify that each pair refers to the same products and dates. A small average can hide large errors in both directions.",
+      "table": [
+        [
+          "Gap in points",
+          "Store count"
+        ],
+        [
+          "3 to below 5",
+          "2"
+        ],
+        [
+          "5 to below 7",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "4": [
+    {
+      "chart": "Deviations add for one row; squared deviations add across the fitted sample",
+      "name": "Follow the two moves before squaring",
+      "look": "Read the heights from the mean to the fitted value and then from the fit to the observation. Upward moves count positively. Downward moves count negatively.",
+      "work": "Try a mean of 10%, a fitted rate of 13% and an observation of 12%. The steps are +3 and −1. Their sum is the observed departure of +2 points.",
+      "ask": "Do the two squared moves add to the squared departure for this store?",
+      "answer": "No. 3² + (−1)² = 10, while 2² = 4. Expanding the square also gives a cross term, 2 × 3 × (−1) = −6. In ordinary least squares with an intercept, those cross terms sum to zero across the fitted sample."
+    },
+    {
+      "chart": "Baseline rate by delivery time",
+      "name": "Four means from four different groups",
+      "look": "Trace the four heights from two through five days. Each point represents all stores at that wait, averaged over the baseline. No store moves along this line.",
+      "work": "The two-day group averages 10.23% and the five-day group 15.22% when each is rounded to two decimals. The difference using unrounded rates is about five points.",
+      "ask": "May we promise that shortening a store’s delivery from five days to two will remove five percentage points of shortages?",
+      "answer": "No. The two sets of stores may differ in demand, location or other ways. The gap describes the observed groups. A promise about changing one store’s delivery requires a credible comparison for that intervention."
+    },
+    {
+      "chart": "The overall mean ignores differences in delivery time",
+      "name": "Start with a forecast that knows no delivery times",
+      "look": "The dashed horizontal line is the prediction 12.74% for every store. Move your finger from two days to five days. The line stays at the same height.",
+      "work": "A dot above it means the actual rate exceeded this prediction. A dot below it means the forecast was too high.",
+      "ask": "An analyst changes the forecast to 12% for all stores. Could that give a smaller sum of squared errors here?",
+      "answer": "No. The unrounded sample mean minimises the sum of squared errors among constant forecasts. To improve that score, let predictions vary with information such as delivery times."
+    },
+    {
+      "chart": "Grouping lets fitted rates differ across delivery patterns",
+      "name": "Two groups or four?",
+      "look": "Follow an orange segment from two to three days. Both waits receive the same prediction. The four separate markers allow a different prediction for every whole-day wait.",
+      "work": "At the boundary, a move from three days to four changes the two-group fit from 11.158% to 14.166%. The four-group fit changes from about 11.92% to 13.14%.",
+      "ask": "Does the near-vertical connector show what happens to a real store when it waits another hour?",
+      "answer": "No. It shows where an analyst put a cut in the grouping rule. The fitted jump is 3.008 points in that rule. The records contain observations at whole days and do not identify an hourly effect."
+    },
+    {
+      "chart": "A store’s residual is its vertical distance from the fitted line",
+      "name": "Why the sign and the last decimal matter",
+      "look": "At four days, follow the fitted line down to the dot for S001. The vertical move is negative because the store ran out less often than the line predicted.",
+      "work": "Using the values behind the labels gives 9.19643 − 13.43292 = −4.23649 percentage points. Report −4.24 to two decimal places.",
+      "ask": "A classmate obtains −4.23 using the graph. Is the sign or the calculation wrong?",
+      "answer": "The sign is correct. The labels were already rounded to 9.20 and 13.43, giving −4.23. Keep full precision for subtraction and round the result only at the end."
+    },
+    {
+      "chart": "Residuals should be examined against the predictor, not only in a histogram",
+      "name": "A mean of zero can hide a pattern",
+      "look": "Locate the horizontal zero line. Read the sign and spread of the residuals separately for each waiting time. A whole cluster below zero suggests systematic overprediction there.",
+      "work": "The four-day group averages −0.29 points. At the same wait individual errors go from about −4.24 to +3.17 points.",
+      "ask": "If the overall mean residual is zero, how can the four-day average be negative?",
+      "answer": "The other waits can offset it. Fitting an intercept forces the overall training residuals to sum to zero. That constraint applies across the whole sample, so it cannot guarantee a good fit within every group."
+    },
+    {
+      "chart": "The four forms imply modest differences in this delivery range",
+      "name": "Read the units behind similar lines",
+      "look": "Trace each line only from two to five days, the range in the data. The curves are close. To understand what the fitted coefficients mean, identify which axis was logged in the equation.",
+      "work": "A model in the original units treats a one-day increase as a fixed number of points. If only the outcome is logged, an extra day represents a fixed proportional change in the fitted rate.",
+      "ask": "If two equations nearly agree at three days, do they have to agree at ten days?",
+      "answer": "No. An additive change and a proportional change accumulate differently. Ten days is outside the observed range, so the graph gives little evidence about either prediction there."
+    },
+    {
+      "chart": "A line on the log-outcome scale becomes a curve on the rate scale",
+      "name": "Return from logarithms to rates",
+      "look": "For a given wait, read the left panel in log units and the right in percentages. The heights use different scales. An equal rise on the left becomes a common multiplier on the right.",
+      "work": "For example, a multiplier of 1.10 takes 10% to 11% and 15% to 16.5%. The second rise is larger in points. The fitted curve also uses a common correction for averaging after exponentiation.",
+      "ask": "Why is 1.10 times the old rate different from adding ten percentage points?",
+      "answer": "The multiplication adds one tenth of the starting rate. The rises are 1 and 1.5 percentage points. Adding ten points would take the two rates all the way to 20% and 25%."
+    },
+    {
+      "chart": "Demand permits a continuous comparison of linear and curved fits",
+      "name": "Which predictor has changed?",
+      "look": "Read the horizontal label again. Each dot now sits above its demand index. The outcome and the 150 stores are unchanged. Look at the curve near the edges where dots are sparse.",
+      "work": "A straight line has one slope. The quadratic can bend once and the cubic can have two turns. A flexible curve may follow an unusually high or low observation at the edge.",
+      "ask": "Would a smaller error on these same stores settle which curve a forecasting team should use?",
+      "answer": "No. The more flexible equations can follow chance variation. Set aside new observations, choose one error measure and compare every candidate on exactly those observations."
+    },
+    {
+      "chart": "The demand spline permits a flatter relationship after index 110",
+      "name": "A change of slope at 110",
+      "look": "Trace the line up to the knot at 110 and continue along the shallower segment. There is a bend but the two pieces meet. The added term is zero at the knot.",
+      "work": "Below 110, each extra index point adds about 0.1125 percentage points. Above 110 the increase is only about 0.0161.",
+      "ask": "Compare the predicted increases from 100 to 110 and from 110 to 120. Does the fitted rate fall after the knot?",
+      "answer": "The first ten points add about 1.125 percentage points. The next ten add 0.161. The line still rises because the later slope is positive. The value 110 was chosen to illustrate the method."
+    },
+    {
+      "chart": "Local fits use nearby stores rather than one global equation",
+      "name": "How far does the neighbourhood reach?",
+      "look": "Pick a target demand of 100. Imagine widening a strip around it until the required number of stores is inside. A nearby store influences the local line more than a distant one.",
+      "work": "The 35% window reaches the 53rd closest store and the 65% window reaches the 98th. The wider window borrows information from farther away.",
+      "ask": "Why be especially cautious when reading a local fit near the largest observed demand?",
+      "answer": "Most neighbours lie to one side at the edge. Unusual observations have less support around them. Compare both widths and check how many nearby stores there actually are before trusting a bend."
+    }
+  ],
+  "5": [
+    {
+      "chart": "An interaction changes how the group difference varies with X",
+      "name": "Measure two gaps at the same X values",
+      "look": "Choose a low X and trace the vertical distance from the D = 0 line to the D = 1 line. Now repeat at a higher X. In the parallel panel the gap stays the same.",
+      "work": "In the other panel, subtract one group’s intercept and slope from the other’s. The gap at X is c + dX. A change in this gap is what the interaction measures.",
+      "ask": "Suppose the group gap is 1 point at two days and 2 points at four days. What is d, in points per day?",
+      "answer": "The gap grows by 2 − 1 = 1 point across 4 − 2 = 2 days. Divide to get d = 0.5 points per day. The two levels need not coincide at the start."
+    },
+    {
+      "chart": "Adjusted group profiles",
+      "name": "Separate a starting difference from an extra rise",
+      "look": "Trace both fitted lines at the two-day mark. Now compare them at five days. Demand is held at 100 and the promotion share at one quarter for both groups.",
+      "work": "The simplified shop example began with two equal rates. The fitted retail model already has an urban premium at two days. Use the change in the gap to study the interaction.",
+      "ask": "How much wider is the urban gap after the three extra days?",
+      "answer": "About 0.685 percentage points, using the fitted interaction of 0.228335 points per day times three. Subtracting the rounded values in the table gives about 0.68. This is the estimated widening, separate from the initial gap.",
+      "table": [
+        [
+          "Wait",
+          "Nonurban",
+          "Urban"
+        ],
+        [
+          "2 days",
+          "9.13%",
+          "10.59%"
+        ],
+        [
+          "5 days",
+          "13.73%",
+          "15.87%"
+        ]
+      ]
+    },
+    {
+      "chart": "Mean and individual uncertainty around the Lesson 4 line",
+      "name": "Choose a band by the decision",
+      "look": "At a five-day wait, look vertically through the line and both bands. The narrower band describes uncertainty about the average response. A new individual store can lie much farther away.",
+      "work": "This diagram returns to the one-predictor model. A mean of 15.05% is estimated quite precisely. A single comparable store also has its own unexplained variation.",
+      "ask": "One new five-day store records 17%. Is that outside the pictured 95% prediction interval?",
+      "answer": "It is inside 11.83% to 18.27%, even though it is above the mean interval. An individual observation is compared with the wider band. Both intervals use the assumptions of the simple regression.",
+      "table": [
+        [
+          "Target at 5 days",
+          "Lower",
+          "Upper"
+        ],
+        [
+          "Mean rate",
+          "14.62%",
+          "15.48%"
+        ],
+        [
+          "New store",
+          "11.83%",
+          "18.27%"
+        ]
+      ]
+    },
+    {
+      "chart": "Observed versus fitted baseline rates",
+      "name": "Use the diagonal as a perfect prediction",
+      "look": "Read across at the fitted value of S023. At that same horizontal coordinate the diagonal sits at 15.18%. The store’s dot is higher, at 18.30%.",
+      "work": "A vertical move from the diagonal to the dot gives the signed residual. For S023 it is +3.12 percentage points.",
+      "ask": "Where would this same store appear on the residual plot that follows?",
+      "answer": "Keep the horizontal coordinate at about 15.18% and change its height to +3.12 points. The diagonal will become a horizontal zero line. You can now compare the errors directly."
+    },
+    {
+      "chart": "Residuals versus fitted values",
+      "name": "Check whether a pattern survives the fit",
+      "look": "Scan a strip around the zero line from left to right. Are the dots generally centred on it? Then compare the thickness of the cloud at small and large fitted values.",
+      "work": "A curved centre would suggest a missing pattern in the average. A widening spread would suggest that the size of typical errors depends on the fitted value.",
+      "ask": "If the centre bends, would reporting robust standard errors straighten it?",
+      "answer": "No. Robust standard errors change how uncertainty in the coefficients is estimated. They leave the fitted values and residuals in place. Investigate the model, units and records, then check a revised fit on fresh observations."
+    }
+  ],
+  "6": [
+    {
+      "chart": "The loss function determines which misses are expensive",
+      "name": "What does a one-sided cost change?",
+      "look": "Start at zero on the horizontal axis and move two points to the right. Positive means observed minus forecast is positive. The forecast was too low.",
+      "work": "The absolute rule charges 2 and the squared rule charges 4. The asymmetric rule charges twice for a shortfall, so it also gives 4 here.",
+      "ask": "Move the same distance left of zero. Which charge changes, and what business concern might justify it?",
+      "answer": "Only the asymmetric charge changes, from 4 to 2. It models a setting where preparing too little costs twice as much per point as preparing too much. Agree on that cost with the decision maker before fitting."
+    },
+    {
+      "chart": "Validation must reproduce the information available at prediction time",
+      "name": "Read the calendar in each row",
+      "look": "Use the lower three rows as separate forecasting rehearsals. Cover the later weeks and read the green training block. The next orange block is what that fit must predict.",
+      "work": "Week 8 is held out in the first rehearsal. By the time weeks 10 and 11 are predicted, the outcome in week 8 is available for training. It is still scored only once in validation.",
+      "ask": "Could week 14 help choose the penalty if the team planned to report weeks 14–16 as the final test?",
+      "answer": "No. Using week 14 to make a modelling choice would spend part of the final test on selection. Use only validation through week 13 to choose, refit, then evaluate on the final three weeks."
+    },
+    {
+      "chart": "The quadratic fit improves training loss but worsens validation loss",
+      "name": "Compare the two lines across models",
+      "look": "Place a finger on the additive model and move to the quadratic model. The solid line falls slightly. The dashed line moves up. Lower error is better on either line.",
+      "work": "The training score improves by 2.790 − 2.756 = 0.034 points. On later weeks the error gets worse by 2.800 − 2.780 = 0.020 points.",
+      "ask": "If the only choice were between those two models and the goal were forecasting later weeks, which would you take forward?",
+      "answer": "The additive model has the lower validation error. Its lead is small, so report the size of the difference. A lower fitting error alone is weak evidence for adding terms."
+    },
+    {
+      "chart": "Validation selects alpha 0.01 before the final period",
+      "name": "Decode the horizontal scale",
+      "look": "The horizontal value is a power of ten. From −3 to −2, the penalty moves from 0.001 to 0.01. A step of one on this scale multiplies the penalty by ten.",
+      "work": "Find the lowest validation error. At 0.01 it is 2.7819 points. At 0.1 the value is 2.7871. Both were scored on the same 900 validation rows.",
+      "ask": "How much worse is the value at 0.1? Does this tiny difference guarantee that 0.01 will win next month?",
+      "answer": "The observed difference is 0.0052 percentage points. The prespecified rule selects 0.01 from the tested grid. The gap is a historical estimate and the next month may rank the choices differently."
+    },
+    {
+      "chart": "A stronger penalty can remove terms from the forecasting equation",
+      "name": "Track a coefficient towards zero",
+      "look": "Follow just one coloured line from left to right. Moving right increases the penalty. A zero height means this feature’s fitted coefficient at that penalty is zero.",
+      "work": "A line below zero still contributes to the prediction. It is only when it reaches zero that the term drops out. The untouched intercept is separate.",
+      "ask": "If one of two related predictors falls to zero, have we shown that it has no relationship to stockouts?",
+      "answer": "No. The other predictor may carry similar information. The penalty rewards a shorter forecasting equation. A zero selected coefficient in this fit is not a causal finding."
+    },
+    {
+      "chart": "Ten of eighteen constructed features remain in the selected LASSO",
+      "name": "Read a standardised coefficient",
+      "look": "Look at the term for planned promotion. The bar marked +0.711 uses rate points for a rise of one training standard deviation in the constructed feature.",
+      "work": "Each column was standardised separately, even the product terms. This view ranks the six largest magnitudes. Four other nonzero terms still contribute to the prediction.",
+      "ask": "Can you add 1.159 to 0.999 and announce the effect of one more day in an urban store?",
+      "answer": "No. Lead time and lead time multiplied by location have different scales. Other terms involving the wait can also change. Build the two complete input rows, apply the saved transformation and subtract their forecasts."
+    },
+    {
+      "chart": "Final observed rates versus frozen forecasts",
+      "name": "Separate a missed target from the size of a miss",
+      "look": "Pick a dot near a 12% prediction. Go vertically from the diagonal to that dot. The direction tells you whether the model predicted too much or too little. The size of the move gives the absolute error.",
+      "work": "The dots cover 150 stores in each of three weeks. Only five per week enter the review list. Those two denominators answer different questions.",
+      "ask": "Imagine one unselected store records 17% after a forecast of 12%. Does this change the score for the chosen stores, the error over all rows, or both?",
+      "answer": "The list was already fixed, so its recorded shortages stay unchanged. The missed store contributes (17 − 12)² = 25 squared points to the sum used for RMSE across all 450 rows."
+    }
+  ],
+  "7": [
+    {
+      "chart": "Random assignment varies the estimate around the population effect",
+      "name": "Hold the stores fixed and move the offer",
+      "look": "Read a row as one possible lottery result. The label on the left names the two stores offered the service. The value on the right is their mean rate minus the mean at the other two stores.",
+      "work": "The dashed line at −0.25 is the average of all six results. Negative here favours the offer. You only get to observe one row in a real trial.",
+      "ask": "How often would this lottery give a positive estimate even though the average effect is negative?",
+      "answer": "Three outcomes are positive, +0.5, +0.5 and +2. Each pair is equally likely, so the chance is 3 ÷ 6 = 1/2. Random assignment removes systematic selection in expectation. A single small trial can still point the wrong way."
+    },
+    {
+      "chart": "The service interval clears zero and reaches just below break-even",
+      "name": "Look for two thresholds",
+      "look": "Begin at zero and trace the whole interval. It sits above zero, supporting a reduction in shortages. Now locate the dashed break-even line near its left end.",
+      "work": "With the more precise values, the interval starts at 2.355 points. The service needs 2.381 points to cover its costs. That small difference is easy to miss by eye.",
+      "ask": "Can a trial support a service improvement and still leave the finance team uncertain?",
+      "answer": "Yes. The lower end is about 0.026 points short of break-even. At 8.40 currency units per point that corresponds to a possible net loss of about 0.22 per offered store per week. The central estimate is a gain of 9.28."
+    }
+  ],
+  "8": [
+    {
+      "chart": "Chain: D → M → Y",
+      "name": "Follow the intended benefit",
+      "look": "Start at adoption D. Follow the arrow to order reviews M and then to stockouts Y. Both arrows point along the route that an alert could use to help the store.",
+      "work": "Holding M fixed means comparing stores whose reviews occurred equally early. That takes away the difference in review timing that the alert may have produced.",
+      "ask": "You want the total effect of alerts, including benefits from ordering earlier. Should the main comparison fix the review time?",
+      "answer": "No. In this graph the entire route passes through M. Keeping that response fixed blocks the route you wanted to include. Review timing is called a mediator."
+    },
+    {
+      "chart": "Fork: D ← X → Y",
+      "name": "Find the shared starting point",
+      "look": "Put a finger on X, the prior delivery wait. Follow one arrow towards adoption and the other towards shortages. The two groups can differ in shortages because they started with different waits.",
+      "work": "Trace the path from D backwards to X and forwards to Y. An open route into D like this can distort a comparison even if adoption has no effect.",
+      "ask": "If delivery waits are the only common cause in the graph, what would a comparison within a four-day wait achieve?",
+      "answer": "It holds X fixed and blocks this route. You still need four-day stores in both groups. Repeat within the relevant waits and combine the comparisons using weights for the target population."
+    },
+    {
+      "chart": "Collider: D → C ← Y",
+      "name": "Notice where the arrowheads meet",
+      "look": "The effect of adopting and the effect of poor results both point at escalation C. Studying only escalated stores adds information about the possible causes.",
+      "work": "Imagine the rule is to escalate if either adoption or poor results occur. Among escalated stores, knowing a store did not adopt tells you it had poor results.",
+      "ask": "Could a comparison drawn only from escalated cases make adoption look protective, even if it has no effect?",
+      "answer": "Yes. Nonadopters qualify here only through poor results, while adopters can qualify with any outcome. Conditioning on a shared consequence can create an association. Such a meeting point is called a collider."
+    },
+    {
+      "chart": "B → A ← C, with A → R",
+      "name": "Watch for selection one step downstream",
+      "look": "First cover R. At A the two arrowheads face each other, so the path between B and C is blocked unless you condition on A or one of its consequences.",
+      "work": "Uncover R. A report is a consequence of escalation. Restricting to reported cases may give information about escalation even if the analysis leaves A out.",
+      "ask": "Which of three analyses leaves the path blocked, using all cases, holding A fixed, or selecting on R?",
+      "answer": "Using all cases leaves it blocked. Holding A fixed opens the route. Selecting on R opens it too, because R descends from A. An open route permits an association, although its size depends on the data."
+    },
+    {
+      "chart": "A ← C → B → E ← D",
+      "name": "Walk from A to D in both directions",
+      "look": "Start from A and trace A ← C → B → E ← D. At C the arrows point away from each other. At B one points in and one out. At E both point in.",
+      "work": "With no controls, E blocks this path. Conditioning on E opens it. You can still block an open path by holding a noncollider on the path fixed.",
+      "ask": "What changes when C is fixed as well as E?",
+      "answer": "The route closes at C. E still has two incoming arrows and is conditioned on, but a single closed part blocks the whole path. This conclusion concerns the route drawn here.",
+      "table": [
+        [
+          "Hold fixed",
+          "A to D",
+          "Reason"
+        ],
+        [
+          "Nothing",
+          "Blocked",
+          "At E"
+        ],
+        [
+          "E",
+          "Open",
+          "No barrier"
+        ],
+        [
+          "E and C",
+          "Blocked",
+          "At C"
+        ]
+      ]
+    },
+    {
+      "chart": "Both X and Z affect assignment and outcome",
+      "name": "Check every route into the treatment",
+      "look": "Leave the causal arrow D → Y alone. Start with the two arrows entering D. Each leads back to a variable that also points to Y.",
+      "work": "If X is delivery time and Z is the prior rate, matching waiting times deals with D ← X → Y. The earlier shortage history can still distinguish the groups.",
+      "ask": "Why could two equally slow stores still be poor comparisons for the effect of adoption?",
+      "answer": "If managers with worse prior shortages sign up more and their stores continue to have more shortages, the route D ← Z → Y remains open. Under this diagram compare stores with both X and Z held fixed."
+    },
+    {
+      "chart": "D → Y ← X",
+      "name": "Can an extra variable improve precision?",
+      "look": "X leads to the outcome but has no arrow into the treatment. Since D and X are independent here, X does not provide a competing explanation for treatment selection.",
+      "work": "The unexplained part without X is 2X + e. With independent components of unit variance, its variance is 4 + 1 = 5. Accounting for X leaves only the noise e.",
+      "ask": "In this example, what fraction of that unexplained variance remains after adding X?",
+      "answer": "One fifth, or 20%. With the same independent variation in D, the large-sample standard error is about √(1/5) of its former size. The model can estimate the same effect more precisely."
+    },
+    {
+      "chart": "X → D → Y",
+      "name": "What variation is left in D?",
+      "look": "Trace the route from X to Y. It goes entirely through D. Once D is known, X provides no additional outcome signal in this model.",
+      "work": "The equation D = 2X + u gives treatment variance 5 when X and u are independent with unit variance. Holding X fixed leaves only the variance 1 from u.",
+      "ask": "Why can adding an excellent predictor of treatment make its estimated effect less precise?",
+      "answer": "There is now only one fifth as much independent variation in D to compare. The outcome noise stays the same. Under the example’s assumptions the large-sample standard error grows by about √5."
+    },
+    {
+      "chart": "U → M → D → Y, with U → Y",
+      "name": "Does the warning intercept the hidden route?",
+      "look": "Start at D and walk back through the recorded warning M to the hidden supply problem U. Follow the other arrow out of U towards shortages.",
+      "work": "Every route from the hidden problem into adoption goes through the warning in this diagram. M was recorded before adoption. Its role depends on the arrows as well as the date.",
+      "ask": "Can fixing M suffice even though U is unobserved?",
+      "answer": "Yes, under these arrows and with comparable stores at each warning level. M lies on the competing path as a noncollider and blocks it. The conclusion would change if managers also responded directly to U."
+    },
+    {
+      "chart": "U causes M, D and Y",
+      "name": "A warning may only be a clue",
+      "look": "Trace D ← U → Y. The warning M branches off to one side. You can move between D and Y along this path without touching M.",
+      "work": "Matching the warning may make the groups more alike. Managers who see the underlying problem directly could still act differently within a warning category.",
+      "ask": "Does adjusting for a noisy warning by itself establish that hidden supply problems have been dealt with?",
+      "answer": "No. The path through U stays open. A useful predictor can still be an incomplete control. Seek a better measurement or design, and describe how the hidden factor might change the conclusion."
+    },
+    {
+      "chart": "L, B and R each affect adoption D and outcome Y",
+      "name": "Translate each letter into a pre-adoption check",
+      "look": "Trace the delivery route through L, then the earlier shortage route through B and finally the location route through R. Each is a prior influence on adoption and on later outcomes.",
+      "work": "In the drawn graph you can block all three routes by comparing stores with the same delivery time, baseline rate and urban status. Keep the route out of D open.",
+      "ask": "What if every urban store with a long wait and a high baseline rate adopted?",
+      "answer": "That combination has no observed nonadopter comparison. Controlling for the right variables cannot create a missing comparison. Seek comparable records, narrow the target population or make the extrapolation explicit."
+    }
+  ],
+  "10": [
+    {
+      "chart": "Observed stockout paths before and after the rollout",
+      "name": "Look to the left of the rollout first",
+      "look": "Locate week 25. Cover the weeks after it. Compare the groups’ movements across weeks 17–24 by following the vertical space between the two lines.",
+      "work": "A gap in levels is allowed. A gap that was already changing would raise a different concern. After uncovering the right side, look for a change unique to one group at rollout.",
+      "ask": "If the earlier gap looks stable, can we be certain the comparison group gives the right change after week 25?",
+      "answer": "No. Earlier weeks are a useful diagnostic. A staffing increase confined to adopters at rollout could change their path even without alerts. Check operational records and compare plausible alternative explanations."
+    },
+    {
+      "chart": "The no-alert benchmark is 14.97 percent, above the observed 10.39 percent",
+      "name": "Draw the missing path yourself",
+      "look": "Start at the adopters’ earlier mean of 13.732%. Other stores rose by about 1.239 points. Copy that rise to the adopter group and you reach 14.971%. The dashed path is an assumption-based estimate.",
+      "work": "Subtract the observed adopter rate from that benchmark. Using the full figures gives 4.5857 points. That rounds to 4.59. Subtracting the large two-decimal labels can instead give 4.58.",
+      "ask": "What if another change specific to adopters had already saved one percentage point of stockouts during rollout?",
+      "answer": "In that scenario their no-alert rate would be about 13.97%. The estimated reduction attributable to alerts would fall to about 3.59 points. A one-point change in the assumed benchmark moves the estimate by one point."
+    }
+  ]
+}

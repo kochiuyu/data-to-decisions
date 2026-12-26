@@ -1,0 +1,221 @@
+{
+  "goal": "Rebuild the chain’s stockout rate from the export. Keep track of what a row means each time you remove a copy, repair a count or attach store details. Then decide which stores have enough recorded weeks for a fair comparison.",
+  "helpers": [
+    "`world()['raw']` is the original export for weeks 1 to 8. `world()['repairs']` contains checked replacements. `world()['clean']` is the simulator’s answer key. Only use it to check your repairs.",
+    "`preparation_examples()` supplies two small teaching tables. One lists the weeks each manager was responsible for a store. The other deliberately leaves out reports so that you can practise applying an eligibility rule."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          2,
+          "Open two named tables",
+          "`world()` builds the simulated retail case. Brackets look up a table by its name. The first `=` gives the export a short name, `raw`. The second keeps the checked corrections separately as `ledger`. Reading those tables leaves the originals intact."
+        ],
+        [
+          4,
+          "Say what a row represents",
+          "`key` is a list of two column names. A store can appear every week and a week can contain many stores. Only the pair, such as S002 and week 6, should identify a single report."
+        ],
+        [
+          5,
+          "Remove only exact copies",
+          "With no column list, `.drop_duplicates()` compares every field and keeps one copy of identical reports. `.copy()` creates a working table you can repair. Two different counts for the same store and week still survive."
+        ],
+        [
+          6,
+          "Stop on a disagreement",
+          "`.duplicated(key)` returns a column of True or False values. `.any()` asks if even one later entry repeats a key. `not` reverses the answer. If two reports disagree, `assert` stops with the message inside the quotes. Choosing the first report would hide that disagreement."
+        ],
+        [
+          7,
+          "Build the calendar you expect",
+          "`range(1, 9)` starts at 1 and stops just before 9. `from_product` pairs each of the 150 store IDs with all eight weeks. This gives a two-part row label, called a MultiIndex, for each expected report. `names=key` labels its two levels."
+        ],
+        [
+          8,
+          "Compare the actual pairs with the calendar",
+          "`.set_index(key)` treats the pair as the row label. `.index` retrieves those labels alone. Sort both collections before `.equals(...)` so a different delivery order is harmless. A missing store-week and an unexpected one would fail this test even if the total looked right."
+        ],
+        [
+          9,
+          "Check the denominator",
+          "`clean.exposure` selects the exposure column. `.eq(140)` compares each entry with 20 products × 7 days. `.all()` requires every comparison to pass. The name `stockout_days` in this file counts product-days, so the maximum is 140 per row."
+        ]
+      ],
+      "question": "How many submissions were redundant? Predict the number of unique store-weeks before you run this.",
+      "probe": "print(len(raw), len(clean), len(expected))\nprint(len(raw) - len(clean))",
+      "why": "`len` counts rows. The export has 1,212 reports, the calendar has 1,200 positions and exactly 12 copies are removed. The separate key and calendar checks establish that those remaining reports occupy the right positions.",
+      "trap": "Removing duplicates on `store_id` alone would throw away seven valid weeks for every store.",
+      "expected": "1212 1200 1200\n12"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Bring the evidence alongside each report",
+          "The double brackets select a list of three columns from `ledger`. `.merge` finds rows with the same store and week. `how='left'` retains every report, even when it needs no correction. `suffixes` leaves the first count’s name unchanged and adds `_ledger` to the second. `validate='one_to_one'` stops if either table repeats a key. The closing parenthesis ends the call begun on line 2."
+        ],
+        [
+          4,
+          "Mark the rows you could not trust",
+          "`.isna()` flags a missing value. `< 0` flags an impossible negative count. The vertical bar `|` means either test can be true for that row. Parentheses keep the comparison together. A genuine zero passes both checks and stays untouched."
+        ],
+        [
+          5,
+          "Copy the matching value only where needed",
+          "In `.loc[rows, column]`, the expression before the comma chooses rows and the name after it chooses a column. The right side reads the ledger value for flagged rows. The left side writes into the original count column for those same rows. The stored `flag` still identifies the original problems."
+        ]
+      ],
+      "question": "Which count did the ledger supply for S002 in week 6? Check how many entries needed a repair.",
+      "probe": "print(int(flag.sum()), len(clean))\nprint(clean.loc[flag, ['store_id', 'week', 'stockout_days']].head(1).to_string(index=False))",
+      "why": "In a sum, True contributes 1 and False contributes 0. The 12 repairs changed values in existing rows, so there are still 1,200 reports. `.head(1)` shows the first repair and `.to_string(index=False)` hides the row number. S002 recorded 12 stockout product-days in week 6.",
+      "trap": "A blank in the ledger for a sound report is normal. A blank where a repair was required would still be a problem. Replacing blanks with zero would invent evidence of full availability."
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Rule out impossible values",
+          "`.between(0, clean.exposure)` includes both ends. It compares each count with its own row’s exposure. A value still missing or above the available product-days fails the check."
+        ],
+        [
+          3,
+          "Require whole counts",
+          "`.mod(1)` gives the remainder after division by one. For 12.0 it returns 0, but for 12.5 it returns 0.5. The file may store decimal numbers because it once contained missing entries. `.eq(0).all()` checks that each recovered value represents a whole product-day."
+        ],
+        [
+          5,
+          "Give both tables the same order",
+          "`.sort_values(key)` puts rows in store and week order. `.reset_index(drop=True)` replaces old row labels with 0, 1, 2 and so on. The same steps put the simulator’s trusted table in matching order. In real work this comparison would require an independent audited file."
+        ],
+        [
+          6,
+          "Check values against the reference",
+          "`clean[original.columns]` keeps only fields that belong to the original table. The temporary ledger field is omitted. `assert_frame_equal` compares corresponding entries. `check_dtype=False` allows numbers such as 12.0 and 12 to have different storage types."
+        ],
+        [
+          7,
+          "Measure the chain as a whole",
+          "Each `.sum()` adds one column down all rows. Divide total stockout product-days by all monitored product-days, then multiply by 100 to express the share as a percentage. This procedure gives every product-day equal weight."
+        ],
+        [
+          8,
+          "Compare before rounding",
+          "`lesson_result(1)['rate']` retrieves the reference percentage. `np.isclose` allows tiny differences in how decimal numbers are stored. Round only when reporting to a reader."
+        ]
+      ],
+      "question": "How many checks underlie the percentage, and how far above the 10% limit is the chain?",
+      "probe": "print(int(clean.stockout_days.sum()), int(clean.exposure.sum()))\nprint(round(worked_rate, 2), round(worked_rate - 10, 2))",
+      "why": "`int` displays a verified whole count. `round(value, 2)` keeps two decimal places. Of 168,000 product-days, 21,407 were stockouts. At 12.74% the chain exceeds its limit by 2.74 percentage points.",
+      "trap": "Subtract 10 because `worked_rate` is on a 0 to 100 scale. A limit of 0.10 belongs with a fraction on a 0 to 1 scale.",
+      "expected": "21407 168000\n12.74 2.74"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Start with four reports",
+          "Inside `.query(...)`, `in` accepts either of the two listed stores. `and` also requires week 1 or 2. Each row still represents a store-week. The quotation marks distinguish field values such as `'S001'` from column names such as `week`."
+        ],
+        [
+          3,
+          "Move week from rows to columns",
+          "Make store and week the two row labels. Select a list of two measures with the double brackets. `.unstack('week')` turns one row label into column headings. A store’s two stockout counts now sit side by side, followed by its two exposures."
+        ],
+        [
+          4,
+          "Read the dimensions",
+          "`.shape` returns a pair, in the order rows then columns. The pair `(2, 4)` means two stores and four combinations of measure and week. Store IDs are row labels, so they are outside this count."
+        ],
+        [
+          5,
+          "Choose the store details",
+          "Keep the shared ID together with delivery time and a city indicator. A single profile row should describe all eight recorded weeks for that store."
+        ],
+        [
+          6,
+          "Attach one profile to many reports",
+          "Here the left table is the full `clean` table. Many rows have the same store ID. `validate='many_to_one'` allows those repeats on the left and requires a unique profile on the right. `indicator=True` adds `_merge`, which tells you where each joined row came from."
+        ],
+        [
+          7,
+          "Check both coverage and size",
+          "The two checks joined by `and` must both pass. A left join could preserve 1,200 rows even if a profile were missing. The label `'both'` confirms that every report also found its profile."
+        ]
+      ],
+      "question": "Read S001’s first two shortage counts side by side. Did attaching the profile change the total number of weekly reports?",
+      "probe": "print(wide.loc['S001', 'stockout_days'].tolist())\nprint(len(clean), len(joined))",
+      "why": "`wide.loc[...]` chooses S001’s row and the stockout part of its columns. `.tolist()` displays the two weekly counts, 18 and 9. The full join keeps 1,200 observations, with context added in new columns.",
+      "trap": "Changing the layout does not automatically summarise values. Adding a profile with duplicate store IDs could multiply rows unless you check the join.",
+      "expected": "[18.0, 9.0]\n1200 1200"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Turn the duty roster into a table",
+          "`preparation_examples()` returns a collection of small examples. `pd.DataFrame(...)` turns the list under `'assignments'` into labelled columns. Each row describes the start and end of one manager’s period."
+        ],
+        [
+          4,
+          "Choose the stores to investigate",
+          "This filter includes all eight weeks for each of two stores. That gives 16 reports. One store changed managers, so a store ID alone cannot tell you who was responsible in a particular week."
+        ],
+        [
+          5,
+          "Generate possible matches",
+          "`.merge(..., on='store_id')` pairs a weekly report with every assignment for that store. With two assignments, each report gets two candidates. `many_to_many` permits repeated IDs on both sides and performs no uniqueness check. Treat these as candidates for now."
+        ],
+        [
+          6,
+          "Test each candidate on dates",
+          "`pairs.week.between(...)` checks the week against the start and end in the same row, including both boundaries. The outer `pairs[...]` keeps True rows only. The assignment that starts in week 5 can therefore own that week."
+        ],
+        [
+          7,
+          "Require exactly one valid owner",
+          "Check for 16 rows and no repeated store-week. Together these checks rule out overlapping periods and missing coverage in this example because every candidate comes from one of the original 16 reports."
+        ]
+      ],
+      "question": "How many candidates did the join create? Who was responsible for each store in week 5?",
+      "probe": "print(len(weekly), len(pairs), len(assigned))\nprint(assigned.query('week == 5')[['store_id', 'manager_id']].to_string(index=False))",
+      "why": "The join expands 16 reports to 24 candidates, then the date check brings them back to 16. In week 5, M02 covered S001 and M03 covered S002.",
+      "trap": "A manager change is a reason to check dates. Dropping duplicate store-weeks immediately after the join could keep the previous manager by accident."
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Switch to the incomplete example",
+          "`examples['reports']` is a separate extract with fewer weeks for some stores. Converting it to a DataFrame makes it possible to count weeks, sum product-days and apply a common rule."
+        ],
+        [
+          3,
+          "Make one row per store",
+          "`.groupby('store_id')` separates stores. Within `.agg(...)`, each new column takes a pair such as `('stockout_days','sum')`. The first item names the input, the second says what to do. `size` counts report rows. The two sums count stockouts and exposure over those reports."
+        ],
+        [
+          4,
+          "Calculate every rate at once",
+          "Each store’s numerator is divided by its own exposure. Pandas aligns the two columns by store ID. Assigning the result to `summary['rate']` adds a column of percentages."
+        ],
+        [
+          5,
+          "Apply the coverage rule before ranking",
+          "`weeks>=6` includes exactly six weeks. `.sort_values('rate')` lists the lowest rate first by default. An excluded store remains in `summary`, so you can explain its exclusion."
+        ],
+        [
+          6,
+          "Check eligibility",
+          "`len(eligible)` is now a count of stores. Four qualify. Even the smallest observed percentage among all six stores might come from too few reports to use."
+        ]
+      ],
+      "question": "Which store would look best if you ignored missing weeks? Which leads after the six-week rule?",
+      "probe": "print(summary.rate.idxmin(), int(summary.weeks.loc['S002']))\nprint(eligible.index.tolist())\nprint(round(float(eligible.rate.iloc[0]), 2))",
+      "why": "`.idxmin()` gives the label of the lowest rate, S002. Its 7.5% uses just two weeks. `eligible.index` contains the four qualifying store IDs in rank order. `.iloc[0]` reads the first rate by position. S005 has the lowest eligible rate at 14.02%.",
+      "trap": "`size` counts rows. It measures distinct weeks only after duplicate reports have been dealt with. A six-week rule alone cannot guarantee that the unreported weeks resemble the recorded ones.",
+      "expected": "S002 2\n['S005', 'S003', 'S004', 'S006']\n14.02"
+    }
+  ]
+}

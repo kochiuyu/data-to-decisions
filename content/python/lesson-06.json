@@ -1,0 +1,246 @@
+{
+  "goal": "Choose a procedure using only earlier weeks. Compare errors on later weeks and ask which forecast can actually rank the stores. Follow the timing of each input, even when the command is only one line long.",
+  "helpers": [
+    "`fit_forecast` learns from a training table. It returns the fitted sequence of transformations and model, the procedure name and any correction for a log outcome. `predict_forecast` reuses those learned steps on new input rows. It returns predicted rates in percent.",
+    "`prediction_analysis()` runs the complete comparison. For weeks 8–9, 10–11 and 12–13, each method has access only to earlier weeks when fitted. Its first result collects scores and the selected method. Its second records extra details such as the strength of the LASSO penalty."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          2,
+          "Set the forecast clock",
+          "`world()['panel']` opens the weekly records. `.query('3<=week<=16')` keeps weeks 3 through 16 inclusive. Fourteen weeks × 150 stores gives 2,100 store-weeks. Within each week, a store is one row and the target is its stockout percentage."
+        ],
+        [
+          4,
+          "Put the last three weeks aside",
+          "The development period ends in week 13. It is available for choosing the model. Weeks 14 through 16 form `final_test`, with 450 later outcomes to assess the final choice. Neither the method nor the tuning should be chosen by looking at those scores."
+        ],
+        [
+          5,
+          "Name the information available at forecast time",
+          "`FORECAST_FEATURES` is a list from setup. It includes the preceding stockout rate, delivery time, location, demand forecast and promotion plan. Realised demand and this week’s stockout count would reveal information that has yet to arrive."
+        ],
+        [
+          7,
+          "Rehearse the first forecast exercise",
+          "Fit on weeks 3–7. Validate on weeks 8–9. In later rounds the training endpoint advances to week 9 and then week 11. Each following two-week window is scored exactly once. The model is refitted for each round."
+        ],
+        [
+          10,
+          "Record mistakes in the same row order",
+          "`fit_forecast` learns the chosen procedure on `training`. `predict_forecast` applies it to validation inputs. Subtract the predictions from the actual rates one by one. A positive error means the model understated shortages in that store-week."
+        ],
+        [
+          11,
+          "Collect all the comparisons",
+          "The two names receive a main report and extra detail from the course function. `result['scores']` holds one record per candidate method. Entry `[1]` is linear regression. `depth` also reports the tuning and model diagnostics."
+        ],
+        [
+          12,
+          "Recombine the three validation windows",
+          "Each `v` is the RMSE for one 300-row window. Squaring `v` recovers the mean squared error. Multiplying by 300 recovers that window’s sum of squared errors. Add the three totals and divide by 900. This weights every validation row equally."
+        ],
+        [
+          14,
+          "Return to the original units",
+          "Take the square root after pooling, then compare with the saved score. The last check rebuilds the first window’s RMSE from the actual array of errors. Both checks use `np.isclose` so harmless decimal rounding is tolerated."
+        ]
+      ],
+      "question": "How many store-weeks trained the first model, how many assessed it in the first round, and what did the pooled score cover?",
+      "probe": "print(len(training), len(validation), len(final_test))\nprint(np.round(result['scores'][1]['fold_rmse'], 3).tolist())\nprint(round(float(np.sqrt(pooled_mse)), 3))",
+      "why": "The first fit uses 750 rows and is assessed on the next 300. Each validation round has a different error. The pooled 2.780 points refers to all 900 validation rows. Another 450 rows remain for a final test.",
+      "trap": "An ordinary average of three RMSEs averages after the square root. Pool the squared errors first. Randomly shuffling weeks would also allow future information into earlier fits.",
+      "expected": "750 300 450\n[2.743, 2.902, 2.69]\n2.78"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Lock the selected method",
+          "Refit the winning procedure on all 1,650 development rows. `result['selected']` supplies the method name. `depth['alpha']` passes the selected penalty setting, which is used only by LASSO. The winning linear regression has no such penalty."
+        ],
+        [
+          4,
+          "Score the held-out weeks once",
+          "Pass the frozen fit into `predict_forecast`. The weekly inputs may update as new information arrives, including the previous week’s observed rate. The fitted coefficients and transformations stay fixed. Compare with all final outcomes, square errors, average and take the square root."
+        ],
+        [
+          6,
+          "Count columns in a more flexible alternative",
+          "`development[features]` selects five inputs. `forecast_basis` generates five original terms, three squares and ten pairwise products. Squaring either 0/1 indicator would just repeat it, so those two squares are omitted. The 18 columns describe the expanded alternative to the selected linear equation."
+        ],
+        [
+          7,
+          "Check whether a column repeats other information",
+          "`np.ones(1650)` adds an intercept column. `np.linalg.matrix_rank` counts independent column directions. Rank 19 means the 19 columns have no exact linear dependence here. They could still overlap enough to make estimated coefficients unstable."
+        ]
+      ],
+      "question": "Which method won? Calculate three errors on the same 450 rows. Use the fitted model, a single historical mean, then last week’s rate.",
+      "probe": "print(result['selected'], len(final_predictions))\nprint(np.round([result['rmse'], result['baseline_rmse']], 3).tolist())\nprint(round(float(np.sqrt(np.mean((final_test.stockout_rate - final_test.lag_rate)**2))), 3))\nprint(clean_basis.shape)",
+      "why": "Linear regression gives 2.963 points. The constant development mean in `result['baseline_rmse']` gives 3.880. It ties every store, so it cannot choose a priority list. Last week’s rate varies across stores and gives 4.163. All three errors use 450 store-weeks. Ranking five stores per week is a separate exercise.",
+      "trap": "These are historical forecasts. The 15 review slots are hypothetical. They provide no evidence about the effect of a visit on future shortages.",
+      "expected": "Linear regression 450\n[2.963, 3.88]\n4.163\n(1650, 18)"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Protect the real analysis",
+          "`.copy()` makes two working tables. The following damage is deliberate. You can examine missing data without changing the original training and validation rows used above."
+        ],
+        [
+          4,
+          "Create two kinds of missingness",
+          "`.isin(...)` marks both listed IDs in the five training weeks. The equality test marks only S001 in the next two weeks. `.loc[rows, column]` writes `np.nan`, the marker for a missing number, into the demand forecast for those rows."
+        ],
+        [
+          5,
+          "Learn a replacement from the past",
+          "`.median()` sorts the available training values and finds their middle, ignoring missing entries. Learn that number once. A value computed using the later validation period would leak its distribution into the procedure."
+        ],
+        [
+          8,
+          "Keep a record before filling",
+          "The `for` loop visits each copy in turn. `.isna()` marks gaps. `.astype(int)` converts True to 1 and False to 0. `.fillna(median)` replaces only the missing entries and saves them under a new name. This leaves the damaged column and its missingness indicator available for inspection."
+        ],
+        [
+          10,
+          "Learn a common scale",
+          "Take the mean and standard deviation of the filled training column only. `ddof=0` divides by the total number of training entries, matching a common standardisation convention for predictors. Check for a positive spread before applying this to a new file."
+        ],
+        [
+          12,
+          "Use the same reference next week",
+          "Subtract the training mean from each filled validation value, then divide by the training spread. Zero means the training average. The last line selects exactly the rows that were missing and checks each received the training median."
+        ]
+      ],
+      "question": "How many values went missing in each table? Is a median-filled value necessarily zero after standardising?",
+      "probe": "print(int(quality_train.demand_missing.sum()), int(quality_valid.demand_missing.sum()))\nprint(np.round([median, scale_mean, scale_sd], 3).tolist())\nprint(quality_valid.loc[quality_valid.demand_missing == 1, 'demand_z'].round(3).tolist())",
+      "why": "Two stores over five weeks give ten training gaps. One store over two weeks gives two validation gaps. The replacement 106.835 lies just below the training mean 107.173, so each replacement is about −0.030 standard deviations from that mean.",
+      "trap": "A standardised value of zero corresponds to the training mean. The median and mean can differ. Scaling on the validation rows would also change the meaning of a unit.",
+      "expected": "10 2\n[106.835, 107.173, 11.244]\n[-0.03, -0.03]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Fit a model on a transformed outcome",
+          "`'Log-linear'` tells the course function to fit the natural log of one plus the rate. A zero rate becomes log(1), which is zero. `log_fit` contains a fitted pipeline, its name and a correction factor learned from the training errors."
+        ],
+        [
+          3,
+          "Reverse the transformation once",
+          "`log_fit[0]` selects the pipeline. `.predict(validation[features])` gives fitted values on the log scale using the selected inputs. `np.expm1` exponentiates each one and subtracts 1. That reverses the transformation for a single number, but averaging and exponentiating generally give different results depending on the order."
+        ],
+        [
+          4,
+          "Allow for the spread of training errors",
+          "`predict_forecast` exponentiates the fitted log outcome, multiplies by the average exponentiated training residual, then subtracts 1. This smearing correction aims at an arithmetic mean rate, assuming a common correction is suitable across profiles."
+        ],
+        [
+          5,
+          "Check where the 1 belongs",
+          "`log_naive+1` restores the one-plus-rate scale. `log_fit[2]` takes the stored correction. Multiply first, then subtract 1 to return to rate units. `np.allclose` requires this identity for every validation row."
+        ]
+      ],
+      "question": "What happens in the first validation row if you multiply the naive prediction directly by the correction?",
+      "probe": "print(round(float(log_fit[2]), 4))\nprint(np.round([log_naive[0], log_naive[0] * log_fit[2], log_adjusted[0]], 3).tolist())",
+      "why": "The naive rate is about 10.446%. Multiplying it directly gives about 10.673%. Applying the correction to one plus the rate and then subtracting one gives about 10.694%. The gap between the two corrected answers equals the correction factor minus one.",
+      "trap": "The added 1 is inside the original logarithm. Include it when correcting the retransformation. Learn the correction from the training window alone."
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Spread penalties over several scales",
+          "`np.logspace(-3,1,25)` makes 25 positive values from 10 to the power −3 through 10 to the power 1. Equal steps on this log scale are equal ratios. A larger penalty makes the fit pay more for large absolute coefficients."
+        ],
+        [
+          3,
+          "Trace the fitted coefficients",
+          "For each value `a`, fit LASSO on the same development rows. `[0]` selects the pipeline and `[-1]` its final fitted estimator. `.coef_` contains the estimated slopes after scaling the expanded inputs. The list inside `np.array` makes a table with one row per penalty and one column per term."
+        ],
+        [
+          5,
+          "Separate illustration from selection",
+          "`depth['alpha']` is chosen using the earlier, time-ordered validation windows. The 25-value path illustrates what changes with the penalty. Refit LASSO at the selected value and keep its 18 coefficients for inspection. The intercept is stored separately."
+        ],
+        [
+          6,
+          "Count meaningful numerical entries",
+          "`abs` removes signs. `>1e-8` tests for a magnitude above one hundred-millionth, excluding tiny numerical remnants. `np.count_nonzero` counts the True entries. The assertion compares that count with the report."
+        ]
+      ],
+      "question": "How many terms remain at the smallest and largest penalties on the path? Compare them with the penalty chosen by validation.",
+      "probe": "print(path_coefs.shape)\nprint(np.count_nonzero(abs(path_coefs[[0, -1]]) > 1e-8, axis=1).tolist())\nprint(depth['alpha'], depth['retained'])",
+      "why": "The path has 25 fits and 18 candidate terms. The two ends retain 16 and 0 slopes. Validation chooses 0.01 and the refitted LASSO keeps 10 slopes. A model with all slopes zero can still predict a constant through its intercept.",
+      "trap": "Choosing the sparsest option would sacrifice predictive information. Conversely, a retained term alone is no evidence of a causal effect.",
+      "expected": "(25, 18)\n[16, 0]\n0.01 10"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Use a one-column example you can solve on paper",
+          "`np.array` creates four input values with mean zero and average square one. The outcome `2*z` doubles each value, so its mean is also zero. A model without a penalty fits these four observations exactly with slope 2."
+        ],
+        [
+          4,
+          "Try five strengths of shrinkage",
+          "Start with an empty list. For each `alpha` the indented block calculates a fresh solution on the same four values. `0.` is Python’s shorthand for the decimal number 0.0."
+        ],
+        [
+          5,
+          "Find the unpenalised signal",
+          "`z*centered_y` multiplies entries in matching positions. Every product is 2. Their mean is the centred cross-product divided by four. With this standardised predictor it is also the ordinary least-squares slope."
+        ],
+        [
+          6,
+          "Shrink towards zero without crossing it",
+          "`abs(covariance)` gives the size of the signal. Subtract the penalty and use `max(...,0)` to prevent a negative magnitude. Multiply by `np.sign(covariance)` to restore its original direction. This is soft thresholding under the loss convention used here."
+        ],
+        [
+          7,
+          "Check the whole path",
+          "The equality test compares the list with five expected values in the same order. With these simple inputs all the target numbers can be represented exactly. Fitted values from real data generally need a tolerance."
+        ]
+      ],
+      "question": "What if the signal were negative and the penalty were 1.5? Apply the same rule, then check a penalty of 3.",
+      "probe": "print([float(v) for v in soft_coefficients])\nprint([float(np.sign(-2) * max(abs(-2) - a, 0)) for a in [1.5, 3]])",
+      "why": "For the original positive slope the result reaches zero at a penalty of 2. For a signal of −2 and a penalty of 1.5, keep magnitude 0.5 and restore the negative sign. A penalty of 3 leaves zero.",
+      "trap": "Subtract the penalty from the magnitude. Subtracting it directly from a negative number would increase its absolute size. With correlated predictors you cannot solve every slope separately by this simple rule.",
+      "expected": "[2.0, 1.5, 1.0, 0.0, 0.0]\n[-0.5, 0.0]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Open two sets of scores",
+          "The loop visits the linear and quadratic Gaussian models fitted to the same 1,650 development observations. `negative2log` is minus twice the maximised log likelihood under the working model. Smaller values represent closer fit here. `parameters` counts the mean coefficients plus the error variance."
+        ],
+        [
+          4,
+          "Charge a price for flexibility",
+          "AIC adds two per estimated parameter. BIC adds `np.log(1650)`, about 7.41, per parameter. The assertions check both formulas. A more complex model can improve the fit enough to offset the first charge without covering the second."
+        ],
+        [
+          5,
+          "See a likelihood without fitting software",
+          "Imagine five independent trials with three successes and two failures. At success probability `p`, one particular sequence has probability `p**3*(1-p)**2`. The list tests four proposed probabilities on that same sequence. All permutations with those counts would multiply every likelihood by the same factor."
+        ],
+        [
+          6,
+          "Choose the strongest support",
+          "`np.argmax` finds the position of the largest likelihood. Use it to select the probability at the same position in the candidate list. Three successes out of five suggest 0.6, which the assertion confirms."
+        ]
+      ],
+      "question": "Read the scores in linear then quadratic order. Which model has the lower AIC? Which has the lower BIC?",
+      "probe": "print([(round(float(r['aic']), 1), round(float(r['bic']), 1)) for r in depth['criteria']])\nprint(np.round(bernoulli_likelihood, 5).tolist())",
+      "why": "The quadratic model wins on AIC, 8058.5 against 8068.3. The linear model wins on BIC, 8106.2 against 8166.6. In the separate five-trial illustration, the largest likelihood is 0.03456 at 0.6.",
+      "trap": "Compare information criteria only on comparable likelihoods using the same observations. For the store decision the primary performance check remains forecasting later weeks.",
+      "expected": "[(8068.3, 8106.2), (8058.5, 8166.6)]\n[0.00512, 0.02304, 0.03456, 0.02048]"
+    }
+  ]
+}

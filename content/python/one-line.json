@@ -1,0 +1,383 @@
+[
+  {
+    "n": 1,
+    "step": 4,
+    "heading": "Turn one week into a column",
+    "intro": "The original line uses `set_index`, column selection and `unstack`. Pause after each operation to see where the week label goes.",
+    "parts": [
+      {
+        "title": "Read the row labels",
+        "code": "two_keys = [\"store_id\", \"week\"]\nby_shop = small.set_index(two_keys)\nprint(by_shop.index.tolist())",
+        "read": "The names in `two_keys` identify one report. `set_index` moves both columns into the row labels. Each pair in parentheses is one address. Four different addresses still identify four reports.",
+        "output": "[('S001', 1), ('S001', 2), ('S002', 1), ('S002', 2)]"
+      },
+      {
+        "title": "Keep two measurements",
+        "code": "measures = [\"stockout_days\", \"exposure\"]\nfor_grid = by_shop[measures]\nprint(for_grid.shape)\nprint(for_grid.loc[(\"S001\", 2), measures].tolist())",
+        "read": "`by_shop[measures]` selects the two named columns. In `.loc`, the pair before the comma chooses one row. The list after the comma names the two measurements to read. First comes the shortage count, then the number of product-days at risk. A decimal ending in .0 here is still a whole count.",
+        "output": "(4, 2)\n[9.0, 140.0]"
+      },
+      {
+        "title": "Move the week across the top",
+        "code": "across = for_grid.unstack(\"week\")\nprint(across.shape)\nprint(across.columns.tolist())",
+        "read": "The first number in `.shape` counts stores. The second counts combinations of measurement and week. Two measurements × two weeks give four columns. The row label is now just the store. `tolist()` lists each two-part column label as a pair.",
+        "output": "(2, 4)\n[('stockout_days', 1), ('stockout_days', 2), ('exposure', 1), ('exposure', 2)]"
+      },
+      {
+        "title": "Recover the same number",
+        "code": "same_count = across.loc[\"S001\", (\"stockout_days\", 2)]\nprint(int(same_count))\nprint(across.equals(wide))",
+        "read": "The address now starts with a store and ends with a two-part column label. The shortage count has not changed. `equals` compares the whole rearranged table with `wide`, including its labels.",
+        "output": "9\nTrue"
+      }
+    ],
+    "test": "assert across.equals(wide) and same_count == 9",
+    "original": "wide = small.set_index(['store_id','week'])[['stockout_days','exposure']].unstack('week')"
+  },
+  {
+    "n": 2,
+    "step": 1,
+    "heading": "Read a loop inside a table constructor",
+    "intro": "Start with the 10% rule. Once one column is clear, let a loop make the other two. The original line compresses both jobs into one expression.",
+    "parts": [
+      {
+        "title": "Look at just four rates",
+        "code": "long_group = groups.get_group(\"Long lead (4–5 days)\")\ntiny_rates = long_group.head(4)\nprint(tiny_rates.round(2).tolist())",
+        "read": "`groups` already holds a column of rates grouped by wait. `get_group` asks for one named group. `head(4)` keeps its first four values. We round only the display. Policy comparisons use the original rates.",
+        "output": "[9.2, 14.64, 14.02, 15.54]"
+      },
+      {
+        "title": "Convert yes and no to a count",
+        "code": "over_ten = tiny_rates > 10\nprint(over_ten.tolist())\nprint(int(over_ten.sum()))",
+        "read": "Python compares each of the four entries with 10. When added, `True` contributes one and `False` contributes zero. This is a count of stores. A percentage exactly equal to ten would fail the strict test.",
+        "output": "[False, True, True, True]\n3"
+      },
+      {
+        "title": "Give the counting rule a name",
+        "code": "def count_over(column, cutoff):\n    return (column > cutoff).sum()\n\nboth_waits = groups.apply(count_over, cutoff=10)\nprint(both_waits.to_dict())",
+        "read": "`def` starts a reusable rule. The indented `return` sends its answer back. `apply` passes in one group of rates at a time. The keyword `cutoff=10` supplies the second input each time. `to_dict` pairs each group name with its count.",
+        "output": "{'Long lead (4–5 days)': 78, 'Short lead (2–3 days)': 52}"
+      },
+      {
+        "title": "Build a column for each limit",
+        "code": "by_limit = {}\nfor cutoff in [10, 12, 15]:\n    by_limit[cutoff] = groups.apply(count_over, cutoff=cutoff)\n\nrebuilt_visits = pd.DataFrame(by_limit)\nprint(rebuilt_visits.sum().tolist())\nprint(rebuilt_visits.equals(visits))",
+        "read": "The braces start an empty dictionary. The loop puts one labelled column under each numeric key. `DataFrame` aligns the wait groups by name. `.sum()` adds down each column. The original `lambda` supplies the short counting rule, and `for limit in ...` builds the same dictionary.",
+        "output": "[130, 88, 29]\nTrue"
+      }
+    ],
+    "test": "assert rebuilt_visits.equals(visits) and int(over_ten.sum())==3",
+    "original": "visits = pd.DataFrame({limit: groups.apply(lambda rates: (rates > limit).sum()) for limit in [10,12,15]})"
+  },
+  {
+    "n": 3,
+    "step": 4,
+    "heading": "Follow the calculation into both tails",
+    "intro": "The audit-minus-system gap can be positive or negative. The test asks how unusual a departure of this size in either direction would be if the true mean gap were zero.",
+    "parts": [
+      {
+        "title": "Measure the uncertainty of the mean",
+        "code": "pairs_seen = len(differences)\ngap_sd = differences.std(ddof=1)\ngap_se = gap_sd / np.sqrt(pairs_seen)\nprint(pairs_seen, round(float(gap_se), 3))",
+        "read": "Each pair contributes one difference. `ddof=1` uses the sample standard deviation, with 29 in the variance denominator. Dividing by the square root of the number of independent pairs puts the uncertainty on the scale of an average.",
+        "output": "30 0.598"
+      },
+      {
+        "title": "Count standard errors from zero",
+        "code": "test_distance = abs(differences.mean() / gap_se)\ntest_df = pairs_seen - 1\nprint(round(float(test_distance), 3), test_df)",
+        "read": "Divide the estimated mean gap in percentage points by a standard error in percentage points. Units cancel. `abs` discards the sign for this two-sided test. Estimating one mean leaves 29 degrees of freedom.",
+        "output": "0.438 29"
+      },
+      {
+        "title": "Read the upper tail",
+        "code": "right_tail = t.sf(test_distance, test_df)\nprint(round(float(right_tail), 4))",
+        "read": "`t.sf` is the area to the right of a value on a reference t curve. Here it asks how often the test statistic would be at least this positive if the true mean gap were zero and the test assumptions held. It counts only the right-hand side.",
+        "output": "0.3322"
+      },
+      {
+        "title": "Include an equally extreme negative gap",
+        "code": "both_tails = 2 * right_tail\nprint(round(float(both_tails), 4))\nprint(np.isclose(both_tails, paired_p))",
+        "read": "Symmetry gives the left tail the same area. Double the unrounded result. `isclose` checks agreement with `paired_p`. A large p-value can coexist with large errors for particular stores. Inspect individual gaps before calling two systems interchangeable.",
+        "output": "0.6644\nTrue"
+      }
+    ],
+    "test": "assert np.isclose(both_tails, paired_p) and test_df == 29",
+    "original": "paired_p = 2*t.sf(abs(paired_t), len(differences)-1)"
+  },
+  {
+    "n": 4,
+    "step": 1,
+    "heading": "See what the @ operator adds up",
+    "intro": "Look at S001 first. Expand the matrix multiplication into ordinary products and sums before repeating it across the chain.",
+    "parts": [
+      {
+        "title": "Read the model’s two inputs",
+        "code": "first_inputs = X[0]\nprint(stores.store_id.iloc[0], first_inputs.tolist())\nprint(beta.round(4).tolist())",
+        "read": "`X[0]` selects the first row. Its 1 picks up the intercept. The 4 records four delivery days. `beta` holds the fitted percentage at zero days and the extra points per day in the same order.",
+        "output": "S001 [1.0, 4.0]\n[6.958, 1.6187]"
+      },
+      {
+        "title": "Multiply the entries in pairs",
+        "code": "pieces = first_inputs * beta\nprint(pieces.round(4).tolist())",
+        "read": "`*` makes two products, one for each matching position. The first gives the starting level and the second gives the contribution from four days. Python still has two numbers.",
+        "output": "[6.958, 6.4749]"
+      },
+      {
+        "title": "Add the contributions",
+        "code": "one_fit = pieces.sum()\nall_fits = X @ beta\nprint(round(float(one_fit), 4))\nprint(all_fits.shape, np.isclose(one_fit, all_fits[0]))",
+        "read": "`sum()` turns the two products into one prediction. `@` carries out that multiply-and-add operation for every row. The shape `(150,)` means one value per store, held in a one-dimensional array.",
+        "output": "13.4329\n(150,) True"
+      },
+      {
+        "title": "Compare observation and prediction",
+        "code": "observed_first = stores.baseline_rate.iloc[0]\nfirst_gap = observed_first - one_fit\nprint(round(float(observed_first), 4))\nprint(round(float(first_gap), 4))\nprint(np.isclose(first_gap, residual[0]))",
+        "read": "`.iloc[0]` chooses the first value by position. The actual rate falls below the line, so observed minus fitted is negative. The gap is in percentage points. Round after subtracting.",
+        "output": "9.1964\n-4.2365\nTrue"
+      }
+    ],
+    "test": "assert np.allclose(all_fits,prediction) and np.isclose(first_gap,residual[0])",
+    "original": "residual = stores.baseline_rate.to_numpy() - prediction"
+  },
+  {
+    "n": 5,
+    "step": 1,
+    "heading": "Build the city slope from two rows",
+    "intro": "Keep the city flag at one. Compare otherwise identical city stores at three and four delivery days. Supply six entries in precisely the order of the columns in `X`.",
+    "parts": [
+      {
+        "title": "Write the two starting profiles",
+        "code": "city_three = np.array([1, 3, 1, 0, 0.20, 3 * 1])\ncity_four  = np.array([1, 4, 1, 0, 0.20, 4 * 1])\nprint(city_three.tolist())\nprint(city_four.tolist())",
+        "read": "Read from left to right. There is a constant, a delivery time, a city flag, demand minus 100, the promotion share and the product of days and city status. The two stores both have demand 100 and promotion share 0.20.",
+        "output": "[1.0, 3.0, 1.0, 0.0, 0.2, 3.0]\n[1.0, 4.0, 1.0, 0.0, 0.2, 4.0]"
+      },
+      {
+        "title": "Subtract the profiles",
+        "code": "one_day = city_four - city_three\nprint(one_day.tolist())\nprint(np.flatnonzero(one_day).tolist())",
+        "read": "Subtract corresponding entries. `flatnonzero` reports the positions that changed. Counting from zero gives positions 1 and 5. City status itself stays at one, so its difference is zero.",
+        "output": "[0.0, 1.0, 0.0, 0.0, 0.0, 1.0]\n[1, 5]"
+      },
+      {
+        "title": "Apply the fitted coefficients",
+        "code": "contributions = one_day * beta\nprint(contributions[[1, 5]].round(4).tolist())\nprint(round(float(contributions.sum()), 4))",
+        "read": "`*` multiplies the two arrays position by position. The double brackets select entries 1 and 5 together. All other products are zero. The sum of the products is the delivery coefficient plus the interaction coefficient.",
+        "output": "[1.5309, 0.2283]\n1.7592"
+      },
+      {
+        "title": "Check by making both predictions",
+        "code": "city_levels = np.array([city_three, city_four]) @ beta\nlevel_gap = city_levels[1] - city_levels[0]\nprint(city_levels.round(4).tolist())\nprint(np.isclose(level_gap, urban_slope))",
+        "read": "Stack the two profiles as rows. `@` turns each row into a fitted percentage. Subtract the three-day prediction from the four-day prediction. The difference in points agrees with the coefficient sum, within rounding error.",
+        "output": "[12.1999, 13.9591]\nTrue"
+      }
+    ],
+    "test": "assert np.isclose(level_gap,urban_slope) and np.isclose(contributions.sum(),urban_slope)",
+    "original": "assert np.isclose(urban_slope, lesson_result(5)['urban_slope'])"
+  },
+  {
+    "n": 6,
+    "step": 3,
+    "heading": "Unpack the check on a missing forecast",
+    "intro": "Read the final assertion from the middle out. Which entries did we fill? Did every one receive the training median? Also ask what the assertion would say if there were no missing entries.",
+    "parts": [
+      {
+        "title": "Find the missing inputs",
+        "code": "to_fill = quality_valid.demand_missing == 1\nprint(to_fill.head(3).tolist())\nprint(int(to_fill.sum()))",
+        "read": "The equality test makes a column of yes or no values, called a mask. `head(3)` gives the first three answers in store and week order. The sum counts all the gaps we deliberately introduced in validation. S001 has one gap in week 8 and one in week 9.",
+        "output": "[True, True, False]\n2"
+      },
+      {
+        "title": "Use the mask as a row selector",
+        "code": "imputed_values = quality_valid.loc[to_fill, \"demand_filled\"]\nprint(quality_valid.loc[to_fill, \"store_id\"].tolist())\nprint(quality_valid.loc[to_fill, \"week\"].tolist())\nprint(imputed_values.round(3).tolist())",
+        "read": "In `.loc[rows, column]`, a `True` keeps that row and a `False` skips it. Use the same mask for ID, week and filled demand. Seeing S001 twice is expected. The two weeks distinguish its two reports.",
+        "output": "['S001', 'S001']\n[8, 9]\n[106.835, 106.835]"
+      },
+      {
+        "title": "Compare with the training statistic",
+        "code": "matches_median = imputed_values.eq(median)\nprint(round(float(median), 3))\nprint(matches_median.tolist())",
+        "read": "`.eq` compares each chosen value with the single training median. Exact equality is appropriate because the fill copied that very number. For a result computed by a different sequence of operations, allow for rounding.",
+        "output": "106.835\n[True, True]"
+      },
+      {
+        "title": "Require a case as well as a match",
+        "code": "print(matches_median.all())\nprint(matches_median.iloc[:0].all())\nprint(to_fill.any() and matches_median.all())",
+        "read": "`.all()` asks whether every comparison passed. The slice `:0` ends before the first row and is empty. It also returns `True` because nothing failed. Add `.any()` on the mask when you want evidence that at least one replacement was tested.",
+        "output": "True\nTrue\nTrue"
+      }
+    ],
+    "test": "assert to_fill.any() and matches_median.all() and matches_median.iloc[:0].all()",
+    "original": "assert quality_valid.loc[quality_valid.demand_missing==1,'demand_filled'].eq(median).all()"
+  },
+  {
+    "n": 7,
+    "step": 2,
+    "heading": "Replay a single random assignment",
+    "intro": "The loop ends with the last of six draws. Rebuild the first draw under fresh names to see the order of operations and the sign of the answer.",
+    "parts": [
+      {
+        "title": "Translate positions into a mask",
+        "code": "chosen_pair = (0, 1)\ngets_offer = np.zeros(4, dtype=bool)\ngets_offer[list(chosen_pair)] = True\nprint(gets_offer.tolist())",
+        "read": "`zeros` makes four entries. With `dtype=bool` they start as `False`. The list selects positions 0 and 1 at once and the assignment switches them on. The other two units are the controls.",
+        "output": "[True, True, False, False]"
+      },
+      {
+        "title": "Reveal one outcome per unit",
+        "code": "seen = np.where(gets_offer, y1, y0)\nprint(y1.tolist())\nprint(y0.tolist())\nprint(seen.tolist())",
+        "read": "Read down the three printed lines one position at a time. The first line supplies the offer outcomes and the second the control outcomes. The third chooses between them using the mask. In a real trial only that third row of outcomes is observable.",
+        "output": "[4.0, 6.0, 8.0, 7.0]\n[5.0, 6.0, 7.0, 8.0]\n[4.0, 6.0, 7.0, 8.0]"
+      },
+      {
+        "title": "Split the revealed outcomes",
+        "code": "first_arm = seen[gets_offer]\nother_arm = seen[~gets_offer]\nprint(first_arm.tolist())\nprint(other_arm.tolist())",
+        "read": "Square brackets keep positions marked `True`. The tilde `~` reverses a Boolean array. Every unit appears in exactly one of the two lists.",
+        "output": "[4.0, 6.0]\n[7.0, 8.0]"
+      },
+      {
+        "title": "Calculate one draw’s difference",
+        "code": "draw_gap = first_arm.mean() - other_arm.mean()\nprint(float(draw_gap))\nprint(assignments[0])\nprint(np.isclose(draw_gap, assignments[0][1]))",
+        "read": "The list `assignments` stores a pair of positions and a gap for every draw. `[0]` takes its first entry and the following `[1]` takes that entry’s second item. Offer minus control is −2.5. Averaging over all possible draws answers a different question.",
+        "output": "-2.5\n((0, 1), -2.5)\nTrue"
+      }
+    ],
+    "test": "assert np.isclose(draw_gap,assignments[0][1]) and chosen_pair==assignments[0][0]",
+    "original": "    assignments.append((pair,float(factual[assigned].mean()-factual[~assigned].mean())))"
+  },
+  {
+    "n": 8,
+    "step": 4,
+    "heading": "Follow one case through the graph search",
+    "intro": "Pick the query with B → A ← C and A → R. Why can keeping R fixed change a search that starts at B and ends at C?",
+    "parts": [
+      {
+        "title": "Open the fifth query",
+        "code": "arrows, start_node, end_node, held, expected_answer = l8_queries[4]\nprint(arrows)\nprint(start_node, end_node, held, expected_answer)",
+        "read": "The five names on the left receive the five parts of one test case. `[4]` means the fifth item. A pair such as `('B', 'A')` describes B → A. The final `False` is the answer we expect to the question “Are the endpoints separated?”",
+        "output": "[('B', 'A'), ('C', 'A'), ('A', 'R')]\nB C ['R'] False"
+      },
+      {
+        "title": "Follow arrows backwards",
+        "code": "ends = {start_node, end_node}\nbefore_hold = l8_ancestors(set(arrows), ends)\nwith_hold = l8_ancestors(set(arrows), ends | set(held))\nprint(sorted(before_hold))\nprint(sorted(with_hold))",
+        "read": "Braces collect distinct names. The vertical bar `|` forms the union of two sets. Adding R to the initial set also brings in its parent A. `sorted` makes the same names appear in a predictable order each time.",
+        "output": "['B', 'C']\n['A', 'B', 'C', 'R']"
+      },
+      {
+        "title": "Inspect the links leaving B",
+        "code": "plain_links = l8_neighbors(set(arrows), before_hold)\nnew_links = l8_neighbors(set(arrows), with_hold)\nprint(sorted(plain_links[\"B\"]))\nprint(sorted(new_links[\"B\"] - set(held)))",
+        "read": "The search builds links among the retained vertices. It joins parents of a common child. With A now included, B and C become neighbours. The set difference removes any held names from the list we can visit. These search links do not assert causal effects.",
+        "output": "[]\n['A', 'C']"
+      },
+      {
+        "title": "Check both answers",
+        "code": "plain_result = l8_separated(arrows, start_node, end_node, [])\nheld_result = l8_separated(arrows, start_node, end_node, held)\nprint(plain_result, held_result)\nprint(held_result == expected_answer)",
+        "read": "The empty list means no adjustment. Holding R fixed opens a route through the common child A in the original diagram. `l8_separated` returns `False` in that case. The final comparison gives `True` because the prediction about separation was correct.",
+        "output": "True False\nTrue"
+      }
+    ],
+    "test": "assert plain_result and not held_result and held_result==expected_answer",
+    "original": "    ([('B','A'),('C','A'),('A','R')], 'B','C', ['R'], False),"
+  },
+  {
+    "n": 9,
+    "step": 1,
+    "heading": "Split the groupby line into four operations",
+    "intro": "Stop after each dot in the long expression. Watch for the exact moment when 400 weekly observations become 50 store averages.",
+    "parts": [
+      {
+        "title": "Gather rows with the same labels",
+        "code": "weekly_groups = l9_post.groupby([\"store_id\", \"offer\"])\nprint(len(l9_post), weekly_groups.ngroups)\nprint(weekly_groups.size().iloc[0])",
+        "read": "The list inside `groupby` names two existing columns. Each distinct pair of store and status labels defines a group. There are 50 groups. The first contains eight rows. All 400 records are still available.",
+        "output": "400 50\n8"
+      },
+      {
+        "title": "Select just the rate in each group",
+        "code": "rate_groups = weekly_groups[\"stockout_rate\"]\nfirst_store = rate_groups.get_group((\"S051\", 0))\nprint(first_store.round(2).tolist())",
+        "read": "`[\"stockout_rate\"]` is another way to write `.stockout_rate` here. The extra parentheses in `get_group((\"S051\", 0))` keep two labels together as a single key. The preview still contains eight percentages. There has been no averaging.",
+        "output": "[13.57, 14.29, 11.43, 17.14, 10.71, 10.71, 11.43, 12.14]"
+      },
+      {
+        "title": "Reduce each group to one number",
+        "code": "per_shop = rate_groups.mean()\nprint(per_shop.shape)\nprint(per_shop.index.names[0], per_shop.index.names[1])\nprint(round(float(per_shop.loc[(\"S051\", 0)]), 2))",
+        "read": "This is the step that reduces the number of observations. `.mean()` returns 50 numbers in a single labelled column. Store and status are now two levels of its row index. The label for S051 and status 0 points to one mean.",
+        "output": "(50,)\nstore_id offer\n12.68"
+      },
+      {
+        "title": "Restore the labels as ordinary columns",
+        "code": "with_labels = per_shop.reset_index()\nprint(with_labels.shape)\nprint(with_labels.columns.tolist())\nprint(with_labels.equals(l9_v[with_labels.columns]))",
+        "read": "`.reset_index()` restores the two labels beside the mean. That makes three columns and leaves 50 rows. `l9_v` later gains three more columns in a join. Select just the original three to check that the values and order survived.",
+        "output": "(50, 3)\n['store_id', 'offer', 'stockout_rate']\nTrue"
+      }
+    ],
+    "test": "assert with_labels.equals(l9_v[with_labels.columns]) and per_shop.shape==(50,) and len(first_store)==8",
+    "original": "l9_v = l9_post.groupby(['store_id','offer']).stockout_rate.mean().reset_index()"
+  },
+  {
+    "n": 9,
+    "step": 3,
+    "heading": "Build one distance matrix in five operations",
+    "intro": "The expression has three axes. Read them in order as adopter, comparison store and starting characteristic. We will follow S053 and S052 while Python forms all 624 pairs.",
+    "parts": [
+      {
+        "title": "Make one table for each group",
+        "code": "left_inputs = l9_tr[l9_vars].to_numpy()\nright_inputs = l9_ct[l9_vars].to_numpy()\nprint(left_inputs.shape, right_inputs.shape)\nprint(l9_tr.store_id.iloc[0], l9_ct.store_id.iloc[1])",
+        "read": "The two tables have the same three columns in the same order. `.to_numpy()` drops the labels, so check the identifiers before calculating. The first adopter is S053. The second comparison store is S052.",
+        "output": "(26, 3) (24, 3)\nS053 S052"
+      },
+      {
+        "title": "Keep the two store axes apart",
+        "code": "down = left_inputs[:, None, :]\nacross_row = right_inputs[None, :, :]\nprint(down.shape)\nprint(across_row.shape)",
+        "read": "A colon keeps all entries on an axis. `None` inserts a new axis of length one. Adopters occupy the first axis and controls the second. The last axis always holds the same three characteristics.",
+        "output": "(26, 1, 3)\n(1, 24, 3)"
+      },
+      {
+        "title": "Form every pair of differences",
+        "code": "pair_gaps = down - across_row\nprint(pair_gaps.shape)\nprint(pair_gaps[0, 1, :].round(4).tolist())",
+        "read": "NumPy reuses each adopter across the 24 comparisons and each comparison down the 26 adopters. This is broadcasting. `[0, 1, :]` reads the S053 minus S052 gaps in days, city status and baseline percentage points.",
+        "output": "(26, 24, 3)\n[1.0, 0.0, 3.6607]"
+      },
+      {
+        "title": "Put the gaps on a common scale",
+        "code": "scaled_gaps = pair_gaps / l9_scale\ngap_squares = scaled_gaps ** 2\nprint(l9_scale.round(4).tolist())\nprint(gap_squares[0, 1, :].round(4).tolist())",
+        "read": "The three standard deviations line up with the last axis. Dividing removes the original units. `** 2` squares each scaled gap so differences of opposite sign cannot cancel. The city terms agree, so the middle contribution is zero.",
+        "output": "[1.02, 0.4964, 2.4578]\n[0.9612, 0.0, 2.2185]"
+      },
+      {
+        "title": "Add only across characteristics",
+        "code": "pair_costs = gap_squares.sum(axis=2)\nprint(pair_costs.shape)\nprint(round(float(pair_costs[0, 1]), 4))\nprint(np.allclose(pair_costs, l9_dist))",
+        "read": "Axis 2 is the third axis. Summing removes it and retains one squared distance for every pair. `allclose` checks every entry. To choose a match, read the smallest value across a row. Taking square roots would leave the ranking unchanged.",
+        "output": "(26, 24)\n3.1796\nTrue"
+      }
+    ],
+    "test": "assert np.allclose(pair_costs,l9_dist) and pair_costs.shape==(26,24) and pair_costs[0].argmin()==1",
+    "original": "l9_dist = (((l9_tr[l9_vars].to_numpy()[:,None,:]-l9_ct[l9_vars].to_numpy()[None,:,:])/l9_scale)**2).sum(axis=2)"
+  },
+  {
+    "n": 10,
+    "step": 3,
+    "heading": "Recover the rollout effect from four predictions",
+    "intro": "Each row in `l10_cells` tells Python which coefficients to include. The last coefficient measures a difference between two changes. Its sign is easy to reverse.",
+    "parts": [
+      {
+        "title": "Read the four coefficients",
+        "code": "print(l10_cells.tolist())\nprint(l10_beta.round(4).tolist())",
+        "read": "Within a row, positions mean constant, rollout group, later period and their interaction. The coefficients are the starting comparison mean, starting group gap, change for comparisons and extra change for rollout stores.",
+        "output": "[[1, 0, 0, 0], [1, 1, 0, 0], [1, 0, 1, 0], [1, 1, 1, 1]]\n[10.3571, 3.375, 1.2393, -4.5857]"
+      },
+      {
+        "title": "Use switches to include contributions",
+        "code": "four_parts = l10_cells * l10_beta\nprint(four_parts[2].round(4).tolist())\nprint(four_parts[3].round(4).tolist())",
+        "read": "`*` multiplies each switch by the coefficient above it. A zero turns a contribution off. The third row selects the later comparison mean. Only the last row keeps the extra change. You may see −0.0 when a zero multiplies a negative coefficient. It equals zero.",
+        "output": "[10.3571, 0.0, 1.2393, -0.0]\n[10.3571, 3.375, 1.2393, -4.5857]"
+      },
+      {
+        "title": "Add across each row",
+        "code": "cell_levels = four_parts.sum(axis=1)\nprint(cell_levels.round(4).tolist())\nprint(np.allclose(cell_levels, l10_predictions))",
+        "read": "Columns run along axis 1. Adding across them leaves four fitted rates in the original row order. This repeats the calculation in `l10_cells @ l10_beta`. Each fitted rate equals its group and period mean in this model.",
+        "output": "[10.3571, 13.7321, 11.5964, 10.3857]\nTrue"
+      },
+      {
+        "title": "Subtract changes, then label the sign",
+        "code": "other_move = cell_levels[2] - cell_levels[0]\nrollout_move = cell_levels[3] - cell_levels[1]\nextra_move = rollout_move - other_move\nprint(round(float(extra_move), 4))\nprint(round(float(-extra_move), 4))\nprint(np.isclose(-extra_move, l10_effect[\"value\"]))",
+        "read": "The extra change is negative. Reporting a reduction reverses that sign. To credit alerts, we assume that rollout stores would have followed the comparison trend without them. A separate change in staffing could break that assumption.",
+        "output": "-4.5857\n4.5857\nTrue"
+      }
+    ],
+    "test": "assert np.allclose(cell_levels,l10_predictions) and np.isclose(-extra_move,l10_effect[\"value\"])",
+    "original": "assert np.allclose(l10_predictions,[l10_c.pre.mean(),l10_a.pre.mean(),l10_c.post.mean(),l10_a.post.mean()])"
+  }
+]
+

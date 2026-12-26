@@ -1,5 +1,7 @@
 # Data to decisions
 
+[Open the course](https://kochiuyu.github.io/data-to-decisions/) · [First steps in Python](https://kochiuyu.github.io/data-to-decisions/python-bridge.html#four-rows) · [Download the complete course](https://github.com/kochiuyu/data-to-decisions/archive/refs/heads/main.zip)
+
 A public, reproducible business statistics course organized around general concepts and methods. Each of ten lectures follows a short business motivation with theory, a worked retail application, and a synthesis of what transfers to other problems. The shared case asks how to reduce stockouts profitably.
 
 ## This edition
@@ -12,11 +14,20 @@ The current build uses `scripts/retail_case.py` for the data and analyses, `reta
 
 `theory_content.py` supplies the general definitions, notation, assumptions, formulas, and interpretation. `lecture_structure.py` places that material before the application and consolidates the general exposition previously interleaved with case results. All worked results, exercises, and technical continuations remain part of the same course. Release checks verify that theory precedes application in every lecture.
 
+## Visual explanations and Python
+
+Open [the illustrated examples](REVIEW.md) for examples and the [teaching and study guide](START-HERE.md) for short routes into the material. Extract the entire archive for the course. The included `visual-guide.html` is a separate, portable reader with the short cases, selected figures, Python guides and notebook files. It needs JavaScript. The complete website, including all slides, is in `dist/`.
+
+- **Follow the quantities.** `scripts/learning_art.py` adds two teaching diagrams to each lesson. `scripts/data_diagrams.py` adds one diagram built from the case to each Python guide. `content/figure-readings.json` and `content/chart-focus.json` pair the graphics with prompts, explanations and optional answers. `scripts/refreshers.py` supplies brief reminders and links them to the relevant reading.
+- **Read code at the point of use.** Each file in `content/python/` describes an example, exercise or guide. `scripts/python_walkthrough.py` ties the notes to the real lab cells. The build rejects uncovered lines, inconsistent outputs and intermediate calculations that no longer reproduce the compact expression. The practice questions and solution notes use separate files. The same examples appear in the website and the Jupyter materials where applicable.
+- **Rebuild a prerequisite.** `scripts/python_warmup.py` uses four case records for the two starter activities. The short syntax examples have their own illustrative inputs and do not require the shared lab setup. `scripts/study_calendar.py` and `scripts/decision_budget.py` connect the study timeline and the cost decision to the same course data.
+- **Keep the slides stable.** The decks contain 487 main slides and 262 technical slides. Reading aids can be expanded in the article or opened in Notes where relevant. When revising a figure, keep the takeaway, units, readable labels and text alternative together. Run `scripts/check_learning_materials.py` after a build to check the links between figures, calculations and explanations.
+
 ## One website for reading and teaching
 
-Each lesson opens with a short explanation and a worked example. Learners can reveal hints before checking their work, then use the case evidence to make a decision. **Show full lesson** expands both the method and the retail analysis. The slide menu and existing section links still reach the complete material. When storage is available, the homepage uses a saved lesson number and section ID to offer a return link. Classroom mode is a separate session setting. The short readings come from `content/short-lessons.json` and `scripts/short_lessons.py`. Check the interactive text in `static/experiment.js` for Lessons 1, 3 and 10 and `static/activities.js` for the rest. Shared diagrams use `static/visual.js`. Full lesson examples and exercises use `scripts/self_study.py`.
+Each lesson opens with a short explanation and a worked example. Learners can reveal hints before checking their work, then use the case evidence to make a decision. **Show full lesson** expands both the method and the retail analysis. The slide menu and section links reach the complete material. When storage is available, the homepage uses a saved lesson number and section ID to offer a return link. Classroom mode is a separate session setting. The short readings come from `content/short-lessons.json` and `scripts/short_lessons.py`. Check the interactive text in `static/experiment.js` for Lessons 1, 3 and 10 and `static/activities.js` for the rest. Shared diagrams use `static/visual.js`. Full lesson examples and exercises use `scripts/self_study.py`.
 
-Choose **View as slides** on a main lesson or technical continuation. Slides use short teaching points, charts, tables, equations, and worked code. **Notes** supplies full paragraph explanations drawn from the reading content. Notes are visible on the same screen, not a private presenter window.
+Choose **View as slides** on a main lesson or technical continuation. Slides use short teaching points, charts, tables, equations, and worked code. **Notes** supplies full paragraph explanations drawn from the reading content. Everyone looking at the same screen can see Notes.
 
 Each teaching block pairs its audience cues with its explanation. `presentation_content.py` supplies concise cues for the narrative sections; the build embeds them beside the original prose in HTML templates. The browser reads both from the same lesson page, so there is no separate deck to maintain. Reading paragraphs remain available in full, including the detailed reasoning behind answer reveals. New narrative sections should have an explicit outline; prose is not automatically chopped into slide bullets.
 
@@ -34,7 +45,7 @@ Edit course links and the full lesson multiple-choice checks in `scripts/student
 
 ## Reproduce
 
-The pinned libraries require at least Python 3.11. Python 3.12 is the tested environment for this review. To run a single example, follow the [lab instructions](dist/resources.html#reproduce). To rebuild the site, activate a virtual environment in the source folder and run these commands from the folder containing `requirements.txt`.
+Use Python 3.12 with the pinned libraries for this edition. To run a single example, follow the [lab instructions](dist/resources.html#reproduce). To rebuild the site, activate a virtual environment in the source folder and run these commands from the folder containing `requirements.txt`.
 
 ```
 python -m pip install -r requirements.txt
@@ -42,13 +53,17 @@ python scripts/build_all.py
 python scripts/check_public_release.py --execute
 ```
 
+Regenerate the portable guide from the built website with `python scripts/build_visual_review.py visual-guide.html`. Its assets are embedded. Keep this file outside `dist/`. For delivery on a web server, only the files under `dist/` are needed.
+
+The two-page handout is supplied in `static/python-by-hand.pdf` and copied during the build. Its eight examples are in `content/python/reference.json` and are checked by the release command. Regenerating the PDF is optional. The renderer in `extras/build_reference.py` uses ReportLab, Source Sans Pro Regular, Semibold and Bold, Noto Serif Bold and DejaVu Sans Mono. Use `python extras/build_reference.py --help` for the font arguments. Run the course build again after replacing the PDF.
+
 After installation, the build command creates all pages, shared CSV releases, standalone Python labs, executed notebook output, and JSON results. The release check verifies cohort and timeline boundaries, numerical identities, data consistency, links, notebook/script agreement, and independent reruns of all ten labs. Small floating-point differences are compared at a stated tolerance.
 
 The worked reference notebooks separate the existing calculation into annotated, executed stages. Each lesson also has an independent student practice notebook and a separate executed solution notebook. Tasks follow explain, reconstruct, diagnose, and transfer; the case orientation supplies three cumulative checkpoints, and the synthesis supplies a capstone rubric. Each standalone lab includes the same generator, requires no network access, and verifies its worked result against the shared analysis. An early storyboard prototype can be built with `python scripts/build_retail_course.py --pilot` for Lessons 1, 6, and 9.
 
 `course_bridges.py` adds the compact probability foundation, prerequisite links, completed operating and matching workflows, and labelled failure scenarios. `course_practice.py` owns their reproducible calculations and assessment prompts; `practice_notebooks.py` builds the student and solution artifacts. `course_assessment.py` owns the cumulative assignments. The new scenarios leave the original shared case and its published estimates intact. The additional forecast queue comparison is explicitly retrospective and must not be used to reselect on the held-out period.
 
-The deployed site is the prebuilt dist/ directory and needs no application server. Reading, navigation, and worked solutions remain usable without JavaScript; presentation mode is a progressive enhancement. Every quantitative chart includes a text alternative or a corresponding table.
+The main site consists of the prebuilt files in `dist/`. Use a browser with JavaScript for the interactive choices, presentation controls and convenient jumps to worked examples. Core reading content and native answer panels are in the HTML. Every quantitative chart includes a text alternative or a corresponding table.
 
 Slide titles state takeaways and form a clickable titles-only outline on each lesson and appendix. `content/skim-titles.json` records reviewed replacements against the previous title and slide identity; the build rejects drift. `content/math-expressions.json` contains explicit TeX transcriptions of display equations. `math_render.py` converts these to native MathML during the build, so equations work offline without a CDN or runtime typesetting script. Long expressions scroll within their own block on narrow screens. `check_math_titles.py` checks outline-to-slide links, equation structure and preservation of numerical values. Author a transcription whenever adding a new calculation block; an unknown formula fails the build.
 

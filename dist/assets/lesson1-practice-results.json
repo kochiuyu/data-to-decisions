@@ -3,5 +3,11 @@
   "complete_high": 15.714285714285714,
   "all_low": 9.473684210526315,
   "all_high": 37.89473684210526,
-  "equal_store_low": 15.0
+  "equal_store_low": 15.0,
+  "allowance_for_B": [
+    1.0,
+    -3.0
+  ],
+  "visit_rate": 6.5,
+  "mean_clinic_rate": 12.5
 }

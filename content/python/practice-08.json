@@ -1,0 +1,65 @@
+{
+  "starter": [
+    "Draw the arrows first. A list such as `['A','B','C']` records the order of nodes along a path. The list alone cannot tell you which way the arrows point.",
+    "A list of paths has an extra pair of square brackets. `[]` means there are no paths in the collection. `None` means you have yet to enter an answer.",
+    "For each path, identify its middle variable and inspect the two arrows that touch it. Use the common-cause rule only when that variable points towards both neighbours."
+  ],
+  "steps": [
+    {
+      "title": "Can adjustment close every common-cause path?",
+      "lines": [
+        [
+          5,
+          "Translate the two diagrams into lists",
+          "The outer list holds all backdoor paths in a story. Each inner list traces a route from offer D to outcome Y. In these drawings W, and in the second drawing U, cause both endpoints. Python does not infer those arrows."
+        ],
+        [
+          8,
+          "Inspect just the middle of each route",
+          "`path[1:-1]` drops the first and last entries. `set` removes duplicates. `.intersection(controls)` keeps variables shared by the middle and the adjustment set. An empty intersection is false in a condition, so `not` keeps routes with no adjusted common cause."
+        ],
+        [
+          10,
+          "Test the two stories separately",
+          "`{'W'}` is a set containing one measured variable. The assertions list the paths that remain after conditioning on W. This helper is designed only for the simple common-cause routes specified above."
+        ]
+      ],
+      "probe": "print(open_fork_paths(paths_a, {'W'}))\nprint(open_fork_paths(paths_b, {'W'}))",
+      "why": "In A the list is empty. In B the route through U survives. Conditioning on W alone therefore cannot settle B. For a path where two arrows meet head-to-head, the rule changes and the helper is unsuitable.",
+      "expected": "[]\n[['D', 'U', 'Y']]"
+    },
+    {
+      "title": "How can an attendance comparison disagree with a lottery?",
+      "lines": [
+        [
+          3,
+          "Read one person per row",
+          "Each triple is an offer flag, an attendance flag and a score. In the first row the worker gets an offer, attends and scores 90. Four workers were offered places and two of them attended."
+        ],
+        [
+          4,
+          "Give names to the three columns",
+          "`.T` turns the columns into rows. Python unpacks those rows into three arrays aligned by worker. The first position in each array still describes the first worker."
+        ],
+        [
+          6,
+          "Respect the assignment",
+          "`offer == 0` produces a true or false value per worker. Brackets retain the corresponding scores. Subtract the mean of this usual group from the mean of all workers offered a place, including those who stayed away."
+        ],
+        [
+          8,
+          "Change only the selection rule",
+          "`attend == 1` excludes the two offered workers who scored 70. The reference group stays fixed. The assertion checks how much this selection changes the observed difference."
+        ],
+        [
+          11,
+          "Keep the stories and the lottery separate",
+          "The first and fourth named results describe the path exercise. The two score gaps concern different groups in the lottery. The final booleans summarise what adjustment for W would achieve under each stated diagram."
+        ]
+      ],
+      "probe": "print(score[offer == 1].tolist(), score[attend == 1].tolist())\nprint(usual, assigned_gap, attendee_gap)",
+      "why": "The offered group and the comparison group both average 80. The two attendees average 90. Removing nonattendees creates a ten-point gap without establishing a ten-point benefit of attending.",
+      "expected": "[90, 90, 70, 70] [90, 90]\n80.0 0.0 10.0"
+    }
+  ]
+}

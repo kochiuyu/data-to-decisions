@@ -1,0 +1,325 @@
+{
+  "goal": "Ask what changes in a model row when delivery takes an extra day. Use the same row idea to compare locations, combine coefficients and measure how much uncertainty is left in the answer.",
+  "helpers": [
+    "`np.column_stack` places inputs next to one another. Read the coefficient vector in that same order. The last column here is delivery days multiplied by a city indicator. It gives the model a way to change the slope by location.",
+    "`fit_ols` returns three things in order. `b` is a list of fitted coefficients stored as an array. `V` is their estimated covariance matrix with an HC1 adjustment for unequal error spread. The third result contains observed minus fitted rates. A diagonal entry of `V` is a variance. An off-diagonal entry measures how the uncertainty in two coefficients is related."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          1,
+          "Select one row per store",
+          "`s` is the baseline profile table. Look for `lead_days` in days, `urban` as 0 or 1, `baseline_demand` in index points and `promotion_share` as a fraction. Each row also has an observed stockout percentage."
+        ],
+        [
+          2,
+          "Read the six columns in order",
+          "`np.column_stack` puts the listed inputs beside one another. The ones supply an intercept. Next come days, the city indicator, demand minus 100 and the promotion share. The last column multiplies days by the indicator, row by row. Its value is zero outside the city and equals delivery days inside it. That switch is an interaction."
+        ],
+        [
+          3,
+          "Find one coefficient for each column",
+          "`np.linalg.lstsq` chooses the six numbers that minimise squared gaps between the predicted and observed rates. `rcond=None` uses the library’s numerical cutoff for near-dependence. `[0]` retrieves the coefficient array. Its order must match the columns of `X`."
+        ],
+        [
+          4,
+          "Change one day when the switch is off",
+          "Array positions start at 0. For a nonurban store, only the second column rises when lead time increases by a day. The coefficient at position 1 is therefore the slope. The variable named `rural_slope` represents every store coded 0 here."
+        ],
+        [
+          6,
+          "Change one day when the switch is on",
+          "For an urban store the day column and the last column both rise by one. Add their coefficients. `beta[2]` shifts the urban level and stays constant when days change. The assertion compares the combined slope with the saved value."
+        ]
+      ],
+      "question": "Read the first design row. Which two entries make the urban switch inactive? Then compare the two slopes.",
+      "probe": "print(X[0].round(3).tolist())\nprint(np.round([rural_slope, beta[5], urban_slope], 3).tolist())",
+      "why": "The first store has four delivery days, zero in the urban column and zero in the interaction. Each extra day is associated with 1.531 points outside the city. In the city add 0.228, giving 1.759 points per day at the same demand and promotion share.",
+      "trap": "An interaction of 0.228 is a difference between slopes. Using it as the entire city slope would leave out the common 1.531 points per day.",
+      "expected": "[1.0, 4.0, 0.0, -9.423, 0.125, 0.0]\n[1.531, 0.228, 1.759]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Load the reference distributions",
+          "`from ... import ...` makes four probability distributions available for calculations below. `as f_dist` gives the F distribution an unambiguous short name. This cell uses the normal curve. Later cells use Student t, F and chi-squared."
+        ],
+        [
+          6,
+          "Name the inputs",
+          "`.to_numpy()` takes an ordered array from each store column. `x` is delivery time, `y` the observed rate and `u` the location switch. Demand is shifted by 100 and promotion remains a fraction. Statements on either side of a semicolon execute in sequence. `n` counts stores."
+        ],
+        [
+          8,
+          "Recover the fit and its uncertainty",
+          "Recreate the six columns. `fit_ols` returns the estimated coefficients `b`, their robust covariance matrix `V` and the residuals. The product `X@b` uses all six contributions to predict a rate for each store. The robust calculation allows the size of the errors to vary with the inputs."
+        ],
+        [
+          9,
+          "Count columns and inspect the design",
+          "`X.shape[1]` is 6, the number of columns. `X.T` swaps rows and columns. `X.T@X` contains the sums of pairwise column products. `np.linalg.inv` inverts that square matrix. This requires no column to be an exact combination of the others."
+        ],
+        [
+          11,
+          "Calculate the equal-variance benchmark",
+          "`residual@residual` is the sum of squared residuals. Divide by 150 − 6 to allow for the fitted coefficients. Under a common error variance, multiplying this by `B` estimates the coefficient covariance matrix. `np.diag` extracts the six variances and `np.sqrt` turns them into standard errors."
+        ],
+        [
+          12,
+          "Compare with an error spread that can vary",
+          "`V` uses the HC1 method. It weights each row’s contribution by its own squared residual and corrects for the number of fitted coefficients. Take the square roots of its diagonal entries. `b/robust_se` divides each estimate by its own standard error, measuring its distance from zero."
+        ],
+        [
+          14,
+          "Read the test and interval",
+          "`np.abs` measures the distance in either direction. Twice the upper normal tail gives a two-sided approximate p-value. Put the lower and upper limits side by side with `column_stack`. A multiplier of 1.96 gives an approximate 95% interval for each coefficient separately."
+        ]
+      ],
+      "question": "How much uncertainty surrounds the interaction alone? Find row 5 of the interval and check whether it includes zero.",
+      "probe": "print(np.round([b[5], classical_se[5], robust_se[5]], 3).tolist())\nprint(ci95[5].round(3).tolist(), round(float(p_value[5]), 3))",
+      "why": "The estimated difference is 0.228 points per day. Its standard error changes from 0.154 to 0.161 when allowing for unequal error spread. The robust interval from −0.087 to 0.544 includes zero. These data leave the difference in steepness uncertain.",
+      "trap": "A robust standard error does not remove confounding. This also assumes independent stores. Repeated data for a store can need a different treatment of uncertainty.",
+      "expected": "[0.228, 0.154, 0.161]\n[-0.087, 0.544] 0.156"
+    },
+    {
+      "lines": [
+        [
+          1,
+          "Finish the six-column comparison",
+          "`norm.ppf(.995)` leaves 0.5% in the right tail. With the same allowance on the left, the wider interval covers the middle 99% of the reference curve. This line still uses the six-column coefficients and robust errors."
+        ],
+        [
+          3,
+          "Switch to a simpler example",
+          "Build `S` with only ones and delivery days. This gives a single fitted line, independent of the other profile fields. `bs`, `Vs` and `es` are its coefficients, robust covariance and residuals. The following bands deliberately use an equal-variance model for illustration."
+        ],
+        [
+          4,
+          "Estimate the spread around that line",
+          "Two coefficients use two degrees of freedom, leaving `n-2`. `es@es` sums squared gaps. The inverse `bread` depends on the simple input table, so it describes how precisely this sample locates different points on the line."
+        ],
+        [
+          5,
+          "Make a row at each drawing location",
+          "`np.linspace(2,5,101)` produces 101 evenly spaced delivery times including both ends. `G` pairs each one with a constant. These are positions to evaluate the line, including days between the four observed values."
+        ],
+        [
+          6,
+          "Measure uncertainty about each mean",
+          "`G@bs` gives the predicted means. For one row `g`, its estimated variance is `s2 * (g @ bread @ g)`. `np.einsum('ij,jk,ik->i',...)` repeats this calculation efficiently. It combines input columns j and k while keeping one answer for each row i. The square root returns standard errors."
+        ],
+        [
+          7,
+          "Allow a new store to differ from its mean",
+          "For one new store add `s2`, the estimated individual error variance, to the mean’s variance before taking the square root. The t multiplier uses `n-2` degrees of freedom and leaves 2.5% in each tail."
+        ],
+        [
+          9,
+          "Construct two bands",
+          "The first pair of columns surrounds the estimated mean. The second pair predicts the outcome of one new store at the same delivery time. Each row uses its own uncertainty. These are pointwise intervals, with coverage stated for a chosen input."
+        ],
+        [
+          11,
+          "Work through one row without compact notation",
+          "At four days the simple design row is `[1,4]`. Multiply it by the fitted coefficients for the prediction. Use the same row on each side of `bread` to obtain its mean uncertainty and then add the new-store variation. This is the one-row version of the grid calculation."
+        ]
+      ],
+      "question": "At four days, how far either side of the predicted rate does each approximate 95% interval extend?",
+      "probe": "print(round(float(mean4), 2))\nprint(np.round([critical * mean_se4, critical * prediction_se4], 2).tolist())",
+      "why": "Both intervals centre on 13.43%. The mean interval extends about 0.28 points either way. A single future store can differ even if the mean line is known, so its prediction interval extends about 3.21 points either way.",
+      "trap": "The four-day prediction comes from the simple common line. Use a six-entry profile for a specific city, demand level and promotion share in the full model.",
+      "expected": "13.43\n[0.28, 3.21]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Add one input while keeping the stores fixed",
+          "`L` contains ones, days and the urban indicator. It lets the two groups have different levels and a common slope. `bl[1]` measures the adjusted day slope and `bl[2]` measures the adjusted urban gap. Both use the same 150 stores as the days-only line."
+        ],
+        [
+          3,
+          "Measure how location varies with days",
+          "Now put the city indicator on the outcome side of a regression on the simple design `S`. The underscores discard the two outputs you do not need. `sorting[1]` is the fitted change in the share of urban stores per extra day. Multiply it by the urban rate gap. The product has units of rate points per day."
+        ],
+        [
+          4,
+          "Reconstruct the original slope",
+          "Add that product to the slope in the model that includes location. `np.isclose` checks that this sum is the slope when you leave location out. This omitted-variable identity is exact for these two least-squares fits on the same rows."
+        ]
+      ],
+      "question": "Predict the sign of the shift. Which group has higher rates at equal lead times, and is that group more common at longer waits?",
+      "probe": "print(np.round([bl[2], sorting[1], ovb_product], 3).tolist())\nprint(np.round([bl[1], bs[1]], 3).tolist())",
+      "why": "The urban gap in this model is +1.923 points. The fitted urban share falls about 0.034 per additional day. Their product is −0.066 points per day. Omitting location pulls the slope down from 1.685 to 1.619.",
+      "trap": "A share change of −0.034 means about 3.4 percentage points fewer urban stores per extra day in the fitted relationship. It does not imply that delaying a delivery changes a store’s location.",
+      "expected": "[1.923, -0.034, -0.066]\n[1.685, 1.619]"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Move the point called zero",
+          "Replace `x` by `x-3` in both the main term and its product with `u`. A three-day delivery now has a coded value of zero. Refit the model and compare all 150 predictions. The city coefficient in `bc` now describes a gap at three actual days, where there are data."
+        ],
+        [
+          6,
+          "Choose four comparisons",
+          "An empty list will collect the results for actual waits of 2, 3, 4 and 5 days. Hold demand and promotion fixed. For each wait, ask how much the predicted rate changes when the city indicator switches from 0 to 1."
+        ],
+        [
+          7,
+          "Represent subtraction with a row of weights",
+          "Subtract the nonurban design row from the urban one. Four columns cancel. A 1 remains on the indicator and the chosen number of days on the interaction. `c@b` adds those contributions. `c@V@c` includes both variances and their covariance. Take its square root for the gap’s standard error."
+        ],
+        [
+          8,
+          "Store an interval for each wait",
+          "`.append` saves days, estimated gap, standard error, lower and upper limits as one list. Because the first pass uses two days, `contrasts[1]` later refers to the three-day comparison."
+        ],
+        [
+          10,
+          "Change from a level gap to an urban slope",
+          "For another urban delivery day, only the days and interaction columns increase by one. The row `[0,1,0,0,0,1]` selects those two coefficients. The matrix product produces their two variances plus twice the covariance, then the square root converts to points per day."
+        ]
+      ],
+      "question": "Look up the city gap at three days. Then compare the urban slope’s standard error with the answer you would get by dropping its covariance term.",
+      "probe": "print(np.round(contrasts[1], 3).tolist())\nprint(np.round([np.sqrt(V[1, 1] + V[5, 5]), urban_slope_se], 3).tolist())",
+      "why": "At three days the gap is 1.682 points with a standard error of 0.193 and approximate 95% limits 1.303 and 2.060. For the urban slope, omitting covariance gives 0.202 instead of 0.105 points per day. The negative covariance offsets part of the uncertainty.",
+      "trap": "Compare like quantities. A gap at three days is measured in percentage points. The uncertainty of a slope is in percentage points per day.",
+      "expected": "[3.0, 1.682, 0.193, 1.303, 2.06]\n[0.202, 0.105]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Write down the joint claim",
+          "`np.eye(p)` gives a square matrix with ones on its diagonal. `[[2,5]]` keeps two rows that select the urban and interaction coefficients. `R@b` collects both estimates. `R@V@R.T` collects their variances and covariance. If both true coefficients are zero, the two fitted group relationships have the same level and slope in the population model."
+        ],
+        [
+          3,
+          "Measure their joint distance from zero",
+          "`np.linalg.solve(RV, restrictions)` finds the vector that the covariance matrix maps to the estimated gaps. Multiplying by the gaps on the left gives the Wald statistic, which accounts for precision and overlap between the estimates. `chi2.sf(...,2)` measures the upper tail for two restrictions in a large sample."
+        ],
+        [
+          4,
+          "Fit a model where the lines must coincide",
+          "Drop the urban and interaction inputs together, retaining days, demand, promotion and the intercept. `ea` holds its residuals. Any increase in squared error tells you how much fit was lost by insisting on one common line."
+        ],
+        [
+          6,
+          "Use a second test with stronger assumptions",
+          "Subtract the unrestricted squared error from the restricted one and divide the increase by the two restrictions. Scale by the unrestricted residual variance. `f_dist.sf` gives the right-tail area with 2 and `n-p` degrees of freedom. The usual exact F reference assumes independent normal errors with common variance."
+        ]
+      ],
+      "question": "Why might the interaction alone be uncertain while the joint test strongly rejects a common line?",
+      "probe": "print(round(float(p_value[5]), 3))\nprint(round(float(wald), 2), round(float(F), 2))\nprint(bool(wald_p < .001), bool(F_p < .001))",
+      "why": "The interaction test gives about 0.156. The robust joint statistic is about 118.33 and the classical F is about 59.35. Both joint p-values are below 0.001. The groups can be far apart at typical delivery times even when there is little evidence of different slopes.",
+      "trap": "Use the reference distribution for the test you calculated. A Wald statistic and an F statistic have different scales. Neither joint result identifies which separate coefficient must differ.",
+      "expected": "0.156\n118.33 59.35\nTrue True"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Let the response to demand bend",
+          "`demand` already means index minus 100. Divide by 10, square that column and attach it to the six columns of `X`. Fit the seven-column table and keep its residuals in `eq`. The original six-column model is still available."
+        ],
+        [
+          3,
+          "Fit a parallel-lines alternative",
+          "In `X[:,:5]`, the first colon keeps all rows. The second slice stops before column 5, so the interaction is omitted. Both locations now have the same delivery slope and may still have different levels. `ep` holds these residuals."
+        ],
+        [
+          5,
+          "Give every comparison the same starting point",
+          "`sst` sums the squared gaps from the overall mean. Start the list of results empty. Each triple in the loop supplies a label, a table of inputs and the residuals already fitted using those inputs. The sequence adds one or more columns at a time on the same outcomes."
+        ],
+        [
+          6,
+          "Count the inputs and the remaining error",
+          "`design.shape[1]` includes the intercept. `error@error` sums the squared residuals for this fit. More columns give least squares extra flexibility, so on these nested models this training error can only fall or stay the same."
+        ],
+        [
+          7,
+          "Read each results row",
+          "The five entries are label, number of coefficients, R squared, adjusted R squared and RMSE. Adjusted R squared divides each sum of squares by the degrees of freedom that remain before comparing them. RMSE takes the square root of mean squared error, returning to percentage points."
+        ]
+      ],
+      "question": "What did the extra demand-squared column buy on the training stores? Look at both the adjusted fit and the error.",
+      "probe": "print([row[0] for row in fit_rows[-2:]])\nprint([np.round(row[2:], 3).tolist() for row in fit_rows[-2:]])",
+      "why": "`[-2:]` selects the last two models. `[2:]` skips the label and column count. Adjusted R squared rises from 0.818 to 0.820 and RMSE falls from 1.002 to 0.991 points. The absolute gain is small enough to warrant a test on later data.",
+      "trap": "These models were scored on the same stores used for fitting. More flexible models can follow accidental features of this sample. Use validation to decide which predicts best.",
+      "expected": "['Group slopes', 'Add demand squared']\n[[0.824, 0.818, 1.002], [0.828, 0.82, 0.991]]"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Check one predictor at a time",
+          "`def` defines a function to reuse with either design. `range(1, design.shape[1])` starts at 1 to skip the constant in column 0. The empty list will receive one variance inflation factor, or VIF, per remaining predictor."
+        ],
+        [
+          5,
+          "Temporarily make an input the target",
+          "`np.delete(..., axis=1)` makes a new table without column `j`, keeping the original intact. `design[:,j]` takes that column alone. The question is how well the other inputs reproduce it. No stockout rates enter this auxiliary regression."
+        ],
+        [
+          6,
+          "Measure what the other inputs cannot explain",
+          "Fit the target column on the remaining columns. `[0]` retrieves the auxiliary coefficients. Multiplying by `other` gives predictions for that column. Subtract them from the target to find its remaining independent variation."
+        ],
+        [
+          7,
+          "Turn the remaining variation into a ratio",
+          "Divide total squared deviation of the target by its remaining squared error. This equals one divided by one minus the auxiliary R squared. A VIF near one means little linear overlap. A large value signals that little independent variation is left for that coefficient."
+        ],
+        [
+          9,
+          "Compare two ways of labelling days",
+          "Return the list as an array after the loop. Run the function on `X` and on the table `C` centred at three days. There are five entries because the constant was skipped. Position 1 in the output is the urban indicator and the last is the interaction."
+        ]
+      ],
+      "question": "Which two VIFs change most when the reference time moves to three days? Does the fitted rate change?",
+      "probe": "print(raw_vif.round(2).tolist())\nprint(centered_vif.round(2).tolist())\nprint(bool(np.allclose(C @ bc, X @ b)))",
+      "why": "The city indicator drops from 11.85 to 1.29 and the interaction from 12.37 to 2.23. The fitted rates agree. Centring gives the city-level comparison a more useful interpretation and changes how the columns overlap.",
+      "trap": "A lower VIF after centring does not create new store information or guarantee a more precise estimate of the same contrast. Compare the uncertainty of the exact question of interest.",
+      "expected": "[2.04, 11.85, 1.01, 1.01, 12.37]\n[2.04, 1.29, 1.01, 1.01, 2.23]\nTrue"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Build a small set of comparable stores",
+          "The outer `for` loop tries two locations. For each one the inner loop tries four delivery times. Each pairing produces a hypothetical profile. The order matters when you later look up the eight results."
+        ],
+        [
+          6,
+          "Write one row in the original column order",
+          "The leading 1 selects the intercept. Next come days, group, centred demand of 0 for index 100, promotion share of 0.25 and the group-by-days product. `row@b` adds the six contributions. The saved result keeps group and days beside the fitted rate."
+        ],
+        [
+          7,
+          "Recheck the two kinds of interval",
+          "`[:,1]` takes the upper limit for all grid positions. Subtract `[:,0]` for widths. `np.all` asks whether every individual prediction interval is wider than the corresponding mean interval in the earlier simple model."
+        ],
+        [
+          9,
+          "Check the meaning of the parameters",
+          "`b[[1,5]]` selects the two slope terms as a pair. The next check compares the centred city coefficient with the stored three-day gap. In `contrasts[1][1]` the first 1 selects the second row and the next 1 takes its estimated gap."
+        ],
+        [
+          10,
+          "Check the least-squares solution",
+          "`X.T@residual` sums each input column times the residuals. For least squares these sums should be zero apart from numerical rounding. `atol=1e-8` specifies how close to zero is acceptable."
+        ]
+      ],
+      "question": "Construct the four-day urban store using both reference points. Can you recover the same prediction?",
+      "probe": "print(np.round([profiles[6][2], np.array([1, 1, 1, 0, .25, 1]) @ bc], 3).tolist())\nprint(round(float(profiles[6][2] - profiles[2][2]), 3))",
+      "why": "Position 6 contains the urban store at four days. With centring, four days becomes 1 and the interaction is 1 × 1. Both give 14.106%. Subtracting the comparable nonurban prediction gives a gap of 1.910 points.",
+      "trap": "Use a centred row with centred coefficients. A change to the days column must also be carried through to its interaction.",
+      "expected": "[14.106, 14.106]\n1.91"
+    }
+  ]
+}

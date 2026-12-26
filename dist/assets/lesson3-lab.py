@@ -1,3 +1,8 @@
+# Lesson 3 worked example. Python 3.12, no external data files.
+# Install once in your course environment: python -m pip install numpy==2.3.5 pandas==2.2.3 scipy==1.17.0 scikit-learn==1.8.0
+# Run from the download folder: python lesson3-lab.py
+# Compare the printed values with lesson3-results.json before rounding.
+# The optional exercise is in the worked notebook and the lesson appendix.
 """One reproducible retail world for all ten lessons. No external data required.
 
 Units: 150 stores, 32 weeks, 140 scheduled product-days per store-week.
@@ -21,7 +26,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +259,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -528,6 +535,7 @@ expected_prop = lesson_result(3)['depth']['proportion']
 assert np.allclose([centre-half,centre+half],
                    [expected_prop['low'],expected_prop['high']])
 # Histogram bins retain every paired difference, including the right tail.
-assert np.histogram(differences,bins=np.arange(-5,12,2))[0].sum()==30
+gap_counts, edges = np.histogram(differences.round(10), bins=np.arange(-5, 12, 2))
+assert gap_counts.sum() == len(differences) == 30
 
 print(json.dumps(lesson_result(3), indent=2, allow_nan=False))

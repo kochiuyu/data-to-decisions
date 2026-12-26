@@ -1,0 +1,88 @@
+{
+  "starter": [
+    "`extract` is a small table. Every list inside the braces becomes a column. `np.nan` marks an unrecorded count. The 50 in the exposure column is still observed.",
+    "Run `print(extract[['store', 'exposure']])` in a separate cell. Circle every repeated store. Decide whether each repeated row adds another set of monitored product-days before you sum.",
+    "`None` is a place for your calculation. Keep separate answers for the two versions of C so that your recommendation does not depend on silently picking the first."
+  ],
+  "steps": [
+    {
+      "title": "How many opportunities does C contribute?",
+      "lines": [
+        [
+          3,
+          "Identify the repeated key",
+          "`pd.DataFrame` builds four rows. The two Cs report different counts for the same exposure. `.duplicated('store')` marks later copies, so `.sum()` reports one repeated key. `np.nan` says the count at B is unknown."
+        ],
+        [
+          6,
+          "Keep both possibilities",
+          "The expression inside square brackets loops through the letters A, B and C. Each `.loc` selects the rows that belong to one store. For C, `.nunique()` checks that both versions give the same exposure."
+        ],
+        [
+          8,
+          "Add the denominator only once",
+          "`.item()` extracts a single value. C has two reports, so `.iloc[0]` takes just one exposure after checking they agree. For the numerator use both possible counts in an array. Adding A’s one count adds it to each possibility separately."
+        ],
+        [
+          10,
+          "Ask which unit gets equal weight",
+          "`np.sort` puts the smaller numerator first. Dividing by the joint exposure gives two possible pooled percentages. The last line averages the two store rates under the lower-count scenario, giving each store half the weight."
+        ]
+      ],
+      "probe": "print(known_days, known_counts.tolist())\nprint(np.round([complete_low, complete_high, equal_store_low], 2).tolist())",
+      "why": "The two possible counts are 18 and 22 for the same 140 product-days. The corresponding pooled rates are 12.86% and 15.71%. Under the low-count report, an equal-store average of 15% gives the smaller store more weight per check.",
+      "expected": "140 [18.0, 22.0]\n[12.86, 15.71, 15.0]"
+    },
+    {
+      "title": "Could B bring the chain within its limit?",
+      "lines": [
+        [
+          3,
+          "Restore the known exposure",
+          "Only B’s missing count needs a scenario. `.item()` extracts its 50 scheduled product-days. Add these to the 140 monitored product-days at A and C."
+        ],
+        [
+          5,
+          "Build the lowest and highest possible totals",
+          "Start with the smaller known count and give B no shortages. Then start with the larger known count and give B one shortage per product-day. Both extremes divide by 190."
+        ],
+        [
+          6,
+          "Work backwards from the limit",
+          "`// 10` gives the largest whole count allowed by a 10% limit on 190. Subtract each known-count possibility. A negative answer means the other stores have already exceeded the limit."
+        ]
+      ],
+      "probe": "print(total_days, allowance.tolist())",
+      "why": "At most 19 stockout product-days are allowed. If A and C already have 18, B can contribute at most one. If A and C have 22, even zero at B cannot rescue the target.",
+      "expected": "190 [1.0, -3.0]"
+    },
+    {
+      "title": "Which clinic should carry more weight?",
+      "lines": [
+        [
+          3,
+          "Read both assertions",
+          "The list checks both values of B’s allowance in order. The chain of `<` signs checks that the two complete-record rates lie strictly between the extreme full-export rates for these data."
+        ],
+        [
+          6,
+          "Keep the pairs aligned",
+          "The first clinic has 4 failures in 20 visits and the second 9 in 180. Matching array positions keep the failure count with the correct number of visits."
+        ],
+        [
+          8,
+          "Change the order of averaging",
+          "Pooling counts first gives a chance per visit. Dividing the two arrays first gives the pair of clinic rates. `.mean()` then gives each clinic one vote."
+        ],
+        [
+          11,
+          "Name the outputs",
+          "`dict` collects the scenarios by name so that you can tell which unit is being averaged. `.tolist()` keeps both allowances in the final report."
+        ]
+      ],
+      "probe": "print(visit_rate, mean_clinic_rate)",
+      "why": "A random visit has a 6.5% failure rate in these records. The mean clinic rate is 12.5%. The difference follows from giving the small, high-failure clinic the same weight as the large clinic.",
+      "expected": "6.5 12.5"
+    }
+  ]
+}

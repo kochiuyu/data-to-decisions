@@ -77,7 +77,8 @@ expected_prop = lesson_result(3)['depth']['proportion']
 assert np.allclose([centre-half,centre+half],
                    [expected_prop['low'],expected_prop['high']])
 # Histogram bins retain every paired difference, including the right tail.
-assert np.histogram(differences,bins=np.arange(-5,12,2))[0].sum()==30''',
+gap_counts, edges = np.histogram(differences.round(10), bins=np.arange(-5, 12, 2))
+assert gap_counts.sum() == len(differences) == 30''',
 4:'''# Verify the OLS variation decomposition and a log specification.
 stores = world()['stores']
 x = stores.lead_days.to_numpy()

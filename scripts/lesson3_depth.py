@@ -51,7 +51,7 @@ def coverage_figure():
         body+=f'<line x1="{sx(l)}" x2="{sx(h)}" y1="{yy}" y2="{yy}" stroke="{color}" stroke-width="2"/><circle cx="{sx(m)}" cy="{yy}" r="2.8" fill="{color}"/>'
     body+=f'<line x1="{sx(10)}" x2="{sx(10)}" y1="25" y2="285" stroke="#9b421e" stroke-dasharray="5 4"/>'
     for v in [8,9,10,11,12]:body+=text(sx(v),310,v,14,'middle')
-    body+=text(75,18,f'{int(covers.sum())} of these 24 intervals cover the fixed mean',16)
+    body+=text(75,22,f'{int(covers.sum())} of these 24 intervals cover the fixed mean',16)
     return figure('Intervals vary across samples while the population mean stays fixed',body,'Illustration: 24 independent normal samples, n = 30, population mean 10 and SD 2. Each line is a 95% t interval; orange lines miss the target.',340)
 
 def t_figure():
@@ -103,9 +103,11 @@ def histogram(values,title,xlabel,markers=(),bins=16):
     assert counts.sum() == len(values), 'Every plotted observation must fall within the bins'
     pad=.05*(hi-lo or 1);lo-=pad;hi+=pad;sx=lambda v:70+580*(v-lo)/(hi-lo);sy=lambda v:230-175*v/max(counts)
     body=text(70,23,'Count',14)
-    for tick in range(5):
-        v=max(counts)*tick/4;body+=text(60,sy(v)+4,f'{v:.0f}',12,'end')+f'<line x1="70" x2="650" y1="{sy(v)}" y2="{sy(v)}" stroke="#d6dfd1"/>'
-    for a,b,n in zip(edges[:-1],edges[1:],counts):body+=f'<rect x="{sx(a)+.5}" y="{sy(n)}" width="{max(.1,sx(b)-sx(a)-1)}" height="{230-sy(n)}" fill="#276451"/>'
+    # Put each grid line exactly at the integer count printed beside it.
+    for v in np.unique(np.rint(np.linspace(0,max(counts),5)).astype(int)):
+        body+=text(60,sy(v)+4,str(v),12,'end')+f'<line x1="70" x2="650" y1="{sy(v)}" y2="{sy(v)}" stroke="#d6dfd1"/>'
+    for a,b,n in zip(edges[:-1],edges[1:],counts):
+        body+=f'<rect x="{sx(a)+.5}" y="{sy(n)}" width="{max(.1,sx(b)-sx(a)-1)}" height="{230-sy(n)}" fill="#276451" data-count="{n}"/>'
     for v in np.linspace(lo+pad,hi-pad,5):body+=text(sx(v),255,f'{v:.1f}',12,'middle')
     for v,label in markers:
         body+=f'<line x1="{sx(v)}" x2="{sx(v)}" y1="38" y2="230" stroke="#9b421e" stroke-width="2" stroke-dasharray="5 3"/>'+text(sx(v),35,label,12,'middle')
@@ -173,7 +175,9 @@ def restore(c):
     add('paired-analysis','Preserve each store’s two measurements',
         block('Matching by store and week defines the paired comparison',table(['Store','Audit (%)','System (%)','Difference (points)'],pairrows,'First four matched stores; difference = audit − system'),
         'Filter the system file to week 16 and match each audited store once by ID. For S030 the audit found 21 stockouts and the system recorded 24. Audit minus system gives (21 − 24) ÷ 140 × 100 ≈ −2.14 percentage points. The negative sign means the audit found fewer shortages. Repeat for all stores to get 30 differences from 60 readings.')+
-        block('The distribution of differences shows disagreement hidden by a small average',histogram(d,'Audit-minus-system differences across the 30 matched stores','Difference (percentage points)',[(0,'Zero')],bins=np.arange(-5,12,2)),
+        # A true five-point gap can be stored as 4.999999999999999.
+        # Stabilise histogram boundaries only. The paired test keeps all digits.
+        block('The distribution of differences shows disagreement hidden by a small average',histogram(d.round(10),'Audit-minus-system differences across the 30 matched stores','Difference (percentage points)',[(0,'Zero')],bins=np.arange(-5,12,2)),
         f'The average difference is {pi["mean"]:.3f} points, while the SD of differences is {pi["sd"]:.3f} points. Positive values mean the audit reports more stockouts; negative values mean the system reports more. Inspect both tails and the observation keys before testing the mean. An average close to zero can coexist with substantial disagreement for individual stores.')+
         block('The paired t-test applies the one-sample formula to the differences',formula(f'SE = {pi["sd"]:.3f}/√30 = {pi["se"]:.3f}; t = {pi["mean"]:.3f}/{pi["se"]:.3f} = {pi["mean"]/pi["se"]:.3f}'),
         f'Use all 30 paired differences and 29 degrees of freedom. The two-sided p-value is {2*t.sf(abs(pi["mean"]/pi["se"]),29):.4f}; the 95% interval is {pi["low"]:.3f} to {pi["high"]:.3f} points. At the 5% level, the test does not detect a nonzero average difference. Calculations use unrounded values.',

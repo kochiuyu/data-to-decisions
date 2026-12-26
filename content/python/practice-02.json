@@ -1,0 +1,96 @@
+{
+  "starter": [
+    "`np.array([[54,6],[28,12]])` arranges two rows and two columns. Row 0 is short delivery and row 1 is long. Column 0 means available and column 1 means stockout.",
+    "Try `print(counts[0], counts[:, 0])`. A single index selects a whole row. The colon means all rows when it appears before the comma. Say which people or product-days each total includes before dividing.",
+    "Keep the answers as fractions unless a question asks for percentage points. Choose the population in the denominator again each time the wording changes."
+  ],
+  "steps": [
+    {
+      "title": "How much of the population is in each group?",
+      "lines": [
+        [
+          3,
+          "Turn four frequencies into a table",
+          "The two inner lists give the two delivery groups. `.sum()` without an axis adds all four cells. The assertion confirms there are 100 mutually exclusive product-days."
+        ],
+        [
+          4,
+          "Compare each row with the total",
+          "`.sum(axis=1)` moves across columns within each row. Dividing those two totals by the grand total gives the short and long delivery shares in order."
+        ]
+      ],
+      "probe": "print(counts.sum(axis=1).tolist(), group_share.tolist())",
+      "why": "There are 60 short-wait and 40 long-wait product-days. They receive weights 0.6 and 0.4 when you reconstruct the overall risk.",
+      "expected": "[60, 40] [0.6, 0.4]"
+    },
+    {
+      "title": "When do the same 12 days give different probabilities?",
+      "lines": [
+        [
+          2,
+          "Use one denominator per row",
+          "`counts[:,1]` keeps only the second column. Matching division gives 6/60 and 12/40. These are stockout probabilities given short and long waits respectively."
+        ],
+        [
+          3,
+          "Ask for both events together",
+          "`[1,1]` selects the lower-right entry, 12. Dividing by 100 asks how often a product-day in the entire table is both long-wait and out of stock."
+        ],
+        [
+          5,
+          "Reverse the conditioning",
+          "Stay with the same 12 cases but restrict the denominator to the 18 stockout product-days. This asks about delivery time given a stockout."
+        ],
+        [
+          7,
+          "Rebuild the total in two ways",
+          "The first line counts all stockouts among all product-days. The dot product `@` multiplies each within-group risk by that group’s share, then adds the two contributions."
+        ]
+      ],
+      "probe": "print(conditional.tolist())\nprint(np.round([joint, long_given_stockout, overall, weighted], 3).tolist())",
+      "why": "The three probabilities involving 12 are 0.30, 0.12 and about 0.667. Their denominators are 40, 100 and 18. The overall rate, 0.18, can be found by counting or by weighting.",
+      "expected": "[0.1, 0.3]\n[0.12, 0.667, 0.18, 0.18]"
+    },
+    {
+      "title": "What if more orders take longer?",
+      "lines": [
+        [
+          2,
+          "Check the starting risks",
+          "`np.isclose` tests two single numbers, while `np.allclose` checks both entries of a vector. For an indicator the mean is the proportion of entries equal to one."
+        ],
+        [
+          5,
+          "Replace only the population shares",
+          "The vector `[.25,.75]` keeps the original group order. `@` applies the new weights to exactly the same conditional probabilities as before."
+        ],
+        [
+          6,
+          "Express the difference in points",
+          "Subtract the old fraction from the new one and multiply by 100. This conversion produces an absolute difference in percentage points."
+        ]
+      ],
+      "probe": "print(round(new_probability, 3), round(change_points, 2))",
+      "why": "The new risk is 25%, seven points above 18%. No change inside a group is needed to produce this increase.",
+      "expected": "0.25 7.0"
+    },
+    {
+      "title": "Which output should go in the recommendation?",
+      "lines": [
+        [
+          3,
+          "Give the probabilities names",
+          "`dict` places labels beside quantities. Positions 0 and 1 of `conditional` hold the two risks. `round(..., 10)` removes tiny display tails without changing the original calculations."
+        ],
+        [
+          5,
+          "Keep the questions distinct",
+          "The fields distinguish a joint event, a reversed conditional probability and a change in points. `float` makes a plain Python number suitable for the report."
+        ]
+      ],
+      "probe": "print(answer['overall'], answer['new_mean'], answer['change_in_percentage_points'])",
+      "why": "Read these as the initial fraction 0.18, the new fraction 0.25 and a rise of 7 percentage points. A relative percentage increase would also divide the difference by the starting fraction.",
+      "expected": "0.18 0.25 7.0"
+    }
+  ]
+}

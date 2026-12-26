@@ -1,0 +1,372 @@
+[
+  {
+    "label": "missing | negative · Which entries need checking?",
+    "focus": "A zero can be a real count. A missing entry or a negative count needs investigation. Which positions will Python flag?",
+    "code": "import pandas as pd\nempty = pd.Series([18, None, -1, 0])\nmissing = empty.isna()\nnegative = empty < 0\nflag = missing | negative\nprint(flag.tolist())\nprint(int(flag.sum()))",
+    "expected": "[False, True, True, False]\n2",
+    "lines": [
+      [
+        2,
+        "Make a column of four entries",
+        "`pd.Series` creates one labelled column. Python uses `None` for the missing second entry. Here pandas represents it as a missing number. The final 0 means a check found no shortages."
+      ],
+      [
+        4,
+        "Ask two questions",
+        "`.isna()` flags a missing value. Comparing with 0 flags a negative value. Each test gives four True or False answers. The first test still matters because a missing number does not pass the second one."
+      ],
+      [
+        5,
+        "Combine corresponding answers",
+        "`|` means either condition, including both. It combines the answers at each position. Python’s word `or` would instead ask for one truth value for a whole column."
+      ],
+      [
+        7,
+        "Check the positions and count",
+        "`.tolist()` makes all four answers visible. In the sum, True contributes 1 and False contributes 0. `int` converts the count to a Python integer."
+      ]
+    ],
+    "change": [
+      "negative = empty < 0",
+      "negative = empty <= 0"
+    ],
+    "ask": "If you replace `< 0` with `<= 0`, which extra entry needs review?",
+    "after": "[False, True, True, True]\n3",
+    "why": "The final 0 joins the queue. That would flag a valid report. Deciding what counts as an error comes before writing the test."
+  },
+  {
+    "label": "lambda r: … · Who is counted at each limit?",
+    "focus": "Three stores report rates of 8%, 12% and 15%. A review is triggered only above a limit. Which stores count when the limit is 12%?",
+    "code": "import pandas as pd\nrates = pd.Series([8, 12, 15])\ngroups = rates.groupby([\"A\", \"A\", \"B\"])\nvisits = {\n    limit: groups.apply(lambda r: (r > limit).sum())\n    for limit in [10, 12, 15]\n}\nprint(pd.DataFrame(visits).to_string())",
+    "expected": "   10  12  15\nA   1   0   0\nB   1   1   0",
+    "lines": [
+      [
+        3,
+        "Attach one group label to each store",
+        "The first two rates belong to A. Only the last belongs to B. `groupby` records membership and waits for a calculation."
+      ],
+      [
+        5,
+        "Read the expression inside out",
+        "`lambda r:` starts a short function. `apply` passes one group of rates into `r` at a time. `(r > limit)` checks each store and `.sum()` counts the True answers. For A at 10%, the count is one."
+      ],
+      [
+        7,
+        "Read the last line of the braces first",
+        "`for limit in [10, 12, 15]` repeats the calculation at each limit. The colon after `limit` pairs that key with the resulting group counts. The braces collect those pairs in a dictionary."
+      ],
+      [
+        8,
+        "Read down one column",
+        "`DataFrame` turns the dictionary keys into column labels and lines up A and B. In column 12 the store at exactly 12 does not count."
+      ]
+    ],
+    "change": [
+      "r > limit",
+      "r >= limit"
+    ],
+    "ask": "Replace `>` with `>=`. Which two entries change?",
+    "after": "   10  12  15\nA   1   1   0\nB   1   1   1",
+    "why": "A gains one store at 12 and B gains one at 15. Nothing changes at 10 because no store had exactly that rate."
+  },
+  {
+    "label": "rates[draws] · Can a store appear twice?",
+    "focus": "For a tiny illustration of resampling, use three audit rates and two sets of draw positions. A position can occur twice in the same sample. How many averages should you get?",
+    "code": "import numpy as np\nrates = np.array([8, 11, 17])\ndraws = np.array([[0, 0, 2], [2, 1, 1]])\nsamples = rates[draws]\nprint(samples.tolist())\nprint(samples.mean(axis=1).tolist())",
+    "expected": "[[8, 8, 17], [17, 11, 11]]\n[11.0, 13.0]",
+    "lines": [
+      [
+        2,
+        "Keep the original rates in order",
+        "NumPy numbers these entries 0, 1 and 2. The values at those positions are 8, 11 and 17 percent."
+      ],
+      [
+        3,
+        "Turn positions into two sample plans",
+        "Each inner list gives three draws with replacement. After each draw, the same store can be chosen again. Repeating 0 selects the first store twice. Here the two sets of positions are fixed so you can trace them."
+      ],
+      [
+        5,
+        "Pick a value for every position",
+        "`rates[draws]` produces an array with the same two-by-three shape as the positions. The first row totals 8 + 8 + 17 = 33."
+      ],
+      [
+        6,
+        "Average within each sample",
+        "`axis=1` collapses the three columns in each row. Two rows leave two sample averages. The full lab generates many random rows to study the variation across such averages."
+      ]
+    ],
+    "change": [
+      "axis=1",
+      "axis=0"
+    ],
+    "ask": "If you use `axis=0`, will there still be one number per sample?",
+    "after": "[[8, 8, 17], [17, 11, 11]]\n[12.5, 9.5, 14.0]",
+    "why": "Each number now averages the same draw position across the two samples. The length of the result, three instead of two, signals that you averaged in the wrong direction."
+  },
+  {
+    "label": "X * beta, X @ beta · How do two columns give one prediction?",
+    "focus": "A simple rule predicts a stockout rate of 5% plus 2 percentage points per delivery day. What should the prediction be after three days?",
+    "code": "import numpy as np\nX = np.array([[1, 2], [1, 3]])\nbeta = np.array([5, 2])\nprint((X * beta).tolist())\nprint((X @ beta).tolist())",
+    "expected": "[[5, 4], [5, 6]]\n[9, 11]",
+    "lines": [
+      [
+        2,
+        "Read one store across a row",
+        "The first column of ones has a job. It gives every store a copy of the starting value. The second column holds two and three delivery days."
+      ],
+      [
+        3,
+        "Match one number to each column",
+        "`beta` contains the starting rate and then the increase per day. Reversing them changes the rule even though the sizes would still fit."
+      ],
+      [
+        4,
+        "Multiply without adding",
+        "`*` multiplies entries. NumPy applies the same pair of coefficients down both rows. The second store contributes 1 × 5 and 3 × 2."
+      ],
+      [
+        5,
+        "Combine the contributions",
+        "With this matrix and vector, `@` takes each row’s products and adds them. For the second store 5 + 6 gives 11%. A two-row table yields two predictions."
+      ]
+    ],
+    "change": [
+      "[5, 2]",
+      "[5, 0]"
+    ],
+    "ask": "Change the second number in beta from 2 to 0, keeping the starting rate at 5%. Does the delivery time still matter?",
+    "after": "[[5, 0], [5, 0]]\n[5, 5]",
+    "why": "Both predictions fall to 5%. A column can be present in the data yet contribute nothing when its coefficient is zero."
+  },
+  {
+    "label": "c @ V @ c · Why does a covariance matter?",
+    "focus": "Two estimated coefficients contribute to a prediction. Their estimation errors may move together. Do you get the same uncertainty when you add the coefficients as when you subtract them?",
+    "code": "import numpy as np\nV = np.array([[4, 1.5], [1.5, 9]])\nc = np.array([1, 1])\nprint((c @ V).tolist())\nvariance = c @ V @ c\nprint(float(variance))\nprint(round(float(np.sqrt(variance)), 2))",
+    "expected": "[5.5, 10.5]\n16.0\n4.0",
+    "lines": [
+      [
+        2,
+        "Read the uncertainty table",
+        "The diagonal entries 4 and 9 are the two estimated variances. The other two entries give the same positive covariance, 1.5. The two coefficients in this example are both measured in percentage points, so every entry in V is in squared points."
+      ],
+      [
+        3,
+        "Write the combination you want",
+        "`c` lists the weights. One of each coefficient means a sum. To form the first minus the second, keep the first weight and change the other sign."
+      ],
+      [
+        4,
+        "Make the first multiplication visible",
+        "Here `c` is a one-dimensional array. On the left of `@` it combines the rows of `V`. The column totals are 4 + 1.5 and 1.5 + 9."
+      ],
+      [
+        6,
+        "Finish the two products",
+        "The last `@ c` takes a weighted sum of those two results. With weights 1 and 1 you get 4 + 9 + 2 × 1.5 = 16. Ignoring how the coefficients move together would give 13."
+      ],
+      [
+        7,
+        "Return to percentage points",
+        "`np.sqrt` takes a square root, giving the standard error. `float` and `round` prepare it for printing."
+      ]
+    ],
+    "change": [
+      "[1, 1]",
+      "[1, -1]"
+    ],
+    "ask": "Change `c` to `[1, -1]`. Which terms change sign in the final variance?",
+    "after": "[2.5, -7.5]\n10.0\n3.16",
+    "why": "The two covariance contributions are now negative. The variance is 4 + 9 − 2 × 1.5 = 10. There is less uncertainty in the difference because common movements cancel."
+  },
+  {
+    "label": "demand.loc, demand.iloc · Which store am I changing?",
+    "focus": "A manager reports that the demand forecast for S001 is missing. The file happens to list S002 first. How can we change the right store even if someone sorts the file?",
+    "code": "import pandas as pd\ndemand = pd.DataFrame({\n    \"store\": [\"S002\", \"S001\", \"S003\"],\n    \"plan\": [120.0, 105.0, 98.0]\n})\nwho = demand[\"store\"].isin([\"S001\"])\ndemand.loc[who, \"plan\"] = float(\"nan\")\nprint(demand[\"plan\"].isna().tolist())\nprint(demand.iloc[0][\"store\"])",
+    "expected": "[False, True, False]\nS002",
+    "lines": [
+      [
+        5,
+        "Create three rows in file order",
+        "The two lists sit side by side. S002 is in the first position with a plan of 120.0 units. Each store appears once in this illustration."
+      ],
+      [
+        6,
+        "Ask about names",
+        "`.isin` tests each store against a list of labels. The result is False, True, False. If you sort the table first, this test still finds S001 in its new position."
+      ],
+      [
+        7,
+        "Change the designated cell",
+        "In `.loc[who, \"plan\"]` the part before the comma chooses rows and the part after it names a column. `float(\"nan\")` creates a missing numerical value. Only the matching plan is replaced."
+      ],
+      [
+        8,
+        "Verify which entries became missing",
+        "`.isna()` checks for missing values. The True in the second position tells you where the missing plan is. Replacing the plan with zero would say the manager forecast no demand."
+      ],
+      [
+        9,
+        "Ask about position",
+        "`.iloc[0]` takes the first row because positions begin at zero. `[\"store\"]` then retrieves S002. This is a different operation from searching by name."
+      ]
+    ],
+    "change": [
+      ".isin([\"S001\"])",
+      ".isin([\"S001\", \"S003\"])"
+    ],
+    "ask": "Add S003 to the list in `isin`. What does the first print show? Should the second print change?",
+    "after": "[False, True, True]\nS002",
+    "why": "The mask now covers two rows. The table stays in the same order. In a forecasting lab, learn how to replace missing plans using training records alone."
+  },
+  {
+    "label": "rates[~offered] · Which stores are left?",
+    "focus": "A lottery offers alerts to the first and third stores. Two stores remain in the comparison group. How does Python know which two?",
+    "code": "import numpy as np\nrates = np.array([9, 11, 8, 14])\noffered = np.array([True, False, True, False])\nprint(rates[offered].tolist())\nprint(rates[~offered].tolist())\ngap = rates[~offered].mean() - rates[offered].mean()\nprint(float(gap))",
+    "expected": "[9, 8]\n[11, 14]\n4.0",
+    "lines": [
+      [
+        3,
+        "Keep the same order",
+        "The first percentage belongs to the first lottery label, and so on. These labels are Boolean, meaning True or False. A list of integer positions would select rows by number."
+      ],
+      [
+        4,
+        "Keep the True positions",
+        "`rates[offered]` selects the two stores assigned an offer. A list of selectors like this is called a mask."
+      ],
+      [
+        5,
+        "Reverse the mask",
+        "`~` reverses each Boolean. The new True entries select the two stores without an offer. The operation leaves the original mask unchanged."
+      ],
+      [
+        7,
+        "Keep the sign meaningful",
+        "Take the comparison mean minus the offered mean. Here 12.5 − 8.5 gives a reduction of 4 percentage points. Membership follows assignment even if a manager ignores the offer."
+      ]
+    ],
+    "change": [
+      "rates[~offered].mean() - rates[offered].mean()",
+      "rates[offered].mean() - rates[~offered].mean()"
+    ],
+    "ask": "Switch the subtraction order. Does the direction of the business finding change?",
+    "after": "[9, 8]\n[11, 14]\n-4.0",
+    "why": "The offered group still has the lower rate. The negative value now reports offered minus comparison. Always label the direction of the contrast."
+  },
+  {
+    "label": "known | parents · How do we follow an arrow back?",
+    "focus": "In this small graph, initial risk R affects adoption A and shortages Y. A may also affect Y. Which variables point directly into A or Y?",
+    "code": "edges = {(\"R\", \"A\"), (\"R\", \"Y\"), (\"A\", \"Y\")}\nknown = {\"A\", \"Y\"}\nparents = {u for u, v in edges if v in known}\nexpanded = known | parents\nprint(sorted(parents))\nprint(sorted(expanded))",
+    "expected": "['A', 'R']\n['A', 'R', 'Y']",
+    "lines": [
+      [
+        1,
+        "Read pairs as arrows",
+        "These braces hold a set of distinct ordered pairs. The pair `(\"R\", \"A\")` means R points to A. The letters in this small graph are illustrative."
+      ],
+      [
+        2,
+        "Choose starting points",
+        "`known` starts with two names. A set keeps each name once. It does not promise a printing order."
+      ],
+      [
+        3,
+        "Find parents in one pass",
+        "Read `for u, v in edges` as taking each arrow’s source and destination. If its destination is in the starting set, keep its source `u`. That is why R appears only once even though it points to both A and Y."
+      ],
+      [
+        4,
+        "Join the sets",
+        "Here `|` takes the union of two sets. It keeps every name in either. In a graph with longer chains, repeat the search until a pass adds nothing."
+      ],
+      [
+        6,
+        "Make the printed order predictable",
+        "`sorted` returns an ordered list for display. Finding a possible ancestor is just a search step. A control decision still depends on which paths it closes or opens."
+      ]
+    ],
+    "change": [
+      "known = {\"A\", \"Y\"}",
+      "known = {\"A\"}"
+    ],
+    "ask": "Start from A alone. Will the search now find Y?",
+    "after": "['R']\n['A', 'R']",
+    "why": "The rule follows arrows backwards. R points into A, while Y is downstream of A. This search has no reason to walk out to Y."
+  },
+  {
+    "label": "a[:, None] · How do we compare every pair?",
+    "focus": "Two adopters had delivery times of 2 and 5 days. Three possible comparisons had delivery times of 1, 3 and 6 days. Can you predict the size of the distance table?",
+    "code": "import numpy as np\na = np.array([2, 5])\nb = np.array([1, 3, 6])\ngap = a[:, None] - b[None, :]\nprint(gap.shape)\nprint(gap.tolist())\nprint((gap ** 2).argmin(axis=1).tolist())",
+    "expected": "(2, 3)\n[[1, -1, -4], [4, 2, -1]]\n[0, 2]",
+    "lines": [
+      [
+        3,
+        "Separate the two sets of stores",
+        "The numbers are delivery days. The positions in `b` are 0, 1 and 2. Write those positions above the comparison columns."
+      ],
+      [
+        4,
+        "Add a dimension where needed",
+        "The colon keeps all entries. Inside these brackets `None` adds an axis of length one. `a[:, None]` makes a two-by-one column and `b[None, :]` a one-by-three row. NumPy applies each row value to all three columns. This is broadcasting."
+      ],
+      [
+        6,
+        "Read the result across a row",
+        "The two-by-three array has six differences. For the first adopter the differences are 2 − 1, 2 − 3 and 2 − 6. A negative gap indicates longer delivery time for the comparison store."
+      ],
+      [
+        7,
+        "Locate the nearest comparison",
+        "`** 2` squares every gap. `argmin(axis=1)` gives the position of the smallest entry across each row. In the first row two gaps are equally close. NumPy takes the first position in the current order."
+      ]
+    ],
+    "change": [
+      "[1, 3, 6]",
+      "[3, 1, 6]"
+    ],
+    "ask": "Swap the first two entries of `b`. Does the first adopter still get the same comparison store?",
+    "after": "(2, 3)\n[[-1, 1, -4], [2, 4, -1]]\n[0, 2]",
+    "why": "Position 0 wins again, but now it represents the store with a three-day wait instead of a one-day wait. Stable store order matters for ties. The full lesson compares three features after scaling them, then sums the squared gaps for each pair."
+  },
+  {
+    "label": "pivot(…), wide[1] · How do we align before and after?",
+    "focus": "A and B report shortage rates in different row orders. The label 0 means before and 1 means after. Why is it risky to subtract neighbouring rows?",
+    "code": "import pandas as pd\nperiods = pd.DataFrame({\n    \"store\": [\"A\", \"B\", \"B\", \"A\"],\n    \"after\": [0, 0, 1, 1],\n    \"rate\": [18, 15, 12, 11]\n})\nwide = periods.pivot(index=\"store\", columns=\"after\", values=\"rate\")\nchange = wide[1] - wide[0]\nprint(change.to_dict())\nprint(int(change[\"B\"] - change[\"A\"]))",
+    "expected": "{'A': -7, 'B': -3}\n4",
+    "lines": [
+      [
+        6,
+        "Read the long table",
+        "Each store occurs twice. The A rows are first and last. Their rates are 18% before and 11% after. B, the comparison store, goes from 15% to 12%. The numbers are illustrative."
+      ],
+      [
+        7,
+        "Choose a row, a column and a value",
+        "`index` says which entries identify rows. `columns` chooses the labels 0 and 1. `values` supplies the rates. `pivot` rearranges the four values and requires at most one rate per store and period."
+      ],
+      [
+        8,
+        "Subtract using labels",
+        "`wide[1]` reads the column labelled 1, the after period. It does not mean the first row. Pandas lines up the store labels so that each store is compared with itself."
+      ],
+      [
+        9,
+        "Inspect the individual changes",
+        "`.to_dict()` pairs each store name with its after-minus-before change in percentage points. Both rates fell."
+      ],
+      [
+        10,
+        "Subtract a second time",
+        "The comparison change minus A’s change is −3 − (−7) = 4 points of extra reduction at A. The inputs in this small example are integers. The full lesson keeps fractional changes."
+      ]
+    ],
+    "change": [
+      "[18, 15, 12, 11]",
+      "[18, 15, 8, 11]"
+    ],
+    "ask": "Keep A’s reduction of seven points. Change B’s final rate from 12% to 8%. What remains after the comparison?",
+    "after": "{'A': -7, 'B': -7}\n0",
+    "why": "The two rates have now fallen by the same amount. Interpreting a difference in changes as the effect of alerts requires a credible argument that, without alerts, the groups would have followed parallel trends."
+  }
+]

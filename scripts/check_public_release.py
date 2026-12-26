@@ -6,3 +6,5 @@ if __name__ == '__main__':
     check('--execute' in sys.argv)
     from check_math_titles import check as check_math_titles
     check_math_titles()
+    from check_learning_materials import check as check_learning_materials
+    check_learning_materials('--execute' in sys.argv)

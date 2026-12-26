@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -477,17 +479,29 @@ def expanded_results(w,core):
 # Reconstruct the delivery coefficient in the same six-column baseline model.
 s = world()['stores']; x = s.lead_days.to_numpy(); y = s.baseline_rate.to_numpy()
 Z = np.column_stack([np.ones(len(s)),s.urban,s.baseline_demand-100,s.promotion_share,x*s.urban])
+# What remains after removing the same controls from both variables?
 rx = x-Z@np.linalg.lstsq(Z,x,rcond=None)[0]
 ry = y-Z@np.linalg.lstsq(Z,y,rcond=None)[0]
-partial = float(rx@ry/(rx@rx))
+numerator = float(rx @ ry)  # days times percentage points
+denominator = float(rx @ rx)  # days squared
+partial = numerator / denominator
+# The interaction stays in Z. Compare the coefficient of delivery days alone.
 X = np.column_stack([np.ones(len(s)),x,s.urban,s.baseline_demand-100,s.promotion_share,x*s.urban])
 b,V,e = fit_ols(X,y)
 assert np.isclose(partial,b[1])
-# Urban delivery slope is b_delivery+b_interaction: covariance is part of its uncertainty.
+# How much does the covariance change the urban slope’s standard error?
 variance_parts = [float(V[1,1]),float(V[5,5]),float(2*V[1,5])]
-urban_slope = float(b[1]+b[5]); se = float(np.sqrt(sum(variance_parts)))
+urban_slope = float(b[1]+b[5])
+se = float(np.sqrt(sum(variance_parts)))
+# Compare two shortcuts. Adding standard errors assumes perfect positive correlation.
+sum_of_errors = float(np.sqrt(V[1,1]) + np.sqrt(V[5,5]))
+se_ignoring_covariance = float(np.sqrt(V[1,1]+V[5,5]))
+assert se < se_ignoring_covariance  # the covariance is negative in these data
 assert np.isclose(se,np.sqrt(np.array([0,1,0,0,0,1])@V@np.array([0,1,0,0,0,1])))
 answer = dict(partial=partial,full=float(b[1]),variance_parts=variance_parts,
+              residual_product_sum=numerator,delivery_square_sum=denominator,
+              sum_of_standard_errors=sum_of_errors,interaction=float(b[5]),
+              se_ignoring_covariance=se_ignoring_covariance,
               urban_slope=urban_slope,se=se,low=urban_slope-1.96*se,high=urban_slope+1.96*se,
               first_rows=[[str(s.iloc[i].store_id),float(rx[i]),float(ry[i])] for i in range(3)])
 

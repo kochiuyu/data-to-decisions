@@ -1,0 +1,639 @@
+[
+  {
+    "n": 1,
+    "title": "Why does the raw export contain 1,212 rows?",
+    "lead": "The case deliberately includes two different data problems. Find the line that changes a value and the line that changes the number of rows. Seeing how they were made helps you design two separate checks.",
+    "parts": [
+      {
+        "title": "Make a damaged copy in world()",
+        "lines": [
+          [
+            1,
+            "Keep the reference intact",
+            "`query('week<=8')` keeps the first eight weeks. The next brackets choose the ID, week, exposure and outcome. `reset_index(drop=True)` gives the 1,200 reports consecutive row labels, starting at 0. Each label now equals the row’s position."
+          ],
+          [
+            2,
+            "Choose twelve reports once",
+            "`.copy()` makes a separate table to edit. `rng` is a random number generator with a fixed starting seed. `rng.choice(len(raw),12,replace=False)` picks 12 different positions from 0 to 1,199. No row can be picked twice in this draw."
+          ],
+          [
+            3,
+            "Write a repair record first",
+            "`iloc[bad]` retrieves the selected rows by position from the intact table. The first eight receive one reason and the next four another. Multiplying a list by 8 repeats it eight times. The plus sign joins the two lists."
+          ],
+          [
+            4,
+            "Put the defects in the copy",
+            "`bad[:8]` selects positions up to but excluding 8. `bad[8:]` takes the rest. `.loc` writes to the row labels and the column named after the comma. An unknown number becomes `np.nan`. A negative count of −1 is deliberately impossible."
+          ],
+          [
+            5,
+            "Append twelve extra records",
+            "`pd.concat` stacks the original copy above twelve randomly selected rows from that copy. `ignore_index=True` renumbers the rows. A fresh index does not make the store-week keys unique. A copied row could carry a defect too."
+          ]
+        ],
+        "first": "clean=panel.query('week<=8')[['store_id','week','exposure','stockout_days']].reset_index(drop=True)",
+        "last": "raw=pd.concat([raw,raw.iloc[rng.choice(len(raw),12,replace=False)]],ignore_index=True)"
+      }
+    ],
+    "question": "Predict the sizes of the exported, repair and clean tables. Does the number of repeated rows equal the number of damaged keys by necessity?",
+    "read": "`len` counts rows. `.duplicated()` marks each occurrence after the first of an identical row, and `.sum()` counts those flags. Both counts happen to be 12 because the designer chose 12 for each. Removing repeats still leaves the damaged values. In a real export the two counts can differ.",
+    "step": 1,
+    "probe": "print(len(world()['raw']), len(world()['repairs']), len(world()['clean']))\nprint(world()['raw'].duplicated().sum())",
+    "expected": "1212 12 1200\n12"
+  },
+  {
+    "n": 2,
+    "title": "How did 1,200 store-weeks turn into two groups?",
+    "lead": "The first eight weeks describe a store before alerts. A baseline rate summarises those weeks. A separate rule labels delivery time so the groups are defined without looking at the rate.",
+    "parts": [
+      {
+        "title": "Create the store profile",
+        "lines": [
+          [
+            1,
+            "Select and group",
+            "`panel` has a row for every store and week. Keep weeks 1 through 8, then gather records with the same ID. `sort=False` preserves the order in which IDs appear. The opening parenthesis after `agg` continues the call over the following lines."
+          ],
+          [
+            2,
+            "Name two summaries",
+            "In `baseline_rate=('y0',...)` the first name is the new column and the quoted name identifies the input. `y0` counts empty product-days under no alerts. All stores are untreated in these weeks, so those counts are observed. Each week covers 140 product-days. Averaging counts and dividing by 140 gives the fraction. Multiplying by 100 gives a percentage. Demand uses a plain mean."
+          ],
+          [
+            3,
+            "Turn a flag into a share",
+            "A promotion has value 1 and an ordinary week has 0. Their mean is the fraction of weeks on promotion. Three promotions in eight weeks give 3 ÷ 8 = 0.375. The closing parenthesis ends the summaries and `.reset_index()` puts the ID back in a column."
+          ],
+          [
+            4,
+            "Attach one profile to one store",
+            "The match uses the store ID. `validate='one_to_one'` rejects repeats on either side. The default join keeps IDs present in both tables, so compare the final store count with the expected 150."
+          ]
+        ],
+        "first": "baseline=panel.query('week<=8').groupby('store_id',sort=False).agg(",
+        "last": "stores=stores.merge(baseline,on='store_id',validate='one_to_one')"
+      },
+      {
+        "title": "Apply the delivery rule",
+        "lines": [
+          [
+            1,
+            "Choose a label for each store",
+            "`np.where` takes a condition, a value for true and a value for false. Exactly four days belongs in the long group because `>=` includes equality. Here delivery times range from two to five days. The cut at four is a policy choice."
+          ]
+        ],
+        "first": "stores['risk_group']=np.where(stores.lead_days>=4,'Long lead (4–5 days)','Short lead (2–3 days)')",
+        "last": "stores['risk_group']=np.where(stores.lead_days>=4,'Long lead (4–5 days)','Short lead (2–3 days)')"
+      }
+    ],
+    "question": "Which group contains S001? Does its individual rate have to exceed 10%?",
+    "read": "The first check uses `.loc` to read row label 0 and three named columns. `.tolist()` displays their values in order. `np.int64(4)` means the integer 4 in NumPy’s format. The second reads its rate, rounded for display. Four days places S001 in the long group. Its rate is 9.20%, so a long wait alone does not determine the store’s outcome.",
+    "step": 1,
+    "probe": "print(world()['stores'].loc[0, ['store_id','lead_days','risk_group']].tolist())\nprint(round(float(world()['stores'].loc[0, 'baseline_rate']), 2))",
+    "expected": "['S001', np.int64(4), 'Long lead (4–5 days)']\n9.2"
+  },
+  {
+    "n": 3,
+    "title": "Where does the uncertainty interval come from?",
+    "lead": "There are two sources of variation. The audit visits a subset of the stores and counts a new set of observations at each. Start with the 30 store rates before opening the interval calculation.",
+    "parts": [
+      {
+        "title": "Draw the audit sample",
+        "lines": [
+          [
+            1,
+            "Freeze the eligible list",
+            "The week 16 table contains a single report for each of the 150 stores. `.copy()` keeps the audit operation separate from that table."
+          ],
+          [
+            2,
+            "Sample stores without replacement",
+            "Draw 30 distinct positions. Any store has one chance in five of appearing. The fixed seed makes the classroom example reproducible. Reopening this case repeats the same audit."
+          ],
+          [
+            3,
+            "Keep the common risk for each selected store",
+            "`.iloc` takes the selected positions. `p0` is a simulated probability for a product-day without alerts. It helps create the exercise. A real auditor would not have this hidden probability."
+          ],
+          [
+            4,
+            "Generate a fresh count",
+            "For each selected store, `binomial` models 140 checks with the same store-specific probability. `.to_numpy()` supplies the 30 probabilities in store order. The fresh draws allow audit and system counts to differ even when they reflect the same risks."
+          ],
+          [
+            5,
+            "Convert to percentage units",
+            "A store with 21 empty checks out of 140 has rate 15%. The interval will receive 30 rates. Product-days at the same store share its risk."
+          ]
+        ],
+        "first": "audit_source=panel.query('week==16').copy()",
+        "last": "audit['stockout_rate']=100*audit.stockout_days/140"
+      },
+      {
+        "title": "Read the interval function",
+        "lines": [
+          [
+            1,
+            "Supply one collection of numbers",
+            "`def` gives the calculation a name. When you call it, the argument is available inside the function as `values`. It expects at least two comparable observations."
+          ],
+          [
+            2,
+            "Count and average the rates",
+            "`asarray` converts the rates to floating-point values. `n` is the number of stores. `float(...)` makes the mean a single Python number."
+          ],
+          [
+            3,
+            "Find the width on each side",
+            "`ddof=1` uses n − 1 in the sample variance. Divide the resulting standard deviation by √n to get a standard error for independent draws. The 97.5th percentile of a t distribution with n − 1 degrees of freedom leaves 2.5% in each tail of a symmetric 95% interval."
+          ],
+          [
+            4,
+            "Return named results",
+            "`dict` labels the mean, standard error, critical value and endpoints. The endpoints are the mean minus and plus the critical value times the standard error. This teaching calculation omits a finite population correction. The relevant uncertainty depends on whether the target is a fixed list of store rates or future observations."
+          ]
+        ],
+        "first": "def interval(values):",
+        "last": "return dict(n=n,mean=mean,sd=sd,se=se,critical=critical,low=mean-critical*se,high=mean+critical*se)"
+      }
+    ],
+    "question": "What is the number of observations used by interval()? Multiply the last two outputs to estimate the margin of error.",
+    "read": "Each call returns a dictionary. Brackets retrieve the count, standard error in percentage points or critical multiplier. With 30 observations the t distribution has 29 degrees of freedom. Here 0.628 × 2.045 gives about 1.28 percentage points. Use the unrounded values if you report endpoints.",
+    "step": 1,
+    "probe": "print(interval(world()['audit'].stockout_rate)['n'])\nprint(round(interval(world()['audit'].stockout_rate)['se'], 3))\nprint(round(interval(world()['audit'].stockout_rate)['critical'], 3))",
+    "expected": "30\n0.628\n2.045"
+  },
+  {
+    "n": 4,
+    "title": "What does fit_ols return?",
+    "lead": "Give the function a table of predictors X and a column of observed rates y in the same order. For 150 stores with a constant and one predictor, the inputs have shapes (150, 2) and (150,).",
+    "parts": [
+      {
+        "title": "From input rows to fitted values",
+        "lines": [
+          [
+            1,
+            "Name the two inputs",
+            "`def` saves the recipe. The names X and y inside it stand for the arrays passed in when it is called. To fit an intercept, include a column of ones in X. The function does not add one."
+          ],
+          [
+            2,
+            "Solve for the line",
+            "Convert both inputs to numerical arrays. `lstsq` chooses the coefficients that make the sum of squared vertical gaps as small as possible. The function returns several objects. `[0]` takes its coefficient vector. With two columns in X there are two coefficients."
+          ],
+          [
+            3,
+            "Recover errors and prepare the next calculation",
+            "`X @ b` gives one fitted value per store. Subtraction keeps the sign of each error. `.T` swaps rows and columns. `X.T @ X` is 2 by 2. `pinv` computes its pseudoinverse. In this example the two columns supply independent information and an ordinary inverse works as well."
+          ],
+          [
+            4,
+            "Separate fit from precision",
+            "The 2 by 2 result summarises uncertainty about the two coefficients. The squared residuals let the noise level vary by store. The factor 150 ÷ 148 adjusts for estimating two coefficients. Lesson 5 follows the matrix calculation in detail."
+          ],
+          [
+            5,
+            "Unpack in order",
+            "The return order is coefficients, covariance matrix and residuals. The caller can name those three outputs differently, but position determines which is which. A variable named `_` is an ordinary name often used for an output you plan to leave unused."
+          ]
+        ],
+        "first": "def fit_ols(X,y):",
+        "last": "return b,covariance,residual"
+      }
+    ],
+    "question": "Try three illustrative stores. Their rows are [1, 0], [1, 1], [1, 2] and their rates are 1, 3, 2. What shape should each output have? Do the three residuals sum to zero?",
+    "read": "The first line takes `.shape` from each returned array. `[0]` selects the two coefficients and `[2]` the three residuals. `round(2)` and `tolist()` make them easy to read. Fitted rates are 1.5, 2 and 2.5. The middle error is +1 and the others are −0.5 each. Their sum is zero because this least-squares fit includes an intercept.",
+    "step": 2,
+    "probe": "print([part.shape for part in fit_ols([[1,0],[1,1],[1,2]], [1,3,2])])\nprint(fit_ols([[1,0],[1,1],[1,2]], [1,3,2])[0].round(2).tolist())\nprint(fit_ols([[1,0],[1,1],[1,2]], [1,3,2])[2].round(2).tolist())",
+    "expected": "[(2,), (2, 2), (3,)]\n[1.5, 0.5]\n[-0.5, 1.0, -0.5]"
+  },
+  {
+    "n": 5,
+    "title": "Why is the robust covariance matrix 6 by 6?",
+    "lead": "The shop is the unit of analysis. There are 150 rows but only six coefficients. Every pair of coefficients needs one entry in the uncertainty calculation. Here is how the shared function builds those entries.",
+    "parts": [
+      {
+        "title": "Read the HC1 calculation in fit_ols",
+        "lines": [
+          [
+            1,
+            "Set the dimensions",
+            "Call the two dimensions n and p. X has n rows and p columns. The outcome y has n values. The calculation below assumes independent store rows, full column rank and n greater than p."
+          ],
+          [
+            2,
+            "Estimate first",
+            "Ordinary least squares finds six coefficients. Changing how their uncertainty is estimated leaves these six fitted coefficients unchanged."
+          ],
+          [
+            3,
+            "Make two building blocks",
+            "One residual per store is the observed rate minus its fitted rate. `bread` is the name used here for the pseudoinverse of the p by p cross-product XᵀX. In this full-rank case it equals the inverse. The same matrix appears on both sides of the next expression."
+          ],
+          [
+            4,
+            "Multiply from the inside out",
+            "`residual[:,None]` reshapes 150 values into a 150 by 1 column. Squaring and multiplying by X weights every entry in row i by that store’s squared error. Left multiplication by `X.T` sums the weighted products of each pair of predictor columns. The result is 6 by 6. Multiply by `bread` on each side and scale by n ÷ (n − p). This degrees-of-freedom correction gives the HC1 version of robust covariance."
+          ],
+          [
+            5,
+            "Read V as uncertainty about coefficients",
+            "The function returns the matrix second. Square roots of its diagonal entries give standard errors. Off-diagonal entries are covariances. If a slope adds two coefficients, include their covariance twice in its variance. Robust errors can accommodate different noise spreads across stores. Repeated reports from one store would need a dependence-aware analysis."
+          ]
+        ],
+        "first": "def fit_ols(X,y):",
+        "last": "return b,covariance,residual"
+      }
+    ],
+    "question": "After step 2, check the dimensions, the size of the HC1 correction and whether rerunning the function returns the same covariance matrix.",
+    "read": "`shape` displays rows and columns. The multiplier is 150 ÷ 144 ≈ 1.0417 for the covariance matrix. The corresponding standard errors change by the square root of that factor. `[1]` retrieves the second output and `allclose` compares all 36 entries up to numerical tolerance.",
+    "step": 2,
+    "probe": "print(X.shape, V.shape)\nprint(round(len(y)/(len(y)-X.shape[1]), 4))\nprint(np.allclose(V, fit_ols(X, y)[1]))",
+    "expected": "(150, 6) (6, 6)\n1.0417\nTrue"
+  },
+  {
+    "n": 6,
+    "title": "What happens inside the forecasting pipeline?",
+    "lead": "A trained forecast needs more than a list of coefficients. It remembers how the inputs were constructed and scaled. Trace which numbers come from the earlier weeks and which are available at the start of the next week.",
+    "parts": [
+      {
+        "title": "Build the 18 columns for quadratic regression and LASSO",
+        "lines": [
+          [
+            2,
+            "Name the transformation",
+            "The input has five columns, in order. They are last week’s rate, delivery time, the city indicator, the demand forecast and the promotion indicator. The text between three quotes describes the function."
+          ],
+          [
+            3,
+            "Create a rule for making products",
+            "The degree 2 asks for the five main inputs, their squares and every product of two distinct inputs. `include_bias=False` leaves out a column of ones. The regression will include its own intercept."
+          ],
+          [
+            4,
+            "Apply the rule to every row",
+            "`np.asarray` makes a numerical matrix. `fit_transform` learns which products to create and calculates them. There are 5 + 5 + 10 = 20 candidate columns. No future outcome appears in the calculation."
+          ],
+          [
+            5,
+            "Discard two exact copies",
+            "Entry j of each row in `powers_` is the exponent of input j in a candidate term. Input numbers 2 and 4, counting from zero, are the two indicators. An indicator squared just repeats itself. The two tests retain terms where neither exponent reaches two. `&` requires both tests to pass."
+          ],
+          [
+            6,
+            "Keep all stores for each retained term",
+            "The colon before the comma keeps all rows. The true entries of `keep` after the comma select 18 columns. This rule still allows, for example, promotion × city."
+          ]
+        ],
+        "first": "def forecast_basis(values):",
+        "last": "return matrix[:,keep]"
+      },
+      {
+        "title": "Fit the chosen method on earlier data",
+        "lines": [
+          [
+            2,
+            "Read the arguments",
+            "`training` is the allowed history. `kind` chooses a method. `alpha` controls the LASSO penalty and defaults to 0.01 if omitted. The validation exercise compares that default with several other choices."
+          ],
+          [
+            3,
+            "Reject a misspelling",
+            "`in` tests membership in the list of supported names. The assertion stops the function if the label is unrecognised."
+          ],
+          [
+            5,
+            "Bring in two tools",
+            "`FunctionTransformer` turns a function such as `forecast_basis` into a step a pipeline can call. `DummyRegressor` provides a simple benchmark."
+          ],
+          [
+            6,
+            "Define what we predict",
+            "The target is the stockout rate in percent for each training row. `.to_numpy()` retains the row order while dropping the labels."
+          ],
+          [
+            8,
+            "Fit a constant as a benchmark",
+            "If the user requested the mean, use the training mean for every future store. Every store gets the same score, so this benchmark cannot prioritise stores by risk."
+          ],
+          [
+            10,
+            "Choose a flexible estimator",
+            "Both of these methods use the 18 terms. The conditional expression chooses a penalised model for LASSO and ordinary linear regression otherwise. `max_iter` caps the solver’s iterations and `tol` sets its stopping tolerance. Neither is a validation score."
+          ],
+          [
+            11,
+            "Save the order of operations",
+            "First construct products and squares, then standardise each resulting column, then estimate the model. The scaler learns each mean and spread on the training rows. Scaling matters when the penalty depends on coefficient size."
+          ],
+          [
+            13,
+            "Use the five original inputs for the other fits",
+            "For linear and log-linear regression, start with the standardiser and fit a line. The difference between the two methods is the outcome used in the next line."
+          ],
+          [
+            14,
+            "Make zero rates usable on a log scale",
+            "`log1p(target)` means the natural logarithm of 1 plus the percentage value. A rate of zero stays finite. The other methods keep rates in percentage units."
+          ],
+          [
+            15,
+            "Train only on available weeks",
+            "`fit` estimates the entire sequence on training rows. Prediction must receive the same five columns in the same order. The future stockout rate stays out of the inputs."
+          ],
+          [
+            16,
+            "Account for the return from logs",
+            "For log-linear regression, subtract each fitted log value from its training outcome. Exponentiate those errors and average them. This smearing factor helps estimate a mean on the original scale when the error distribution transfers to future rows. Other methods use 1."
+          ],
+          [
+            17,
+            "Return everything needed for prediction",
+            "The three entries are the fitted pipeline, its name and the correction factor. Keeping them together prevents a correction trained on one window from being used with a different model."
+          ]
+        ],
+        "first": "def fit_forecast(training, kind, alpha=.01):",
+        "last": "return model,kind,smear"
+      },
+      {
+        "title": "Predict without fitting again",
+        "lines": [
+          [
+            2,
+            "Open the saved result",
+            "Unpack the three items in the same order as the earlier return statement. `rows` now contains the stores and weeks to score."
+          ],
+          [
+            3,
+            "Apply the fitted transformations",
+            "`predict` reuses the stored column means, spreads and coefficients. It does not learn them again from the later data. Predictions stay in the scale of the outcome on which the model was trained."
+          ],
+          [
+            4,
+            "Return to percentage units",
+            "Only the log model needs to exponentiate, multiply by the saved correction and subtract the 1 added before logging. Now all methods can be compared on the same target scale."
+          ]
+        ],
+        "first": "def predict_forecast(fitted, rows):",
+        "last": "return np.exp(predicted)*smear-1 if kind=='Log-linear' else predicted"
+      }
+    ],
+    "question": "How many columns would the flexible model build from one store? What does the first linear fit predict for the first two validation rows?",
+    "read": "The star unpacks five names so `print` can put one on each line. A made-up row of five ones is enough to check the shape of the expansion. It is not used for training. `head(2)` selects two later records. Their linear forecasts are about 10.87% and 10.70%. Keep the observed rates aside until scoring.",
+    "step": 1,
+    "probe": "print(*FORECAST_FEATURES, sep=\"\\n\")\nprint(forecast_basis(np.ones((1, 5))).shape)\nprint(predict_forecast(first_fit, validation.head(2)).round(2).tolist())",
+    "expected": "lag_rate\nlead_days\nurban\ndemand_forecast\npromotion_plan\n(1, 18)\n[10.87, 10.7]"
+  },
+  {
+    "n": 7,
+    "title": "How can the simulator show both potential outcomes?",
+    "lead": "The first two steps let you see both outcomes for four imaginary units. In the retail case the simulator also constructs two counts, then shows the one belonging to the assigned condition. A manager would see only that last count.",
+    "parts": [
+      {
+        "title": "Generate two possible outcomes for one store-week",
+        "lines": [
+          [
+            1,
+            "Set the possible reduction",
+            "The simulator has already chosen a probability without alerts, `p0`. The reduction `tau` is measured on the 0 to 1 scale. With a four-day wait and city status 1 it equals 0.006 + 4 × 0.008 + 0.004 = 0.042, or 4.2 percentage points."
+          ],
+          [
+            2,
+            "Keep both probabilities in bounds",
+            "The chained comparison requires both `p0` and `p0-tau` to be legitimate positive probabilities. By design the latter must also be lower. That is an assumption of this simulation."
+          ],
+          [
+            3,
+            "Make one draw per product-day",
+            "`rng.random(140)` creates 140 numbers between zero and one. Picture each draw as the position of a dot on a ruler. Count dots below a cutoff to get a stockout count."
+          ],
+          [
+            4,
+            "Apply two cutoffs to the same dots",
+            "For `y0` the cutoff is `p0`. For `y1` it is `p0-tau`. Reusing the draws makes every simulated alert stockout also a stockout without alerts. A run of real observations cannot verify this monotonicity assumption."
+          ]
+        ],
+        "first": "tau=.006+.008*s.lead_days+.004*s.urban",
+        "last": "y0=int((draws<p0).sum()); y1=int((draws<p0-tau).sum())"
+      },
+      {
+        "title": "Assign the pilot by lottery",
+        "lines": [
+          [
+            1,
+            "Initialise the flag",
+            "Set every store’s offer indicator to zero. Later lines apply different assignment rules to the other cohorts."
+          ],
+          [
+            2,
+            "Find eligible rows",
+            "The comparison with the string Pilot selects the 50 pilot stores. The resulting index labels identify where to write the assignments."
+          ],
+          [
+            3,
+            "Choose 25 distinct stores",
+            "`replace=False` prevents selecting the same store twice. `.loc` sets the indicator to 1 for those 25 stores. The assignment is made once per store, so eight weeks of follow-up still give only 50 assignment units."
+          ]
+        ],
+        "first": "stores['offer']=0",
+        "last": "stores.loc[rng.choice(pilot,25,replace=False),'offer']=1"
+      },
+      {
+        "title": "Reveal the observed outcome",
+        "lines": [
+          [
+            1,
+            "Require an offer and the right week",
+            "`&` requires both conditions. `|` allows one of two calendars. A pilot offer becomes active in week 17, whereas the later rollout begins in week 25. `.astype(int)` writes 1 for true and 0 for false. Here the simulation assumes full use when the offer becomes active."
+          ],
+          [
+            2,
+            "Select one count per row",
+            "`np.where` keeps `y1` when active and `y0` otherwise. The published manager-facing data omit the unused count. The separate short example with eight non-users illustrates another design."
+          ],
+          [
+            3,
+            "Report a percentage",
+            "Divide the chosen count by 140 and multiply by 100. A between-group difference in these rates is in percentage points."
+          ]
+        ],
+        "first": "panel['active']=((panel.offer==1)&(((panel.cohort!='Rollout')&(panel.week>=17))|((panel.cohort=='Rollout')&(panel.week>=25)))).astype(int)",
+        "last": "panel['stockout_rate']=100*panel.stockout_days/panel.exposure"
+      }
+    ],
+    "question": "How many stores did the pilot assign to each group? Is there any simulated row in which the alert count is higher than its own no-alert count?",
+    "read": "`value_counts` counts stores with each flag. Sorting the index gives group 0 then group 1. The second line counts violations of the rule across all 4,800 simulated rows. A zero follows from reusing the same random draws under a lower threshold. It says nothing about whether every real store would benefit.",
+    "step": 3,
+    "probe": "print(world()['stores'].query(\"cohort == 'Pilot'\").offer.value_counts().sort_index().tolist())\nprint((world()['panel'].y1 > world()['panel'].y0).sum())",
+    "expected": "[25, 25]\n0"
+  },
+  {
+    "n": 8,
+    "title": "Why might adoption and shortages move together?",
+    "lead": "A diagram encodes beliefs about what affects what. In a simulation, you can read the assignment rule as a list of possible arrows. Look for earlier variables that could predict both adoption and the later outcome.",
+    "parts": [
+      {
+        "title": "Read the voluntary assignment rule in world()",
+        "lines": [
+          [
+            1,
+            "Limit the choice to the correct cohort",
+            "The double equals sign creates a true/false flag for each of the 150 stores. Only the 50 in the voluntary cohort will receive the choices generated here."
+          ],
+          [
+            2,
+            "Build an adoption score from earlier information",
+            "The constant is −0.15. Add 0.65 per delivery day above 3.5, 0.35 for city status and 0.15 per baseline percentage point above the chain mean. This is a log-odds score and can be negative. A longer wait makes sign-up more likely even before outcomes are observed."
+          ],
+          [
+            3,
+            "Translate the score into a probability",
+            "`np.exp(-score)` exponentiates the negative of each score. The rule 1 ÷ (1 + exp(−score)) takes a value between 0 and 1. A score of zero gives probability 0.5. A one-unit rise on the score scale need not produce a constant increase in probability."
+          ],
+          [
+            4,
+            "Draw one decision for each eligible store",
+            "`voluntary.sum()` counts the eligible stores. For each, compare a uniform draw with that store’s probability. A draw below the probability becomes 1. This cohort uses the column called `offer` to record a voluntary choice. Stores with different characteristics have different chances of adopting."
+          ]
+        ],
+        "first": "voluntary=stores.cohort=='Voluntary'",
+        "last": "stores.loc[voluntary,'offer']=(rng.random(int(voluntary.sum()))<propensity[voluntary]).astype(int)"
+      }
+    ],
+    "question": "What probabilities correspond to scores −1, 0 and 1? How many eligible stores actually adopt?",
+    "read": "`np.array` makes the three example scores. The rule is applied element by element. The results are roughly 27%, 50% and 73%. Filtering to the voluntary cohort before adding the flags gives 26 adopters. This number counts decisions. It does not measure the effect of the alerts.",
+    "step": 7,
+    "probe": "print((1 / (1 + np.exp(-np.array([-1., 0., 1.])))).round(3).tolist())\nprint(world()['stores'].query(\"cohort == 'Voluntary'\").offer.sum())",
+    "expected": "[0.269, 0.5, 0.731]\n26"
+  },
+  {
+    "n": 9,
+    "title": "How do the model and the matching rule use different information?",
+    "lead": "The regression predicts outcomes under two adoption choices. The score match finds a comparison store using only its estimated adoption score. Read the two helper functions to see which information each receives.",
+    "parts": [
+      {
+        "title": "Build a row for each store",
+        "lines": [
+          [
+            1,
+            "Allow adoption status to change",
+            "`frame` holds the same stores and baseline attributes in the same order. `D` is the vector of adoption choices supplied for this particular calculation. You can pass the observed choices or a hypothetical vector of all ones or zeros."
+          ],
+          [
+            2,
+            "Preserve the units",
+            "Subtract 3.5 from delivery days. A store with three-day delivery now has a value of −0.5. `urban` still holds 0 or 1. Convert the adoption vector to an array so the products on the next line are element by element."
+          ],
+          [
+            3,
+            "Line up the seven predictors",
+            "The first column of ones includes the intercept. Columns 2 to 5 contain adoption, centred days, location and baseline rate. The last two multiply adoption by days and by location. Switching adoption from 0 to 1 therefore changes up to three entries in one row."
+          ]
+        ],
+        "first": "def voluntary_design(frame,D):",
+        "last": "return np.column_stack([np.ones(len(frame)),d,lead,urban,frame.baseline_rate.to_numpy(),d*lead,d*urban])"
+      },
+      {
+        "title": "Choose a control when scores are nearly tied",
+        "lines": [
+          [
+            2,
+            "Define the target",
+            "`target` is one adopter’s log odds of adopting. `controls` holds candidate nonadopters with their corresponding scores. This helper uses the log-odds scale, so its gaps are not differences in probabilities."
+          ],
+          [
+            3,
+            "Measure each gap",
+            "Subtract the target from the column of comparison scores. `.abs()` removes direction. For target 0, the two scores −0.1 and +0.1 are equally far away."
+          ],
+          [
+            4,
+            "Gather numerical ties",
+            "`distance.min()` finds the smallest gap. `np.isclose` with `rtol=0` uses only the absolute tolerance 0.00000001. Treating tiny differences as ties keeps the result stable when stored values are rounded."
+          ],
+          [
+            5,
+            "Use a fixed tie-breaker",
+            "Sort the tied rows by store ID. Return the original index label of the first. The caller then checks the maximum allowed distance, called a caliper. Equally close candidates should never be chosen by whichever outcome looks more favourable."
+          ]
+        ],
+        "first": "def nearest_score_match(controls,target):",
+        "last": "return tied.sort_values('store_id').index[0]"
+      }
+    ],
+    "question": "Read the first observed design row. Then try a separate two-store tie where S090 is listed before S060. Which index label comes back?",
+    "read": "S051 did not adopt. Its centred delivery time is −0.5. Multiplying this by zero can print −0.0, which equals zero. In the two-row example both gaps are 0.1. Sorting by ID picks S060, which was listed second. Pandas starts at row label 0 here, so the returned label is 1.",
+    "step": 6,
+    "probe": "print(l9_X[0].round(3).tolist())\nprint(nearest_score_match(pd.DataFrame({'store_id': ['S090','S060'], 'logit': [-0.1, 0.1]}), 0.0))",
+    "expected": "[1.0, 0.0, -0.5, 1.0, 11.518, -0.0, 0.0]\n1"
+  },
+  {
+    "n": 10,
+    "title": "Why does the subtraction order change the headline?",
+    "lead": "The two rollout groups contain different stores. Within each store, first pair its own before and after rates into a change. The function then compares the changes across independent groups of stores.",
+    "parts": [
+      {
+        "title": "See who enters the rollout group",
+        "lines": [
+          [
+            1,
+            "Select from a separate population",
+            "Restrict the table to the 50 stores labelled Rollout. Sort in increasing order of baseline rate. `.tail(25)` therefore keeps the highest 25. The index labels point back to those stores."
+          ],
+          [
+            2,
+            "Record selection before activation",
+            "The flag indicates which stores will eventually receive alerts. It stays attached to those stores even in the earlier period. Only the interaction with the after period identifies when alerts are active. Selection using high earlier rates makes the choice of comparison trend especially important."
+          ]
+        ],
+        "first": "rollout=stores[stores.cohort=='Rollout'].sort_values('baseline_rate').tail(25).index",
+        "last": "stores.loc[rollout,'offer']=1"
+      },
+      {
+        "title": "Read the independent-group interval",
+        "lines": [
+          [
+            2,
+            "Set a direction",
+            "The function returns the mean of the first argument minus the mean of the second. Step 2 passes the changes for comparison stores first and for rollout stores second. A positive result is then an estimated reduction in shortages."
+          ],
+          [
+            3,
+            "Make one numerical vector per group",
+            "There are 25 store changes in each vector. A change is a difference in rates, so the unit is percentage points. No store appears in both groups."
+          ],
+          [
+            4,
+            "Combine uncertainty across the two groups",
+            "Sample variance divided by group size estimates the variance of each mean. With independent groups these variances add even though the means are being subtracted. Taking the square root gives the standard error."
+          ],
+          [
+            5,
+            "Let unequal variances affect the reference distribution",
+            "The Welch formula uses the two variance contributions to approximate degrees of freedom. It squares their sum and divides by a weighted sum of their squares. The result can be fractional. A more variable group can have more influence on the interval width."
+          ],
+          [
+            6,
+            "Look up the multiplier",
+            "Subtract the means. Although the local variable is named `z`, `t.ppf(.975,df)` actually reads a Student t critical value for a two-sided 95% interval."
+          ],
+          [
+            7,
+            "Send back all the ingredients",
+            "The returned dictionary includes the estimate, standard error, degrees of freedom, interval endpoints and both group sizes. This interval describes uncertainty under the working sampling model. It cannot settle the parallel trends assumption."
+          ]
+        ],
+        "first": "def difference(a,b):",
+        "last": "return dict(value=value,se=se,df=df,low=value-z*se,high=value+z*se,n_a=len(a),n_b=len(b))"
+      }
+    ],
+    "question": "Read the two group sizes, the estimated reduction and the standard error. Then swap the arguments. Which quantity changes sign?",
+    "read": "The two counts on the first line refer to 25 stores each. The estimated reduction is 4.586 points and its standard error is about 0.332 points. Reversing the arguments gives −4.586. That is the same comparison written as the rollout change minus the other change. Always label which direction represents improvement.",
+    "step": 2,
+    "probe": "print(l10_effect['n_a'], l10_effect['n_b'])\nprint(round(l10_effect['value'], 3), round(l10_effect['se'], 3))\nprint(round(difference(l10_a.change, l10_c.change)['value'], 3))",
+    "expected": "25 25\n4.586 0.332\n-4.586"
+  }
+]
+

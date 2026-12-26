@@ -4,6 +4,7 @@ import json
 from student_route import finish
 from theory_content import TITLES
 from retail_ui import esc
+from refreshers import review
 
 READINGS=json.loads((Path(__file__).resolve().parents[1]/'content/short-lessons.json').read_text(encoding='utf8'))
 
@@ -42,6 +43,7 @@ def short_lesson(n):
     <label hidden><input type="checkbox" id="class-mode"> Classroom mode</label></div>
     <p class="eyebrow">{esc(TITLES[n])}</p>
     <h2 role="heading" aria-level="1">{esc(r['title'])}</h2><p>{esc(r['lead'])}</p>
+    {review(n,short=True)}
     <details id="quick-example" open><summary>Worked example</summary>
     {r['example']}
     <div id="quick-practice"><p class="eyebrow">Your turn</p><p>{esc(r['task'])}</p>{exercise}
@@ -50,5 +52,6 @@ def short_lesson(n):
     <p>In the full lesson, <a href="#practice">try a new case</a>. {esc(PRACTICE_LINK[n])}.</p></details></div></details>
     <details class="quick-notes"><summary>Teaching notes</summary>{r['notes']}<p><b>Before moving on.</b> {esc(r['prompt'])}</p></details>
     <div class="quick-tools"><a href="#full-reading">Show full lesson</a>
+    <a href="lesson-{n}-appendix.html#python">Python guide</a>
     <a href="lesson-{n}.html?present=1&amp;slide=1">View as slides</a></div>
     {onward}{activity}</div><div id="full-reading" tabindex="-1"></div>'''

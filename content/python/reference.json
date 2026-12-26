@@ -1,0 +1,34 @@
+[
+  {
+    "x": "import pandas as pd\nreports = pd.DataFrame({\n    \"store\": [\"S001\", \"S001\", \"S002\", \"S002\"],\n    \"week\": [1, 2, 1, 2],\n    \"empty\": [18, 9, 12, 9],\n    \"checks\": [140, 140, 140, 140]\n})\nprint(reports.shape)",
+    "answer": "(4, 4)"
+  },
+  {
+    "x": "reports[\"rate\"] = (\n    100 * reports[\"empty\"] / reports[\"checks\"]\n)\nover = reports[\"rate\"] > 10\nflagged = reports.loc[over, [\"store\", \"week\"]]\nfirst = flagged.iloc[0]\nprint(first[\"store\"], first[\"week\"])",
+    "answer": "S001 1"
+  },
+  {
+    "x": "cols = [\"empty\", \"checks\"]\ntotals = reports.groupby(\"store\")[cols].sum()\nrates = 100 * totals[\"empty\"] / totals[\"checks\"]\nprint(rates.round(2).to_dict())\nprint((rates > 10).tolist())",
+    "answer": "{'S001': 9.64, 'S002': 7.5}\n[False, False]"
+  },
+  {
+    "x": "import numpy as np\nM = np.array([[18, 9], [12, 9]])\nprint(M.shape, M[1, 0])",
+    "answer": "(2, 2) 12"
+  },
+  {
+    "x": "by_store = M.sum(axis=1)\nby_week = M.sum(axis=0)\nprint(by_store.tolist())\nprint(by_week.tolist())",
+    "answer": "[27, 21]\n[30, 18]"
+  },
+  {
+    "x": "weights = np.array([0.25, 0.75])\nprint((M @ weights).tolist())\nprint((M.T @ weights).tolist())",
+    "answer": "[11.25, 9.75]\n[13.5, 9.0]"
+  },
+  {
+    "x": "centres = M.mean(axis=1, keepdims=True)\noffsets = M - centres\nprint(offsets.sum(axis=1).tolist())",
+    "answer": "[0.0, 0.0]"
+  },
+  {
+    "x": "flat = M.mean(axis=1)\nwrong = M - flat\nprint(wrong.sum(axis=1).tolist())",
+    "answer": "[3.0, -3.0]"
+  }
+]

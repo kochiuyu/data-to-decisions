@@ -1,0 +1,266 @@
+{
+  "goal": "Follow a path through a diagram before deciding what to control for. First teach Python the graph rules, then see why a plausible adjustment can change the sign of a coefficient or the recommendation for a new group of stores.",
+  "helpers": [
+    "An arrow is an ordered pair. `('A','B')` means A → B. A set holds distinct labels, a list keeps items in order and a dictionary lets you look up a result by name. The graph routines assume a directed graph with no cycle and distinct endpoints outside the conditioning set.",
+    "The first three cells each define a function. No data are needed to define them. Run them in order, then call `l8_separated` to check whether a graph blocks all paths between two variables under a particular choice of controls. The exercise takes the arrows as assumptions."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          2,
+          "Name a reusable search",
+          "`def` begins a function. It expects arrows as ordered pairs such as `('X','M')`, meaning X → M, and a collection of starting nodes. The colon starts an indented block. Running the cell defines the procedure. It waits for you to call it before doing any searching."
+        ],
+        [
+          3,
+          "Keep one copy of each starting point",
+          "`set(nodes)` turns the input into a collection of distinct labels. A set has no meaningful order. The variable is called `ancestors`, but by convention this search includes the starting nodes themselves."
+        ],
+        [
+          5,
+          "Walk one arrow backwards",
+          "`while True` repeats the indented work. Read the expression in braces as collect `u` from each arrow `(u,v)` whose tip `v` is already in the set. The union sign `|` combines those parents with the nodes you already had. The next pass can then find grandparents."
+        ],
+        [
+          7,
+          "Stop when no new parent appears",
+          "`==` compares the members of the old and expanded sets. If they match, `return` sends the result back to the caller and ends the loop. In this finite graph each pass either adds a label or stops."
+        ],
+        [
+          8,
+          "Keep searching from the bigger set",
+          "The single equals sign stores the expanded collection for the next pass. Because this line is inside the loop but outside the `if`, it runs only when the function has yet to return."
+        ]
+      ],
+      "question": "For B → A ← C and A → R, start at R alone. Which labels will two backward steps add?",
+      "probe": "print(sorted(l8_ancestors([('B','A'), ('C','A'), ('A','R')], ['R'])))",
+      "why": "Python first sees R, then adds A, then B and C. `sorted` displays the final set in alphabetical order. That display order is different from the order of discovery.",
+      "trap": "Arrow direction matters here. An ancestor is found by following arrows backwards. A child of a starting node is included only if it is also needed on another backward route.",
+      "expected": "['A', 'B', 'C', 'R']"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Give every retained node a list of neighbours",
+          "`l8_neighbors` will make a temporary graph for a path search. `{u:set() for u in ancestors}` builds a dictionary whose keys are the retained nodes. Each one gets its own empty set, so adding a neighbour to one entry leaves the others unchanged."
+        ],
+        [
+          5,
+          "Find the parents of a retained child",
+          "The outer loop considers each retained child in turn. The set expression collects every arrow tail `u` whose tip `v` is that child. Step 1 ensures these parents have already been kept. A node with no incoming arrow gives an empty set."
+        ],
+        [
+          8,
+          "Allow the search to move either way",
+          "For each parent, `.add` puts the child in the parent’s neighbour set and the parent in the child’s set. This part of the temporary search graph is undirected. It does not change the causal direction in your original diagram."
+        ],
+        [
+          9,
+          "Connect parents that share this child",
+          "`parents-{parent}` removes the current parent from the set so it cannot become its own neighbour. `.update` adds all the other parents. Joining the parents in the retained graph is called moralisation. It represents paths that can become relevant when conditioning on a collider or a descendant."
+        ],
+        [
+          10,
+          "Return the complete lookup",
+          "The `return` lines up with the outer `for`, so it runs after all children have been processed. The result tells the search which next moves are available from any retained node."
+        ]
+      ],
+      "question": "Keep B, C and their common child A. Which labels are now next to B in the temporary search graph?",
+      "probe": "print(sorted(l8_neighbors([('B','A'), ('C','A')], {'B','C','A'})['B']))",
+      "why": "B is next to A because of the original arrow. It is also next to C because both feed into A. The new B–C link only exists in this search calculation.",
+      "trap": "Do the ancestor step first. Adding a link for every shared child in the original graph could wrongly connect two causes through an irrelevant, unobserved collider.",
+      "expected": "['A', 'C']"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Name the question and the conditioning set",
+          "The arguments `a` and `b` are the distinct endpoints. `conditioned` lists the other variables you hold fixed. Converting the inputs to sets removes repeats and makes membership tests convenient."
+        ],
+        [
+          5,
+          "Construct the graph for this question",
+          "Combine the two endpoints with the conditioning set `z`. Find all of their ancestors, then make undirected neighbour links as in Step 2. Adding a variable to `z` can change which nodes survive this preparation."
+        ],
+        [
+          6,
+          "Start a search at the first endpoint",
+          "`reached` is the set of labels already visited. `frontier` is a list of places still to check. Python assigns an empty set to the first name and a list containing `a` to the second."
+        ],
+        [
+          9,
+          "Take one pending node",
+          "The `while` condition holds as long as the list has items. `.pop()` removes and returns the last one. `continue` skips the remaining lines of this pass for a label already visited or one you are conditioning on."
+        ],
+        [
+          11,
+          "Mark the node and queue possible moves",
+          "`.add` records the node. Subtract the visited and conditioned sets from its neighbours. `.extend` adds the remaining labels separately to the list. A label might get queued twice, which is why the earlier guard matters."
+        ],
+        [
+          12,
+          "Read the answer in the right direction",
+          "`b not in reached` returns True when no route reaches b. In the original directed acyclic graph this means the endpoints are d-separated given the controls. False means the graph leaves at least one path open."
+        ]
+      ],
+      "question": "Does knowing R, an effect of the common result A, change separation between its causes B and C?",
+      "probe": "print(l8_separated([('B','A'), ('C','A'), ('A','R')], 'B', 'C', []))\nprint(l8_separated([('B','A'), ('C','A'), ('A','R')], 'B', 'C', ['R']))",
+      "why": "With no controls, A and R are outside the retained ancestors of B and C. The result is True. Conditioning on R brings A into the retained graph, which joins its two parents. Even after R is excluded from the route, B and C remain connected. The result is False.",
+      "trap": "An open path allows a statistical association under the graph. It does not force a nonzero observed association or establish a causal effect from B to C.",
+      "expected": "True\nFalse"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Decode the first two test cases",
+          "Each record contains an arrow list, two endpoints, a conditioning list and the predicted separation answer. In X → M → Y the route is open at first. Conditioning on the middle variable blocks it, changing the answer from False to True."
+        ],
+        [
+          5,
+          "Test a common cause",
+          "X points to both Y and Z. Fixing X blocks Y ← X → Z. That is why the expected separation answer is True."
+        ],
+        [
+          7,
+          "Test a common result and its descendant",
+          "The next two entries repeat B → A ← C with A → R. The common result blocks the path when neither it nor its descendant is conditioned on. Learning R changes the answer."
+        ],
+        [
+          10,
+          "Give a second control a job",
+          "Trace A ← C → B → E ← D. Conditioning on E opens a route through the collider. Conditioning on C as well blocks the same route upstream at a common cause. The final bracket closes the list of seven tests."
+        ],
+        [
+          11,
+          "Test the whole collection",
+          "`for e,a,b,z,answer in l8_queries` unpacks each record. Call the search on the first four items and compare with the final item. `all` requires all seven comparisons to be true. A successful `assert` normally prints nothing."
+        ]
+      ],
+      "question": "Which two answers come from conditioning first on E alone and then on both E and C?",
+      "probe": "print([l8_separated(e, a, b, z) for e, a, b, z, _ in l8_queries[-2:]])",
+      "why": "`[-2:]` chooses the last two cases. The underscore ignores the stored answer so you see what the function calculates. The path opens with E and closes with E and C together.",
+      "trap": "These checks test separation under supplied arrows. For a total causal effect, you would separately identify the paths that should be blocked and preserve the causal paths you want to measure.",
+      "expected": "[False, True]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Measure how the omitted cause sorts units",
+          "In this example T = 0.5X + u and Y = T − 5X + e. X and the two noise terms are independent. X and u each have variance 1. So T has variance `0.5**2 + 1`, or 1.25. Its covariance with X is 0.5. Divide 0.5 by 1.25 to estimate how much X rises with one more unit of T in the population."
+        ],
+        [
+          3,
+          "Combine a direct effect with the omitted part",
+          "The coefficient on T at fixed X is +1. The simple regression without X folds in the tendency for larger T to come with larger X. Each predicted extra 0.4 of X contributes −5 × 0.4 = −2. Adding that to +1 gives a negative slope."
+        ],
+        [
+          4,
+          "Check the reversal",
+          "`np.isclose` verifies that the unadjusted population slope is −1. No random sample was generated for this calculation. Repeating the same arithmetic returns the same answer."
+        ]
+      ],
+      "question": "What would the slope become if X lowered Y by two units per unit of X instead of five?",
+      "probe": "print(l8_var_t, l8_sorting, l8_short)\nprint(round(1 - 2 * l8_sorting, 2))",
+      "why": "With the weaker effect, +1 − 2 × 0.4 gives +0.20. The omitted term still pulls the slope down but no longer reverses its sign.",
+      "trap": "The sorting slope is for X on T. Dividing by the variance of X instead would describe T on X and give the wrong adjustment.",
+      "expected": "1.25 0.4 -1.0\n0.2"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "See why a shared result is risky",
+          "Here Y = 2T + e and C = 5T + Y + v. Substitute for Y and C becomes 7T + e + v. After taking out T, Y has remainder e and C has remainder e + v. With independent noise variances of 0.04 each, the slope of the first remainder on the second is 0.04 ÷ 0.08 = 0.5."
+        ],
+        [
+          3,
+          "Recover the slope conditional on C",
+          "The short slope 2 equals the adjusted T slope plus 7 × 0.5. Solve for that adjusted slope to get −1.5. Holding C fixed can create an apparent negative relationship even though the total effect in this model is +2."
+        ],
+        [
+          5,
+          "Consider a separate precision example",
+          "Now work with an equal-error-variance linear model. Suppose an independent control predicts only the outcome. It explains four units of variance and leaves one. With the same variation in treatment, the slope variance falls to one fifth of the original."
+        ],
+        [
+          7,
+          "Compare a predictor of treatment only",
+          "In the second example the control predicts treatment but does nothing for outcome noise. Only one of five units of treatment variation remains. The estimated slope variance becomes five times as large. The assertion checks these two theoretical ratios."
+        ]
+      ],
+      "question": "Convert the variance multipliers to standard-error multipliers. Which extra variable could cost you precision?",
+      "probe": "print(l8_collider_slope)\nprint(np.sqrt([l8_outcome_only_factor, l8_treatment_only_factor]).round(3).tolist())",
+      "why": "The shared-result example gives a slope of −1.5. In the two separate precision examples standard errors are about 0.447 and 2.236 times their original values. Predicting only the treatment can leave little variation to estimate its coefficient.",
+      "trap": "The examples ask different questions. An adjustment can introduce bias or change precision. A smaller standard error alone cannot show you chose the right controls.",
+      "expected": "-1.5\n[0.447, 2.236]"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Choose the voluntary stores",
+          "The case generator supplies weekly store histories. `.query` selects the 50 voluntary stores in the eight weeks after adoption. In this cohort `offer` identifies adopters. The pilot’s randomisation does not apply to these rows."
+        ],
+        [
+          4,
+          "Reduce repeated weeks to one rate per store",
+          "Group rows by the three labels that identify each store and its status. Take the mean of its eight weekly rates. `.reset_index()` restores the labels as columns so that subsequent filters can use them."
+        ],
+        [
+          6,
+          "Separate long and short delivery times",
+          "Start with an empty list. The loop assigns each delivery label to `name` and the relevant stores to `rows`. This lets you first compare adopters and nonadopters within the same delivery group."
+        ],
+        [
+          7,
+          "Take a difference in one group",
+          "`.loc` selects the stockout rate under each status. Subtract the mean for adopters from the mean for nonadopters. A positive contrast means adopters had fewer shortages. This is an observed gap until the causal assumptions are justified."
+        ],
+        [
+          8,
+          "Save both the size and the composition",
+          "For each group, `n` counts stores, `n1` sums the 1s for adopters and `n0` sums the reversed indicator for nonadopters. `float(contrast)` keeps the gap as an ordinary number. Each dictionary in `l8_strata` now holds the ingredients for a weighted mean."
+        ],
+        [
+          10,
+          "Read the long expression from the target back",
+          "Start with the pairs on line 10. For all stores use `n`, for adopters use `n1` and for nonadopters use `n0`. On line 9, the inner sum adds that count across groups. Divide each group count by the total, multiply by its reduction, and sum. The dictionary saves three answers under `ate`, `att` and `atu`."
+        ],
+        [
+          14,
+          "Check the weights twice",
+          "The loop checks each weighted average against the reference. The final line rebuilds the all-store result from the two adoption groups. Of the 50 stores, 26 adopted and 24 did not. Their weights must therefore be 26/50 and 24/50."
+        ]
+      ],
+      "question": "Which target population places the largest weight on long delivery times? Check whether the larger within-group reduction gets more weight.",
+      "probe": "print([(g['n'], g['n1'], g['n0']) for g in l8_strata])\nprint([round(l8_estimates[k], 3) for k in ['ate', 'att', 'atu']])",
+      "why": "The long-lead row contains 18 stores, 12 adopters and 6 nonadopters. Its 3.311-point gap gets weight 18/50, 12/26 or 6/24. The adopter mix gives it the most weight. The weighted gaps are 2.512, 2.639 and 2.375 points respectively.",
+      "trap": "The variable names refer to the targets you would like to estimate. A causal interpretation still needs comparable stores within groups, both statuses represented, and a well-defined intervention. Location and prior rates can still differ here.",
+      "expected": "[(18, 12, 6), (32, 14, 18)]\n[2.512, 2.639, 2.375]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Read three different simulated mechanisms",
+          "`l8_saved['depth']['simulations']` is a list of results for a chain, a fork and a collider. Each data-generating mechanism has a known total reduction of 3 index units. Each adjustment fixes a variable with a different role in the diagram."
+        ],
+        [
+          3,
+          "Separate a numerical test from a causal one",
+          "`== 3` checks the target the simulator imposed. `np.isfinite` only verifies that the adjusted estimate is a finite number. A calculation can run successfully and still answer a different causal question. Inspect the values next."
+        ]
+      ],
+      "question": "Which adjustment comes closest to the known total reduction of 3? Read each pair as the unadjusted and then adjusted estimate.",
+      "probe": "print([(s['mechanism'], round(float(s['naive']), 2), round(float(s['adjusted']), 2)) for s in l8_saved['depth']['simulations']])",
+      "why": "In the fork, adjusting for prior pressure moves 1.13 to 3.09. In the chain, controlling for later review effort blocks the mechanism and leaves about −0.02. In the collider, controlling for later escalation moves 3.01 to 2.19. Decide the role of a variable before adjusting.",
+      "trap": "The number 3 comes from the simulation design. Real data do not reveal which adjusted estimate is closest to the truth. Use timing and the causal argument to justify the choice.",
+      "expected": "[('Chain', 2.99, -0.02), ('Fork', 1.13, 3.09), ('Collider', 3.01, 2.19)]"
+    }
+  ]
+}

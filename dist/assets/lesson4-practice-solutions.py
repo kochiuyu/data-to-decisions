@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -474,16 +476,32 @@ def expanded_results(w,core):
         controlled=dict(value=float(-bc[1]),low=float(-bc[1]-1.96*standard),high=float(-bc[1]+1.96*standard)),subgroups=subgroups,priority_weighted=weighted)
     return out
 
-# Illustrative population: five equally likely X values; true mean is X squared.
-x = np.array([-2.,-1.,0.,1.,2.]); mean_y = x*x
+# Which straight line minimises the sum of squared errors?
+x = np.array([-2.,-1.,0.,1.,2.])
+mean_y = np.array([4.,1.,0.,1.,4.])
 X = np.column_stack([np.ones(5),x])
 beta = np.linalg.lstsq(X,mean_y,rcond=None)[0]
 residual = mean_y-X@beta
-candidate_loss = [float(np.sum((mean_y-(a+b*x))**2)) for a,b in [(0,0),(2,0),(2,1)]]
+rules = np.vstack([np.zeros_like(x), np.full_like(x, 2), 2+x])
+errors = mean_y - rules
+rule_totals = np.sum(errors**2, axis=1)  # sum across the five outcomes in each row
+candidate_loss = rule_totals.tolist()
+assert candidate_loss == [34,14,24]
 assert np.allclose(beta,[2,0]) and np.allclose(X.T@residual,0)
-# Conditional mean errors remain 2,-1,-2,-1,2 despite the two zero sample moments.
+# Can a curved rule predict the outcomes when correlation is zero?
+correlation = float(np.corrcoef(x, mean_y)[0,1])
+curved_predictions = x**2
+curved_loss = float(np.sum((mean_y - curved_predictions)**2))
+assert np.isclose(correlation, 0) and curved_loss == 0
 assert not np.allclose(residual,0)
+# Which forecast works better on fresh service times?
+minutes = np.array([13., 11., 15.])
+forecasts = np.array([[12., 12., 12.], [14., 10., 14.]])
+desk_errors = minutes - forecasts
+desk_mse = np.mean(desk_errors**2, axis=1)
 answer = dict(intercept=float(beta[0]),slope=float(beta[1]),loss=candidate_loss,
-              residual=residual.tolist(),sum_residual=float(residual.sum()))
+              desk_mse_minutes_squared=desk_mse.tolist(),
+              residual=residual.tolist(),sum_residual=float(residual.sum()),
+              correlation=correlation,curved_loss=curved_loss)
 
 print(json.dumps(answer, indent=2, allow_nan=False))

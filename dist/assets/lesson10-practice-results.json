@@ -2,5 +2,13 @@
   "false_reduction": 8.0,
   "unpaired_change": 3.0,
   "paired_change": -2.0,
+  "b_for_no_change": 12.0,
+  "possible_means": [
+    13.0,
+    17.0
+  ],
+  "placebo": 0.0,
+  "rollout_gain": 3.0,
+  "after_staffing": 2.0,
   "fixed_effect": -2.9999999999999982
 }

@@ -1,0 +1,331 @@
+{
+  "goal": "Which stores make a fair comparison for those using alerts? Start with eight weeks of records, build one row per store and follow the same stores through several ways of finding a match.",
+  "helpers": [
+    "The letters `l9_` mark names used in Lesson 9. They keep one calculation separate from the next lesson. `world()` returns a collection of tables. The two you need are `panel` (one row per store and week) and `stores` (one row per store). The weekly outcome is already a percentage, so a value of 12 means 12%.",
+    "`offer` in this voluntary group is a 1 for an adopter and 0 for a nonadopter. It records a choice, not a lottery result. `voluntary_design` builds seven model columns. `fit_ols` estimates the coefficients by least squares and returns an uncertainty matrix and residuals as well.",
+    "One rule runs through the whole lab. Choose comparisons using information from before sign-up. Look at outcomes only after you have decided who counts. Otherwise a tempting result can influence the choice of match."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          2,
+          "Open the simulated records",
+          "`world()` calls the case generator. The equals sign saves its collection of tables as `l9_w`. Nothing is printed. Think of a workbook with named sheets."
+        ],
+        [
+          3,
+          "Keep one cohort for eight weeks",
+          "`['panel']` retrieves the weekly table. The text inside `.query(...)` specifies both filters. `==` tests for the Voluntary cohort and `17<=week<=24` includes each endpoint. The result has 50 stores × 8 weeks."
+        ],
+        [
+          4,
+          "Check the number of reports per store",
+          "`len` counts rows. `groupby('store_id')` makes a group for each store. `.size()` counts rows in every group. `.eq(8)` compares each count with eight and `.all()` requires every comparison to pass. That is stronger than checking only the total of 400."
+        ],
+        [
+          5,
+          "Make a store the unit of analysis",
+          "Read the chain from left to right. `l9_post` supplies the weekly rows. `.groupby(['store_id','offer'])` gathers the rows with the same ID and adoption status. `.stockout_rate` selects one percentage per week. `.mean()` reduces the eight values to one. `.reset_index()` puts the ID and status back into ordinary columns beside this average. `l9_v =` saves that table."
+        ],
+        [
+          6,
+          "Name the starting conditions",
+          "The square brackets hold a list of three column names. Delivery time, city status and the baseline rate all precede adoption. A later stockout rate would tell the matching procedure how the policy turned out."
+        ],
+        [
+          7,
+          "Attach the store profile",
+          "`['store_id'] + l9_vars` combines two lists of names. The outer brackets select those columns from the profile table. `.merge(..., on='store_id')` lines up records by ID. `validate='one_to_one'` rejects repeated IDs on either side. An unmatched ID could still drop out, so the next line checks the row count."
+        ],
+        [
+          8,
+          "Confirm who survived the join",
+          "A 1 contributes one adopter to `.sum()` and a 0 contributes none. `.isna()` marks missing entries. The first `.any()` checks each column, the second checks across columns. `not` requires no missing entries."
+        ],
+        [
+          9,
+          "Keep the rows in the same order",
+          "`.to_numpy()` takes the values out of a labelled column. `l9_D` holds the adoption flag and `l9_y` the outcome. Element 0 of both must describe the same store. Sorting just one would corrupt every later comparison."
+        ],
+        [
+          10,
+          "Prepare the model inputs",
+          "The helper builds a row of seven numbers for each store. It includes a constant, adoption, delivery days centred at 3.5, urban status, the baseline rate and two products involving adoption. The products let the predicted reduction vary by delivery time and location."
+        ]
+      ],
+      "question": "Trace S051 from the weekly data into the model. How many rows and columns are in each table? Check its eight counts against the percentage in the graph.",
+      "probe": "print(l9_post.shape, l9_v.shape, l9_X.shape)\nprint(l9_post.loc[l9_post.store_id == \"S051\", \"stockout_days\"].tolist())\nprint(l9_v.loc[0, \"store_id\"], round(float(l9_v.loc[0, \"stockout_rate\"]), 2))",
+      "why": "Read each shape as (rows, columns). The weekly table has 400 rows and 21 columns. Grouping leaves 50 rows with ID, status and mean rate. Joining three baseline columns brings that to six. The model builds seven inputs for each of those same 50 stores. For S051 the eight counts sum to 142. Divide by 8 × 140 = 1,120 product-days to get 12.68%.",
+      "trap": "Eight rows might repeat a week. Check for duplicate store-week keys before averaging. More reports can improve measurement within a store. The store still makes just one adoption decision.",
+      "expected": "(400, 21) (50, 6) (50, 7)\n[19, 20, 16, 24, 15, 15, 16, 17]\nS051 12.68"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Fit once using the outcomes we observed",
+          "`fit_ols` returns three things in order. `l9_beta` holds seven fitted weights. `l9_V` describes how their estimates vary together. `l9_residual` records the observed minus fitted outcome in each store."
+        ],
+        [
+          4,
+          "Make two versions of the same 50 stores",
+          "`np.zeros(50)` sets adoption to 0 everywhere. `np.ones(50)` sets it to 1. Each call rebuilds the interactions as well. The store’s starting characteristics stay fixed."
+        ],
+        [
+          5,
+          "Find a reduction for each store",
+          "Subtract the alert design from the usual design. The unchanged columns cancel. `@` multiplies each row by the coefficient vector and adds the products. The result is the usual prediction minus the alert prediction, so a positive number means fewer shortages."
+        ],
+        [
+          7,
+          "Keep both predictions for inspection",
+          "Assigning `l9_v['pred0']` creates a column. `pred1` and `reduction` join it. Inspect a row and subtract its two predictions by hand. Only one of those two policies actually occurred in that store."
+        ],
+        [
+          8,
+          "Measure uncertainty for the overall average",
+          "`.mean(axis=0)` averages down the store rows, leaving seven contrast weights. Multiplying these on both sides of the coefficient covariance matrix gives the variance of this weighted sum. `np.sqrt` converts variance to a standard error in percentage points."
+        ],
+        [
+          9,
+          "Choose whose result to average",
+          "Read the list in order. The first mean covers all stores. The test `l9_D==1` selects adopters for the second. `l9_D==0` selects stores still eligible for expansion for the third. The same model can give different answers for different groups."
+        ],
+        [
+          10,
+          "Load a separate reference",
+          "`lesson_result(9)` returns the course result for later checks. It does not replace the calculations you just made."
+        ]
+      ],
+      "question": "Predict whether a budget for new adopters should use the first, second or third value.",
+      "probe": "print([round(x, 2) for x in l9_targets])\nprint(round(l9_se, 3))",
+      "why": "The expansion group has an estimated 2.60-point reduction. The 0.315 standard error refers to the first value, the 3.01-point reduction for all stores. The third needs its own uncertainty calculation.",
+      "trap": "Changing only the adoption column while leaving the two interactions unchanged gives the wrong prediction for many stores.",
+      "expected": "[3.01, 3.38, 2.6]\n0.315"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Separate adopters and potential controls",
+          "The comparison inside brackets creates a yes/no mask. Keep the 26 rows marked 1 in `l9_tr` and the 24 marked 0 in `l9_ct`. Their index labels still refer to the original 50-row table."
+        ],
+        [
+          3,
+          "Put three measurements on comparable scales",
+          "Calculate a spread for each of the three starting variables across the 50 stores. `ddof=0` divides the sum of squared deviations by 50. Dividing a difference by that spread puts days and percentages on a comparable scale."
+        ],
+        [
+          4,
+          "Form every possible pair",
+          "`[:,None,:]` turns the adopter table into a 26 × 1 × 3 array. `[None,:,:]` turns the controls into 1 × 24 × 3. NumPy pairs each adopter with all 24 controls. Divide each gap by its own spread, square it with `**2`, then sum across the three characteristics with `axis=2`. The remaining 26 × 24 values are squared distances."
+        ],
+        [
+          5,
+          "Find the closest column in each row",
+          "`argmin(axis=1)` returns the column position of the smallest value in each row. Squaring the distances keeps the same ordering. If two stored values are identical, the first column wins. Try S069. It had 141 shortages in 1,120 baseline checks. S059 had 145 and S075 had 137. All three are city stores with a three-day lead time. Both gaps are four checks. Python stores these percentages approximately, so S075 comes out a tiny bit closer. This gives a mean gap of 2.90 points. Resolving the tie by exact counts and then lowest ID picks S059 and gives 2.93. Decide how to handle ties before looking at outcomes."
+        ],
+        [
+          6,
+          "Convert positions back to store rows",
+          "`zip` pairs each adopter index with the chosen control position. `l9_ct.index[j]` retrieves the original control label at that position. Each tuple stores an adopter index followed by a control index."
+        ],
+        [
+          7,
+          "Bring outcomes into the comparison",
+          "For every pair, subtract the adopter rate from its control rate. Average the differences to estimate the reduction. A control can be the closest neighbour of several adopters."
+        ],
+        [
+          10,
+          "Check the first choice",
+          "`.copy()` creates a small table for inspection. `l9_dist[0]` gives all candidate distances for the first adopter. Sort by distance, then by ID, and take the first four with `.head(4)`."
+        ]
+      ],
+      "question": "Which store is closest to the first adopter? Check whether its three starting characteristics are all identical.",
+      "probe": "print(l9_dist.shape)\nprint(l9_candidate[['store_id', 'distance']].round(3).to_string(index=False))",
+      "why": "The first number in the shape counts adopters. The second counts candidates per adopter. The closest candidate, S052, still has a positive distance. Even the best available comparison can differ substantially.",
+      "trap": "Position 0 in the controls is not necessarily row 0 of the original table. Use the stored index when retrieving outcomes."
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Set up two result lists",
+          "Empty brackets create lists. One stores the group descriptions. The other stores comparable reductions and the adopter counts."
+        ],
+        [
+          3,
+          "Put baseline rates into five-point bands",
+          "Divide the baseline percentage by 5 and round down with `np.floor`. A rate of 12.6 belongs to band 2, from 10 up to but excluding 15. `.astype(int)` gives that band a whole-number label."
+        ],
+        [
+          5,
+          "Try two matching rules",
+          "The outer loop first groups by delivery time and urban status. Then it adds the baseline band. Starting empty lists inside this loop prevents stores from the first run carrying into the second."
+        ],
+        [
+          8,
+          "Inspect each combination of characteristics",
+          "Each `.groupby` iteration returns its label and the rows in that group. Separate adopters and controls and save their counts and IDs. A group without controls has no control mean. It still belongs in the record of groups examined."
+        ],
+        [
+          10,
+          "Keep only groups with both choices",
+          "`if len(l9_a) and len(l9_b)` requires both counts to be nonzero. Subtract each adopter’s rate from its group’s mean control rate. `.extend` adds one entry at a time, giving each retained adopter equal influence."
+        ],
+        [
+          12,
+          "Compare methods for the same people",
+          "`.append` stores one record for the entire rule. Compare the average of the within-group differences with the regression estimate for exactly the retained adopter indices."
+        ]
+      ],
+      "question": "How many adopters remain after adding the baseline band? Which estimates refer to those same stores?",
+      "probe": "print([r['n'] for r in l9_comparisons])\nprint([round(r['match'], 2) for r in l9_comparisons])",
+      "why": "Twenty adopters enter the first estimate and thirteen the second. A stricter rule changes the group whose effect we estimate as well as the comparison itself.",
+      "trap": "An empty control group has no observed comparison. Filling its mean with zero would invent a perfectly stocked control.",
+      "expected": "[20, 13]\n[2.56, 2.8]"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Import the three building blocks",
+          "`make_pipeline` arranges steps in order. `StandardScaler` centres and rescales each input. `LogisticRegression` estimates the chance of adoption from the starting conditions."
+        ],
+        [
+          5,
+          "Specify the rule before fitting",
+          "The pipeline first standardizes, then fits logistic regression. `C=1.` sets inverse penalty strength. Smaller C would shrink coefficients more. `max_iter=1000` caps the solver’s iterations. It does not request a thousand stores."
+        ],
+        [
+          6,
+          "Learn adoption, not the outcome",
+          "`.fit` uses the three baseline variables to predict the 0/1 adoption flag. The later stockout rate is absent. The model is a way to compare adoption patterns, not a forecast of shortages."
+        ],
+        [
+          7,
+          "Read the correct probability",
+          "`predict_proba` gives a column for each class. `[:,1]` keeps every row and the second column. Column positions start at zero. Check the class order below before treating column 1 as the chance of adopting."
+        ],
+        [
+          8,
+          "Convert probability to log odds",
+          "`p/(1-p)` turns probability into odds. `np.log` takes the natural logarithm for each store. At p = 0.5 the odds are 1, so the log odds are 0."
+        ],
+        [
+          9,
+          "Set a distance limit",
+          "The caliper is 0.2 times the sample standard deviation of all the logits. `ddof=1` uses a denominator of 49 for 50 stores. Start an empty list to record accepted matches."
+        ]
+      ],
+      "question": "Does a gap of about 0.405 in log odds fit within the calculated limit?",
+      "probe": "print(l9_score_model.classes_.tolist())\nprint(round(float(l9_caliper), 3))",
+      "why": "The probability columns are ordered 0 then 1. A gap of 0.405 exceeds the limit of about 0.173, so this pair would be rejected.",
+      "trap": "The factor 0.2 multiplies a spread. It is not a fixed 20-percentage-point difference in probabilities.",
+      "expected": "[0, 1]\n0.173"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Identify the candidate pool",
+          "Select stores without alerts. Nothing in the loop removes a chosen control, so another adopter can use it."
+        ],
+        [
+          4,
+          "Visit one adopter at a time",
+          "`.itertuples()` gives each row a set of named fields. The helper finds the control whose log odds are closest to the current adopter’s. It resolves numerical ties within one hundred-millionth by store ID."
+        ],
+        [
+          6,
+          "Reject distant matches",
+          "`.loc` looks up the chosen control by index and gets its log odds. `abs` ignores which value was higher. Append a pair only if the gap is at most the caliper. Even the nearest control can be too far away."
+        ],
+        [
+          7,
+          "Keep duplicates in the list of controls",
+          "In each pair `(i,j)`, i is the adopter and j the control. The two list comprehensions extract the corresponding labels. Repeated controls must appear once per match in the mean."
+        ],
+        [
+          9,
+          "Estimate a reduction for matched adopters",
+          "Average control minus adopter rates. Store that result alongside the model-based estimate for the same adopters. Both now refer to the same subset."
+        ],
+        [
+          10,
+          "Prepare for a balance check",
+          "Create an empty list. The next step will ask whether matching actually made the starting conditions similar."
+        ]
+      ],
+      "question": "Count accepted pairs and unique comparison stores separately. How many of the 26 adopters did the rule leave out?",
+      "probe": "print(len(l9_ps_pairs), len(set(l9_used)))\nprint(round(l9_ps, 2))",
+      "why": "Nineteen pairs use ten distinct controls. Seven adopters have no acceptable match. The 3.54-point reduction describes the matched group under the comparison assumptions.",
+      "trap": "Using `set` is correct when counting distinct stores. Using it inside the weighted mean would give the wrong weight to a repeatedly chosen control.",
+      "expected": "19 10\n3.54"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Repeat for each starting variable",
+          "Loop through delivery days, urban status and baseline stockout rate in that order. The sign convention in this check is adopter minus control."
+        ],
+        [
+          3,
+          "Keep one unit of distance",
+          "Find the sample variance in each original group, average those two variances, then take the square root. Keeping this scale fixed means any change in the standardized gap reflects the change in means."
+        ],
+        [
+          5,
+          "Calculate the gap twice",
+          "First subtract the two original means. Then use `.loc` with the retained adopter labels and repeated control labels. Divide each difference by the same scale. A negative gap means a lower mean among adopters."
+        ],
+        [
+          6,
+          "Record the two versions",
+          "The dictionary keeps the name of the variable next to its before and after gaps. `float` converts a single numeric value to a standard Python number."
+        ],
+        [
+          7,
+          "Count urban appearances",
+          "Because the urban flag is 0 or 1, summing it counts urban stores in the list. A repeated control contributes again. Divide both counts by 19 to get the two shares."
+        ],
+        [
+          10,
+          "Keep examples and distinct counts",
+          "`.iloc[0]` retrieves the first row by position. `.to_dict()` names its values. The two sets count unique controls under nearest-neighbour and score matching."
+        ]
+      ],
+      "question": "Which variable has a larger absolute gap after matching? Compare these values with the plot in the main lesson.",
+      "probe": "print(l9_urban_counts)\nprint([round(r['after'], 2) for r in l9_balance])",
+      "why": "The urban shares are 11/19 versus 16/19. The standardized urban gap grew in magnitude from about 0.09 to 0.52. Delivery time balances exactly in the mean, but that alone is insufficient.",
+      "trap": "−0.52 is in standard-deviation units. The raw difference in shares is about −26.3 percentage points.",
+      "expected": "[11, 16]\n[0.0, -0.52, -0.24]"
+    },
+    {
+      "lines": [
+        [
+          4,
+          "Check the regression and nearest matches",
+          "`[:2]` takes the first two targets. `np.isclose` compares individual numbers allowing small rounding differences. `np.allclose` does this across arrays. A silent assertion means the comparison passed."
+        ],
+        [
+          6,
+          "Check every matching rule",
+          "`zip` takes one computed record and its reference record together. The number of adopters must agree exactly. Estimated reductions are compared with a numerical tolerance."
+        ],
+        [
+          9,
+          "Check the design diagnostics",
+          "The second loop compares the before and after gaps. The final check asks for exactly ten distinct controls and the two urban counts. Reproducing a biased comparison would still leave the bias."
+        ]
+      ],
+      "question": "At 8.40 CU per point saved and 20 CU per week in cost, what would the model predict for a store that has yet to adopt?",
+      "probe": "print(round(l9_targets[2] * 8.4 - 20, 2))",
+      "why": "The point estimate is a saving of 1.86 CU per eligible store-week. Use the unrounded estimate before rounding the money. The result is small enough to warrant checking uncertainty, overlap and extra operating costs before expanding.",
+      "trap": "The 3.54-point match refers to adopters with a match. Substituting it in the expansion budget changes the population.",
+      "expected": "1.86"
+    }
+  ]
+}

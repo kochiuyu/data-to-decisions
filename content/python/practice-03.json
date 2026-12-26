@@ -1,0 +1,60 @@
+{
+  "starter": [
+    "`sigma` holds an assumed standard deviation in percentage points. `margin` is the distance from the estimated mean to one endpoint. Enter both in the same units.",
+    "`norm.ppf(.975)` gives the positive boundary for the middle 95% of a standard normal curve. You can check it with `print(round(norm.ppf(.975), 2))`. `**2` squares its input. Decide which whole expression has to be squared.",
+    "A minimum size must round up. A fixed budget can only pay for complete stores, so round its affordable count down."
+  ],
+  "steps": [
+    {
+      "title": "How many stores can the budget cover?",
+      "lines": [
+        [
+          4,
+          "Write the planning inputs explicitly",
+          "`norm` supplies the normal curve used in this approximation. The assumed spread is 4 points and the intended half-width is 1 point. These are chosen before seeing the new audit."
+        ],
+        [
+          5,
+          "Solve the margin inequality",
+          "Rearrange the formula so √n is at least the multiplier times 4 divided by the margin. Square the entire ratio. `np.ceil` goes up to the next whole store and `int` gives a whole-number type."
+        ],
+        [
+          7,
+          "Check feasibility",
+          "`//` counts how many complete audits fit the budget. `max(0, ...)` prevents an unnecessary negative request if the planned cost is already covered."
+        ],
+        [
+          8,
+          "Reverse the calculation",
+          "With the affordable sample count in hand, divide the normal multiplier times the spread by its square root. The result is the margin the budget buys."
+        ]
+      ],
+      "probe": "print(audit_n, budget_n, extra_funding)\nprint(round(float(budget_margin), 3))",
+      "why": "A 62-store audit costs 1,550 CU, so the funding gap is 550 CU. With 40 stores the approximate margin is 1.240 points.",
+      "expected": "62 40 550\n1.24"
+    },
+    {
+      "title": "Does the audit calculation also size a trial?",
+      "lines": [
+        [
+          3,
+          "Plan for two group means",
+          "`delta` is the smallest effect worth detecting. `norm.ppf(.8)` supplies the power term in the usual planning approximation. Add it to the two-sided cutoff before squaring. The leading 2 reflects variance contributions from two equal arms."
+        ],
+        [
+          6,
+          "Verify the boundary",
+          "`np.sqrt` works on the two candidate audit sizes, 61 and 62. Look at the smaller size first. The chained comparison requires the first margin to exceed the limit and the second to meet it."
+        ],
+        [
+          10,
+          "Report counts with their roles",
+          "The check compares one whole audit with the size of each trial arm. The dictionary keeps the trial total separately and includes both audit margins before display rounding."
+        ]
+      ],
+      "probe": "print(margins.round(4).tolist())\nprint(per_arm, 2 * per_arm)",
+      "why": "The two audit margins are about 1.0038 and 0.9957 points. Only the second meets the limit. The separate two-arm trial needs 63 stores per arm, or 126 in total, under the stated approximation.",
+      "expected": "[1.0038, 0.9957]\n63 126"
+    }
+  ]
+}

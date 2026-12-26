@@ -1,0 +1,246 @@
+{
+  "goal": "Decide what was sampled before choosing a formula. The same 30 audited stores let you compare a mean with a target, two readings on one store, or two groups of different stores.",
+  "helpers": [
+    "`world()['audit']` contains one audited rate per sampled store in week 16. The `panel` contains system records and `stores` supplies the location indicator. The functions `t` and `norm` from SciPy provide reference curves for calculations with uncertainty.",
+    "The notebook treats stores as independent draws for these exercises. It ignores any finite-population correction. If you want to describe only the 150 named stores sampled without replacement, or stores share a common shock, revisit the sampling assumptions before reusing the formulas."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          2,
+          "Take one value per audited store",
+          "`world()['audit']` selects the audit table. The dot takes its `stockout_rate` column. `.to_numpy()` keeps the 30 percentages in an array called `a`. A number such as 15 means 15%. A store supplies one observation."
+        ],
+        [
+          4,
+          "Describe the audited stores",
+          "`.mean()` divides the total of the rates by 30. `.std(ddof=1)` describes the typical spread of individual rates around their mean, using 29 in the variance calculation. Its unit is percentage points."
+        ],
+        [
+          5,
+          "Ask how much the mean might move",
+          "`len(a)` counts observations and `np.sqrt` takes the square root. Divide the store spread by √30 to estimate the standard error of the mean. The reduction assumes independent, similarly sampled stores. A shared supply shock could make the mean less precise."
+        ],
+        [
+          6,
+          "Find a multiplier for a two-sided interval",
+          "`t.ppf` looks up a value with a specified proportion of a Student t curve to its left. Keeping 95% in the middle leaves 2.5% at each end, so the upper endpoint uses 0.975. `len(a)-1` supplies 29 degrees of freedom because the mean was estimated."
+        ],
+        [
+          7,
+          "Build two endpoints",
+          "`critical*se` is the margin. Square brackets collect the lower and upper endpoints in order. Move one margin down from the mean, then one up. The interval estimates a population mean under this sampling model."
+        ],
+        [
+          8,
+          "Check both numbers",
+          "`lesson_result(3)` returns the reference results. The keys `'low'` and `'high'` select the endpoints. `np.allclose` compares corresponding entries while tolerating small differences from decimal arithmetic."
+        ]
+      ],
+      "question": "How different are the spread among stores, the standard error and the margin? Where is 10% relative to the interval?",
+      "probe": "print(round(float(sd), 2), round(float(se), 2), round(float(critical * se), 2))\nprint(np.round(worked_interval, 2).tolist())",
+      "why": "Individual rates have a standard deviation of 3.44 points. The mean has an estimated standard error of 0.63 points. Multiplying by about 2.045 gives a margin of 1.28 points. The interval for the mean runs from 10.22% to 12.78%, entirely above 10%.",
+      "trap": "A 95% interval describes a procedure that would cover the true mean in about 95% of repeated samples under its assumptions. Individual stores can fall far outside this interval.",
+      "expected": "3.44 0.63 1.28\n[10.22, 12.78]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Change from a table to an array",
+          "This line reuses the name `audit`. It now contains 30 percentages only. The original table is still available through `world()['audit']`. The values are measured on the 0 to 100 scale."
+        ],
+        [
+          3,
+          "Make the resampling repeatable",
+          "`np.random.default_rng` returns a generator that can produce random numbers. A fixed starting number, called a seed, lets you reproduce this run. Adding 303 gives this example its own sequence."
+        ],
+        [
+          4,
+          "Simulate 2,000 more sample means",
+          "Start inside the brackets. `rng.integers` draws row positions from 0 up to but excluding 30. The pair `(2000, len(audit))` asks for 2,000 rows of 30 positions. A position can appear twice in one row, which is sampling with replacement. `audit[...]` swaps positions for actual rates. `.mean(axis=1)` averages across each row, leaving one mean per simulated audit."
+        ],
+        [
+          5,
+          "Read the middle 95% of those means",
+          "`np.quantile` finds the 2.5th and 97.5th percentiles of the simulated means. This is a bootstrap percentile interval. It learns from the spread in the observed sample. It cannot supply a kind of store the sample systematically missed."
+        ],
+        [
+          7,
+          "Express the target gap in standard errors",
+          "The test uses the original 30 stores. Recalculate their standard error. The numerator measures how far the observed mean is above 10%. Division by the standard error expresses this gap on the t scale."
+        ],
+        [
+          8,
+          "Measure the upper tail",
+          "`t.sf` gives the area to the right of the statistic. The question specified in advance is whether the mean exceeds 10%. At a true mean of 10%, this area is the probability under the test model of seeing a statistic at least as large as this one."
+        ],
+        [
+          10,
+          "Check two separate results",
+          "`percentile_interval[0]` is the lower bootstrap endpoint. The next assertion checks the one-sided p-value. The p-value comes from the t model, while the interval comes from resampling the observed stores."
+        ]
+      ],
+      "question": "What would change if you used just the first 200 resamples to estimate the interval? Compare both intervals with the t result.",
+      "probe": "print(boot.shape)\nprint(np.round(np.quantile(boot[:200], [.025, .975]), 2).tolist())\nprint(np.round(percentile_interval, 2).tolist())\nprint(round(float(test_statistic), 3), round(float(one_sided_p), 4))",
+      "why": "`(2000,)` describes an array with one dimension. `[:200]` selects entries 0 through 199. With 2,000 resamples the interval is about 10.36% to 12.74%. More resamples reduce simulation noise. The original t statistic is 2.388 and its one-sided p-value is about 0.0118 in either case.",
+      "trap": "Doubling the number of simulated audits does not double the information. The data still come from 30 stores. Avoid choosing a one-sided test after seeing the direction of the result."
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Keep a label on every percentage",
+          "Use the nested brackets to select two named columns. The audit covers 30 stores. `.query('week==16')` selects system records in the same week for all 150 stores. The double equals tests a condition."
+        ],
+        [
+          4,
+          "Put two readings for the same store together",
+          "`.merge(..., on='store_id')` keeps IDs appearing on both sides by default. The two suffixes distinguish columns that previously had the same name. `validate='one_to_one'` requires unique IDs in both inputs. It cannot detect an audited store missing from the system table, so count the resulting rows too."
+        ],
+        [
+          5,
+          "Give the gap a direction",
+          "For each merged row subtract the system rate from the audit rate. A negative value means the audit found fewer stockout product-days per hundred than the system reported. Pairing removes differences in which stores the two sources covered."
+        ],
+        [
+          6,
+          "Check one mean of differences",
+          "The mean treats each audited store equally. `['depth']['paired']['mean']` follows three keys to retrieve the reference value for this particular comparison."
+        ]
+      ],
+      "question": "How many pairs survived? What would a negative difference mean in the first row?",
+      "probe": "print(len(audit_rows), len(system_rows), len(paired))\nprint(paired.store_id.iloc[0], round(float(differences.iloc[0]), 2))",
+      "why": "All 30 audited IDs found a system row. `.iloc[0]` reads the first position. For S030, the audit recorded 15.00% and the system about 17.14%. Audit minus system is −2.14 percentage points.",
+      "trap": "Subtracting two unjoined columns can pair the wrong stores even when both columns happen to have the same length. Keep the ID until the match is confirmed.",
+      "expected": "30 150 30\nS030 -2.14"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Treat the gaps as the sample",
+          "The sample now consists of 30 signed differences, one per store. `.std(ddof=1)` measures their spread. Divide by the square root of the number of pairs. This retains the connection between each store’s two measurements."
+        ],
+        [
+          3,
+          "Test for a systematic shift",
+          "The null value for the mean gap is zero. Dividing the observed mean gap by its standard error gives a signed t statistic. A small magnitude means the mean is near zero relative to uncertainty."
+        ],
+        [
+          4,
+          "Count both tails",
+          "`abs` ignores the sign. `t.sf` finds the upper tail beyond that magnitude. Symmetry of the t curve gives an equally large tail on the left, so multiply by two. Either direction of disagreement matters here."
+        ],
+        [
+          5,
+          "Check which test was run",
+          "The key `'paired'` retrieves the comparison of the two measurements on each store. Its p-value answers a different question from the earlier one-sided test against 10%."
+        ]
+      ],
+      "question": "Does the typical size of a discrepancy resemble the signed mean? Compare the two ways of averaging.",
+      "probe": "print(round(float(differences.mean()), 2), round(float(differences.abs().mean()), 2))\nprint(round(float(paired_p), 3))",
+      "why": "The mean signed gap is 0.26 points, but the mean absolute gap is 2.69. `.abs()` makes each gap positive or zero before taking its mean. The p-value of about 0.664 gives little evidence of an average shift. Some individual readings still disagree substantially.",
+      "trap": "`abs(differences.mean())` first allows the signs to cancel. It answers a different question from `differences.abs().mean()`.",
+      "expected": "0.26 2.69\n0.664"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Bring in location",
+          "Make a two-column table of IDs and the city indicator `urban`. Merge by ID with the audit records. `validate='one_to_one'` rejects repeated IDs. Check that the group sizes below still add to 30."
+        ],
+        [
+          5,
+          "Split the stores",
+          "In `.loc[condition, 'stockout_rate']`, the condition picks the rows and the quoted name selects the measurement. The value 1 denotes urban stores, 0 denotes nonurban stores. These are different stores, even if both groups have the same size."
+        ],
+        [
+          6,
+          "Measure the uncertainty contributed by each group",
+          "The comma on the left assigns two results to `v1` and `v0`. Each is the sample variance of rates divided by its group size. This estimates the variance of that group’s mean. The two groups can have different spreads."
+        ],
+        [
+          7,
+          "Add variances before taking a square root",
+          "For independent group means, variances add even when you subtract the means. `np.sqrt` returns the standard error of the difference in percentage points. Adding standard errors directly would give the wrong scale."
+        ],
+        [
+          8,
+          "Allow the reference curve to reflect both samples",
+          "`**2` means square. Welch’s formula divides the square of the combined variance by a sum that uses each group’s squared contribution and its own degrees of freedom. The result can be fractional. Python can pass that number directly to the t distribution."
+        ],
+        [
+          10,
+          "Test for a difference in either direction",
+          "Subtract the nonurban mean from the urban mean and divide by the combined standard error. The two-sided p-value counts t values at least this far from zero, using the degrees of freedom from the preceding line."
+        ],
+        [
+          13,
+          "Match three quantities in order",
+          "`expected` retrieves the independent-groups results. `np.allclose` compares two lists element by element, in the order standard error, degrees of freedom and p-value. The final line closes the call."
+        ]
+      ],
+      "question": "Are all audited stores included? Does the estimated location gap clearly stand out from the sampling uncertainty?",
+      "probe": "print(len(u), len(r))\nprint(round(float(u.mean() - r.mean()), 2), round(float(welch_se), 2))\nprint(round(float(welch_df), 2), round(float(welch_p), 3))",
+      "why": "Fifteen urban and 15 nonurban stores account for all 30. The urban mean is higher by 1.76 points, with a standard error of 1.23 points. With about 26.94 degrees of freedom, the p-value is 0.165. This audit leaves substantial uncertainty about the direction of the underlying gap.",
+      "trap": "Equal group sizes do not create pairs. You need a reason for connecting one particular urban store to one particular nonurban store before using paired differences.",
+      "expected": "15 15\n1.76 1.23\n26.94 0.165"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Turn a rate into an indicator",
+          "`n` counts audited stores. `audit>10` produces one True or False for each store. NumPy treats True as 1 and False as 0 when calculating the mean. This gives the fraction of stores over 10%. A store exactly at 10% is outside the count."
+        ],
+        [
+          4,
+          "Look up a normal multiplier",
+          "The Wilson interval uses the standard normal curve. `norm.ppf(.975)` is about 1.96. The interval uses two tails of 2.5% each, just as the earlier two-sided mean interval did."
+        ],
+        [
+          5,
+          "Calculate the Wilson centre",
+          "`phat` is the observed fraction. `z*z` means z squared. Adding the correction in the numerator and dividing by `1+z*z/n` nudges the centre towards one half. The adjustment matters most for small samples."
+        ],
+        [
+          6,
+          "Calculate the distance to each endpoint",
+          "`phat*(1-phat)/n` is the familiar estimated variance of a sample fraction. The extra term inside the square root and the denominator outside it are the Wilson adjustment. The formula comes from finding which possible population fractions are consistent with the observed count under a score test."
+        ],
+        [
+          9,
+          "Keep the scale consistent",
+          "`centre-half` and `centre+half` give the endpoints as fractions between 0 and 1. `np.allclose` checks both against the reference. Convert to percentages only after that comparison."
+        ]
+      ],
+      "question": "How many stores exceeded the target? Give both the sample percentage and the interval in percent.",
+      "probe": "print(int((audit > 10).sum()), n)\nprint(round(100 * float(phat), 1))\nprint(np.round(100 * np.array([centre - half, centre + half]), 1).tolist())",
+      "why": "19 of the 30 stores exceed 10%, or 63.3%. The approximate 95% Wilson interval for the share of stores over target is 45.5% to 78.1%. The initial 11.5% was a mean stockout rate. In this question each store contributes one yes or no.",
+      "trap": "Multiplication by 100 scales every element of a NumPy array. A plain Python list multiplied by 100 would repeat that list 100 times.",
+      "expected": "19 30\n63.3\n[45.5, 78.1]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Count the differences in each interval",
+          "`np.arange(-5, 12, 2)` starts at −5, adds two each time and stops before 12. That gives nine edges for eight bars. `np.histogram` returns two arrays in order. Python puts the counts in `gap_counts` and the boundaries in `edges`. A boundary value goes in the bar starting there. The last bar also includes its upper edge of 11."
+        ],
+        [
+          3,
+          "Check the boundaries and total",
+          "At S095 the audit recorded 17 stockouts and the system 10, each out of 140. The difference is 100 × (17 − 10) ÷ 140 = 5 points. Subtracting the two stored percentages can give 4.999999999999999, just below the boundary. `.round(10)` removes this tiny error for the plot and leaves `differences` unchanged. Real gaps here are spaced 100 ÷ 140 points apart. The last line checks that the eight counts add to all 30 pairs."
+        ]
+      ],
+      "question": "Recreate the bars. How many differences are negative? Which store is in the final bar and how many pairs would remain visible if the plot stopped at 9?",
+      "probe": "print(gap_counts.tolist(), int((differences < 0).sum()))\nprint(paired.loc[differences.idxmax(), 'store_id'], round(float(differences.max()), 2))\nprint(int(np.histogram(differences.round(10), bins=np.arange(-5, 10, 2))[0].sum()))",
+      "why": "`.tolist()` shows the eight counts in order. The comparison `< 0` makes a True or False for each store. Adding counts the 16 negative gaps. `.idxmax()` finds the row label of the largest gap. `.loc` reads the store ID at that label. The audit at S079 exceeds the system by 9.29 points. Ending at 9 would display only 29 pairs.",
+      "trap": "`[0]` selects the counts from the two results of `np.histogram`. Checking their sum catches a missing tail, but a value in the wrong bar leaves the sum unchanged. Check exact boundaries as well as the total.",
+      "expected": "[3, 10, 5, 7, 2, 2, 0, 1] 16\nS079 9.29\n29"
+    }
+  ]
+}

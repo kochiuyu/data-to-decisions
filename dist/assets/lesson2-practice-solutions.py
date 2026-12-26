@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -478,15 +480,23 @@ def expanded_results(w,core):
 counts = np.array([[54,6],[28,12]])  # rows: short/long delivery; columns: available/stockout
 assert counts.sum()==100
 group_share = counts.sum(axis=1)/counts.sum()
+# Learning the delivery group restricts the draw to one row.
 conditional = counts[:,1]/counts.sum(axis=1)
+joint = counts[1,1]/counts.sum()
+# Reverse the question. Among stockout days, how many had long waits?
+long_given_stockout = counts[1,1]/counts[:,1].sum()
 overall = counts[:,1].sum()/counts.sum()
 weighted = group_share@conditional
 # Y is 1 for stockout and 0 for available: E[Y] is the probability of stockout.
 assert np.isclose(overall,weighted) and np.allclose(conditional,[.1,.3])
 # A changed population mix changes the overall risk even if both conditional risks stay fixed.
 new_mix = np.array([.25,.75])
+new_probability = float(new_mix @ conditional)
+change_points = 100 * (new_probability - overall)
+# Round only for display. Binary arithmetic can leave a tiny tail.
 answer = dict(overall=overall,short=conditional[0],long=conditional[1],
-              weighted=weighted,new_mean=float(new_mix@conditional),
-              joint_long_stockout=counts[1,1]/counts.sum())
+              weighted=weighted,new_mean=round(new_probability, 10),
+              joint_long_stockout=joint,long_given_stockout=long_given_stockout,
+              change_in_percentage_points=round(float(change_points), 10))
 
 print(json.dumps(answer, indent=2, allow_nan=False))

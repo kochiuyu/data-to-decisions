@@ -1,7 +1,4 @@
 #quick .pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:650}
-#quick .track{height:10px;background:#d9e3dc;position:relative;border-radius:5px;margin:5px 0 12px}
-#quick .track i{display:block;position:absolute;height:100%;background:#196751;border-radius:5px}
-#quick .line{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:.94em;gap:4px}
 #quick .result{margin:12px 0 0}
 #quick .pair{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 #quick #pick button{background:white;color:var(--green);font:inherit;font-weight:650;border:1px solid #92b3a6;padding:8px 14px;border-radius:7px;cursor:pointer;min-height:44px}
@@ -9,10 +6,23 @@
 #quick #pick button:focus-visible{outline:3px solid #be6e24;outline-offset:3px}
 #quick aside.experiment{position:static;line-height:1.45;font-weight:400;border-radius:0 9px 9px 0}
 
-#quick .sketch{display:block;width:100%;max-width:24rem;margin:0 auto 12px;font:600 13px system-ui}
-#quick .sequence{display:flex;gap:5px;margin-bottom:12px;font-size:.92em}
-#quick .sequence span,#quick .paths div{background:#e3efe8;color:#153f34;padding:6px;border-radius:5px;text-align:center;flex:1}
-#quick .paths div{margin:5px 0}
-#quick .paths .chosen{outline:2px solid #196751}
+#quick .sketch{display:block;width:100%;max-width:24rem;margin:6px auto 4px;font-family:Arial, sans-serif}
 #quick #result details{margin:10px 0 0}
 #quick #result summary{cursor:pointer}
+
+#quick .sketch text{font-family:Arial,sans-serif;letter-spacing:0}
+#quick .sketch-key{font-size:.94em;line-height:1.45;color:#334c45;margin:.4rem auto .95rem;max-width:54ch;text-align:center}
+#quick .result{border-top:1px solid #c2d2c7;padding-top:.7rem}
+#quick #result:has(.sketch){margin-top:.45rem}
+#quick #result .prediction-picture{border-top:1px solid #c4d4c3;padding-top:.22rem}
+#quick #result .prediction-picture p{margin-bottom:.25rem}
+#quick #result details summary{padding:.6rem 0}
+@media (max-width:480px){
+ #quick aside.experiment{padding:10px 12px}
+ #quick #result .sketch{width:100%}
+ #quick .sketch-key{font-size:.95rem}
+ #quick .sketch text:is([font-size="14"],[font-size="15"]){font-size:16px}
+}
+@media (max-width:379px){
+ #quick aside.experiment{margin-inline:-10px;padding-inline:10px}
+}

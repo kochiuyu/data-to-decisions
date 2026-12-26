@@ -5,13 +5,18 @@
   const bookmarkKey='data-to-decisions.place.v1';
   const resume=document.querySelector('[data-start-course]');
   if(resume){
+    const startHref=resume.getAttribute('href');
+    const startLabel=resume.textContent;
     function restoreLink(){
+      resume.setAttribute('href',startHref);
+      resume.textContent=startLabel;
       try{
         const place=JSON.parse(localStorage.getItem(bookmarkKey));
-        if(!place || !Number.isInteger(place.lesson) || place.lesson<1 || place.lesson>10 ||
+        if(!place || typeof place.section!=='string' || !Number.isInteger(place.lesson) || place.lesson<1 || place.lesson>10 ||
            !/^[a-z][a-z0-9-]{0,65}$/.test(place.section))return;
         resume.setAttribute('href','lesson-'+place.lesson+'.html#'+place.section);
-        resume.textContent='Resume Lesson '+place.lesson+' →';
+        const reading=place.section==='quick'||place.section.startsWith('quick-')?'short':'full';
+        resume.textContent='Resume Lesson '+place.lesson+' ('+reading+') →';
       }catch{/* Private browsing can disable storage. Start Lesson 1 still works. */}
     }
     restoreLink();
@@ -22,6 +27,21 @@
   if (!start) return;
   const pathway=document.querySelector('.study-path');
   const quick=document.getElementById('quick');
+  // Opening a guide link revisits a specific cell without creating a slide.
+  if(document.getElementById('python')){
+    const showStep=()=>{
+      const step=document.getElementById(location.hash.slice(1));
+      if(!step?.matches('details.py-step,details.py-hand,details.py-split,details.py-try,#python-shared,#extension-python'))return;
+      if(step.matches('.py-hand,.py-split'))step.closest('.py-step').open=true;
+      step.open=true;
+      requestAnimationFrame(()=>step.scrollIntoView({block:'start'}));
+    };
+    window.addEventListener('hashchange',showStep);
+    document.querySelectorAll('.py-guide a[href^="#python-"]').forEach(a=>{
+      a.addEventListener('click',()=>{if(a.hash===location.hash)showStep()});
+    });
+    showStep();
+  }
   function readingMode(id){
     if(!quick)return;
     const target=document.getElementById(id);
@@ -33,6 +53,8 @@
   }
   if(quick){
     const box=document.getElementById('class-mode');
+    const feedback=quick.querySelector('#result');
+    const invitation=feedback?.innerHTML;
     box.parentElement.hidden=false;
     function prepare(){
       quick.querySelectorAll('details').forEach(d=>d.open=d.id==='quick-example'&&!box.checked);
@@ -40,6 +62,11 @@
     try{box.checked=sessionStorage.getItem('course.classroom')==='yes';}catch{}
     prepare();
     box.addEventListener('change',()=>{
+      // A projected lesson should start with a prediction, even after rehearsal.
+      if(box.checked && feedback){
+        feedback.innerHTML=invitation;
+        quick.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed','false'));
+      }
       prepare();
       try{sessionStorage.setItem('course.classroom',box.checked?'yes':'no');}catch{}
     });
@@ -51,6 +78,8 @@
   function revealSection(id){
     readingMode(id);
     const target=document.getElementById(id);
+    if(target?.matches('details.recall'))target.open=true;
+    if(target?.matches('.py-context'))target.querySelector('details').open=true;
     const parent=target?.closest('details.lesson-depth');
     if(parent && parent!==target && !parent.open)parent.open=true;
     return target;
@@ -112,7 +141,9 @@
         const rect=target.getBoundingClientRect();
         if(scrollY<2 || (rect.top<innerHeight*.72 && rect.bottom>edge))section=target.id;
       }
-      if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)section='finish';
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-4 && scrollY>0){
+        section=quick && !quick.hidden?'quick-next':'finish';
+      }
       try{localStorage.setItem(bookmarkKey,JSON.stringify({lesson:Number(lesson.dataset.number),section}));}
       catch{/* A bookmark is optional. */}
     }
@@ -201,6 +232,8 @@
   const appendix=dialog.dataset.route==='appendix';
   const clean = node => {
     const copy = node.cloneNode(true);
+    copy.querySelectorAll('.figure-tools,.art-pan-hint,.copy-python').forEach(x=>x.remove());
+    copy.querySelectorAll('.art-canvas').forEach(x=>x.replaceWith(x.querySelector('svg')));
     copy.removeAttribute('id');
     copy.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
     const disclosures=[...(copy.matches('details')?[copy]:[]),...copy.querySelectorAll('details')];
@@ -224,6 +257,24 @@
       return output.length ? output : [clean(node)];
     }
     if (node.matches('pre')) {
+      const steps = [...node.querySelectorAll('code > [data-lab-step]')];
+      if (steps.length) return steps.map(step=>{
+        const pre=document.createElement('pre');
+        const code=document.createElement('code');
+        code.textContent=step.textContent.trimEnd();
+        pre.append(code);
+        pre.dataset.labNote=step.dataset.labNote;
+        if(step.hasAttribute('data-complete-cell')){
+          const number=step.dataset.labStep;
+          const probe=document.querySelector('#python-'+number+' .py-probe')?.cloneNode(true);
+          if(probe){
+            probe.querySelectorAll('h4,.copy-python').forEach(node=>node.remove());
+            pre.dataset.labNote+='<details class="note-guide lab-check"><summary>Run a check with the class</summary>'+
+              probe.innerHTML+'<p><a data-lab-detail href="#python-'+number+'">Leave slides and read step '+number+'</a></p></details>';
+          }
+        }
+        return pre;
+      });
       const lines = node.textContent.trimEnd().split('\n'); const result=[];
       for(let i=0;i<lines.length;i+=10) {const p=document.createElement('pre');const code=document.createElement('code');code.textContent=lines.slice(i,i+10).join('\n');p.append(code);result.push(p);}
       return result;
@@ -245,14 +296,26 @@
   function addBlocks(nodes,heading,source,explanation='') {
     for(let i=0;i<nodes.length;i++){
       const node=nodes[i];
-      if(node.matches('h2,h3,template,.memo,.downloads,.text-link,nav,p:not(.calculation)')||linkOnly(node))continue;
-      if(node.matches('.teaching-block')){addBlocks([...node.querySelector('.teaching-visual').children],node.dataset.presentationTitle,source,node.querySelector('.teaching-explanation')?.innerHTML || explanation);continue;}
+      if(node.matches('h2,h3,template,.memo,.downloads,.text-link,.recall,nav,p:not(.calculation)')||linkOnly(node))continue;
+      if(node.matches('.teaching-block')){
+        let notes=node.querySelector('.teaching-explanation')?.innerHTML || explanation;
+        const check=node.querySelector('.py-context .py-probe');
+        if(check){
+          const before=node.querySelector('.py-before');
+          notes=(before?.outerHTML || '')+notes+'<details class="note-guide reading-check"><summary>Check the code with the class</summary>'+check.innerHTML+'</details>';
+        }
+        addBlocks([...node.querySelector('.teaching-visual').children],node.dataset.presentationTitle,source,notes);
+        continue;
+      }
       if(node.matches('.check')){addContainer(node,node.querySelector('h3')?.textContent||heading,source);continue;}
       if(node.matches('ul,ol')&&nodes[i+1]?.matches('details')){
         const detail=nodes[++i];frames.push({title:heading,source,nodes:[clean(node),clean(detail)],notes:explanation+answerNotes(detail)});continue;
       }
       for(const part of chunks(node)){
-        frames.push({title:heading,source,nodes:[part],notes:explanation+(node.matches('details')?answerNotes(node):'')});
+        const lesson=node.querySelector('.art-lesson');
+        const cue=node.nextElementSibling?.matches('template.figure-notes')?node.nextElementSibling.innerHTML:'';
+        const artNote=lesson?cue+'<details class="note-guide"><summary>Walk through the figure</summary>'+lesson.outerHTML+'</details>':cue;
+        frames.push({title:heading,source,nodes:[part],notes:part.dataset.labNote || (artNote+explanation+(node.matches('details')?answerNotes(node):''))});
       }
     }
   }
@@ -276,12 +339,38 @@
       frames[first-1].nextQuestion=container.querySelector('h2').textContent;
     }
     build();
+    // The appendix keeps its solution outside the slide so readers can reveal it separately.
+    if(container.id==='extension' && frames[first]){
+      const solution=document.querySelector('details[data-extension-answer]');
+      if(solution)frames[first].notes='<h4>Worked decision</h4>'+answerNotes(solution)+'<h4>Full exercise</h4>'+frames[first].notes;
+    }
+    // Keep the exercise data on screen with the first two questions.
+    // The same worked answers used in self-study belong in presenter notes.
+    if(container.id==='independent-practice'){
+      const inputs=container.querySelector('.exercise-input');
+      if(inputs && frames[first])frames[first].nodes.unshift(clean(inputs));
+      const answers=document.querySelectorAll('[data-exercise-answer] .solution-copy > ol > li');
+      if(answers.length===3 && frames.length-first===2){
+        frames[first].notes=answers[0].innerHTML+answers[1].innerHTML;
+        frames[first+1].notes=answers[2].innerHTML;
+      }
+    }
     const titles=JSON.parse(container.dataset.slideTitles);
     if(titles.length!==frames.length-first)throw new Error('Slide title count differs from content: '+container.id);
+    // Keep a just-in-time reminder alongside the first slide that can use it.
+    const recall=container===brief?document.getElementById('refresher'):container.querySelector(':scope > .recall-near');
+    if(recall && frames[first]){
+      const note=recall.cloneNode(true);
+      note.className='note-guide note-recall';
+      note.removeAttribute('id');
+      note.open=false;
+      note.querySelectorAll('details').forEach(child=>child.open=false);
+      frames[first].notes+=note.outerHTML;
+    }
     titles.forEach((text,i)=>{frames[first+i].title=text;frames[first+i].phase=container.dataset.teachingPhase||'Technical continuation';});
   }
-  titleFrames(hero,()=>frames.push({title:h1.textContent,source:'main',nodes:[...intro.content.children].map(clean),notes:prose(hero)}));
   const brief=document.querySelector('.brief');
+  titleFrames(hero,()=>frames.push({title:h1.textContent,source:'main',nodes:[...intro.content.children].map(clean),notes:prose(hero)+(hero.querySelector(".opening-note")?.innerHTML || "")}));
   if(brief)titleFrames(brief,()=>addContainer(brief,'The decision brief','decision-brief'));
   document.querySelectorAll('[data-present-source]').forEach(section=>titleFrames(section,()=>addContainer(section,section.querySelector('h2').textContent,section.id)));
   frames.forEach((frame,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1}. ${frame.title}`;chooser.append(option);});
@@ -352,6 +441,13 @@
   chooser.addEventListener('change',()=>render(Number(chooser.value)));
   dialog.querySelector('[data-slide-close]').addEventListener('click',close);
   dialog.querySelector('[data-slide-read]').addEventListener('click',close);
+  notes.addEventListener('click',event=>{
+    const jump=event.target.closest('[data-lab-detail]');
+    if(!jump || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    const step=document.getElementById(jump.hash.slice(1));
+    if(step){step.open=true;close(step.id);}
+  });
   notesButton.addEventListener('click',()=>{showNotes=!showNotes;notes.hidden=!showNotes;notesButton.setAttribute('aria-pressed',String(showNotes));fit();});
   dialog.querySelector('[data-slide-fullscreen]').addEventListener('click',async()=>{
     try{
@@ -379,3 +475,129 @@
   const params=new URLSearchParams(location.search);
   if(params.get('present')==='1'){index=Math.max(0,Math.min(frames.length-1,(parseInt(params.get('slide'),10)||1)-1));open();}
 })();
+
+// Optional reading tools. All examples and their checks work without this script.
+(() => {
+  const errors=document.getElementById('python-errors');
+  if(errors){
+    const reveal=()=>{
+      const help=document.getElementById(location.hash.slice(1));
+      if(help===errors || help?.matches('details.warm-task,#python-symbols,details.syntax-example')){
+        if(help.matches('.syntax-example'))help.parentElement.open=true;
+        help.open=true;
+        requestAnimationFrame(()=>help.scrollIntoView({block:'start'}));
+      }
+    };
+    window.addEventListener('hashchange',reveal);
+    reveal();
+  }
+  document.querySelectorAll('main figure.lesson-art, main figure.course-plot').forEach(figure=>{
+    const canvas=figure.querySelector('.art-canvas');
+    const tools=figure.querySelector('.figure-tools');
+    if(!canvas || !tools || tools.querySelector('.art-size'))return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='art-size';
+    button.textContent='Enlarge';
+    button.setAttribute('aria-pressed','false');
+    const hint=document.createElement('span');
+    hint.className='art-pan-hint';
+    hint.textContent='Scroll sideways to follow the diagram.';
+    hint.hidden=true;
+    canvas.after(hint);
+    tools.prepend(button);
+    button.addEventListener('click',()=>{
+      const large=canvas.classList.toggle('large');
+      button.textContent=large?'Fit width':'Enlarge';
+      button.setAttribute('aria-pressed',String(large));
+      if(large){
+        hint.hidden=false;
+        canvas.setAttribute('tabindex','0');
+        canvas.setAttribute('role','region');
+        canvas.setAttribute('aria-label','Enlarged figure. Use left and right arrow keys to move across it.');
+        canvas.focus({preventScroll:true});
+      }else{
+        canvas.removeAttribute('tabindex');
+        canvas.removeAttribute('role');
+        canvas.removeAttribute('aria-label');
+        hint.hidden=true;
+        canvas.scrollLeft=0;
+      }
+      requestAnimationFrame(()=>{
+        const top=canvas.getBoundingClientRect().top;
+        if(top<100 || top>window.innerHeight*.5)canvas.scrollIntoView({block:'center'});
+      });
+    });
+  });
+  // A single operation at a time, with all intermediate results available
+  // without scripting and on paper. Only the complete cell is a copy target.
+  document.querySelectorAll('details.py-split').forEach(trace=>{
+    const controls=trace.querySelector('.py-moves');
+    if(!controls||controls.dataset.ready)return;
+    const items=Array.from(trace.querySelectorAll('.py-piece'));
+    const previous=controls.querySelector('.py-prev');
+    const next=controls.querySelector('.py-next');
+    const all=controls.querySelector('.py-all');
+    const count=controls.querySelector('.py-count');
+    let current=0, expanded=false;
+    function draw(){
+      const end=items.length-1;
+      const from=document.activeElement;
+      for(const [i,item] of items.entries()){
+        item.classList.toggle('py-away',!expanded&&i!==current);
+      }
+      previous.hidden=next.hidden=expanded;
+      previous.disabled=current===0;
+      next.disabled=current===end;
+      all.textContent=expanded?'One at a time':'Show all';
+      all.setAttribute('aria-pressed',String(expanded));
+      count.textContent=expanded?'All '+items.length+' parts':'Part '+(current+1)+' of '+items.length;
+      if(!expanded&&from===next&&next.disabled)previous.focus({preventScroll:true});
+      if(!expanded&&from===previous&&previous.disabled)next.focus({preventScroll:true});
+      if(controls.dataset.ready){
+        const y=controls.getBoundingClientRect().top;
+        if(y>Math.max(195,innerHeight*.4)||y<60)controls.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    }
+    previous.addEventListener('click',()=>{if(current>0){current--;draw()}});
+    next.addEventListener('click',()=>{if(current+1<items.length){current++;draw()}});
+    all.addEventListener('click',()=>{expanded=!expanded;draw()});
+    draw();
+    controls.dataset.ready='yes';
+    controls.hidden=false;
+  });
+  // Give a learner only complete, runnable blocks. Fragments and outputs have no copy button.
+  const runnable='.py-whole>pre,.py-probe>pre,.py-case>pre,.py-primer>pre,.py-help>pre';
+  document.querySelectorAll(runnable).forEach(pre=>{
+    const code=pre.querySelector('code');
+    if(!code||pre.nextElementSibling?.matches('.copy-python'))return;
+    const row=document.createElement('div');
+    row.className='copy-python';
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent='Copy code';
+    const reply=document.createElement('span');
+    reply.setAttribute('role','status');
+    let timer;
+    row.append(button,reply);
+    pre.after(row);
+    button.addEventListener('click',async()=>{
+      clearTimeout(timer);
+      try{
+        await navigator.clipboard.writeText(code.textContent);
+        reply.textContent='Copied';
+      }catch{
+        const selection=window.getSelection();
+        if(selection){
+          selection.removeAllRanges();
+          const range=new Range();
+          range.selectNodeContents(code);
+          selection.addRange(range);
+          reply.textContent='Selected. Use Copy on your device.';
+        }else reply.textContent='Select the code above to copy it.';
+      }
+      timer=setTimeout(()=>{reply.textContent='';},4500);
+    });
+  });
+})();
+

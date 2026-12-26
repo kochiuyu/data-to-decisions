@@ -76,7 +76,7 @@ def visual_frames(container, heading):
     while i < len(children):
         node = children[i]
         i += 1
-        if node is detail or node.tag in {'h2','h3','template','nav'} or any(node.has(c) for c in ['memo','downloads','text-link']):
+        if node is detail or node.tag in {'h2','h3','template','nav'} or any(node.has(c) for c in ['memo','downloads','text-link','recall']):
             continue
         if node.tag == 'p' and not node.has('calculation'):
             continue

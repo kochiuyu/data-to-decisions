@@ -1,0 +1,303 @@
+[
+  {
+    "n": 1,
+    "step": 2,
+    "question": "Which of the two changes removes rows?",
+    "code": "extra = raw.duplicated().sum()\nrepairs = flag.sum()\nprint(len(raw), int(extra), len(raw) - int(extra))\nprint(int(repairs), len(clean))",
+    "expected": "1212 12 1200\n12 1200",
+    "lines": [
+      [
+        1,
+        "Count rows beyond the first copy",
+        "For each row, `raw.duplicated()` asks whether an identical row has already appeared. It marks the first occurrence False. The sum counts only the extra occurrences because each True contributes one."
+      ],
+      [
+        2,
+        "Keep the repair count separate",
+        "`flag` came from testing missing or negative stockout counts after removing duplicates. It still records which reports needed a repair, even though the values have now been replaced."
+      ],
+      [
+        4,
+        "Read across, then down",
+        "The first line of output gives all rows, extras and the difference. `int` displays a count as a whole number. The next line pairs the number of repaired reports with the length of the final table."
+      ]
+    ],
+    "read": "Taking out the copies costs 12 rows. Correcting 12 counts costs zero rows. Deleting both sets would leave 1,188 reports and incomplete coverage."
+  },
+  {
+    "n": 2,
+    "step": 1,
+    "question": "How can you count both kinds of dot?",
+    "code": "late = stores.loc[stores.lead_days >= 4, \"baseline_rate\"]\nover = late > 10\nprint(len(late), int(over.sum()), int((~over).sum()))\nprint(round(float(100 * over.mean()), 1))",
+    "expected": "79 78 1\n98.7",
+    "lines": [
+      [
+        1,
+        "Choose a denominator",
+        "Before the comma, `stores.lead_days >= 4` tests every store. After the comma, the quoted column name tells `.loc` which values to return. `late` holds one baseline rate per long-wait store."
+      ],
+      [
+        2,
+        "Give each mark a yes or no",
+        "`late > 10` tests a strict limit. A rate of exactly 10% returns False. The result is a column of truth values, in the original store order."
+      ],
+      [
+        3,
+        "Count the marks",
+        "`len` counts all selected stores. `.sum()` counts True values. `~` reverses a Boolean test, so `(~over).sum()` counts the stores at or below the limit."
+      ],
+      [
+        4,
+        "Convert the mean to a percentage",
+        "An average of zeros and ones equals the share of ones. Multiplying by 100 and rounding once gives the percentage displayed for the long-wait group."
+      ]
+    ],
+    "read": "The check is 78 + 1 = 79. The 98.7% describes long-wait stores. Using all 150 as the denominator would instead give the share of all stores that both wait at least four days and exceed 10%."
+  },
+  {
+    "n": 3,
+    "step": 7,
+    "question": "Where do the five stores in the bar across zero belong?",
+    "code": "gaps = differences.round(10)\nmiddle = gaps[(gaps >= -1) & (gaps < 1)]\nprint(len(middle), int((middle < 0).sum()), int((middle == 0).sum()))\nprint(gap_counts[:2].sum() + (middle < 0).sum())",
+    "expected": "5 3 2\n16",
+    "lines": [
+      [
+        1,
+        "Match the histogram edges",
+        "Use the same ten decimal places as the original histogram so that binary arithmetic cannot nudge a value just across an integer boundary. The audit records are much coarser than this."
+      ],
+      [
+        2,
+        "Take the bar that straddles zero",
+        "The two tests inside brackets are applied separately to each difference. `&` keeps a value only when both are true. The bar includes −1 and excludes +1. Parentheses ensure the comparisons happen first."
+      ],
+      [
+        3,
+        "Split the bar by sign",
+        "Print its size, then count negative values and exact zeros separately. Two equal readings contribute to the bar but have no sign."
+      ],
+      [
+        4,
+        "Reconstruct the negative count",
+        "`[:2]` selects positions 0 and 1. The first two bars contain only negative gaps. Add the negatives from the middle bar once."
+      ]
+    ],
+    "read": "The two bars entirely to the left contain 3 + 10 stores. Three more are negative in the middle bar. That makes 16. Adding the entire bar would count two ties as negative differences."
+  },
+  {
+    "n": 4,
+    "step": 2,
+    "question": "Why is the curve higher at a slope of 2?",
+    "code": "trial = 2\nconstant = y.mean() - trial * x.mean()\nmiss = y - (constant + trial * x)\nprint(round(float(np.sum(miss ** 2)), 2), round(float(sse), 2))",
+    "expected": "412.37 386.39",
+    "lines": [
+      [
+        1,
+        "Name the trial slope",
+        "A value of 2 means a fitted rise of two percentage points per additional day of delivery time."
+      ],
+      [
+        2,
+        "Reposition the line fairly",
+        "For this candidate slope, find the intercept that passes through the two sample averages. Changing the slope while leaving the old intercept in place would test a different line."
+      ],
+      [
+        3,
+        "Make one vertical miss per store",
+        "`x` holds 150 delivery times. Multiplication and addition work on all of them. Subtracting those fitted values from `y` gives 150 residuals. A positive residual means the store rate lies above this line."
+      ],
+      [
+        4,
+        "Add the squares",
+        "`** 2` squares each miss before `np.sum` adds them. Squaring prevents misses of opposite signs from cancelling. The second number, `sse`, is the total for the fitted line in step 2."
+      ]
+    ],
+    "read": "At slope 2 the sum is 412.37 squared percentage points. The fitted slope near 1.62 reduces it to 386.39. These are errors on the stores used to fit the line. A claim about future performance needs a separate test."
+  },
+  {
+    "n": 5,
+    "step": 2,
+    "question": "Which entries of the covariance matrix determine the uncertainty of the city slope?",
+    "code": "pair = V[1, 1] + V[5, 5]\nshared = 2 * V[1, 5]\nprint(np.round([pair, shared, pair + shared], 5).tolist())\nprint(round(float(np.sqrt(pair + shared)), 3))",
+    "expected": "[0.04064, -0.02965, 0.01099]\n0.105",
+    "lines": [
+      [
+        1,
+        "Read the diagonal",
+        "Python starts at position zero. In the design matrix, the intercept is first, delivery time is second and delivery time × urban is sixth. `V[1, 1]` and `V[5, 5]` estimate the variances of the two slope terms."
+      ],
+      [
+        2,
+        "Read the off-diagonal entry",
+        "`V[1, 5]` estimates the covariance of the fitted terms. The sum uses both `V[1, 5]` and `V[5, 1]`. Symmetry makes these equal, so one entry gets multiplied by two."
+      ],
+      [
+        3,
+        "Follow the running total",
+        "Show the variance sum, the covariance contribution and their total. `.tolist()` prints an ordinary list. `np.round` formats these three results together without changing `pair` or `shared`."
+      ],
+      [
+        4,
+        "Return to slope units",
+        "Take the square root of the unrounded variance. This converts squared slope units to percentage points per day."
+      ]
+    ],
+    "read": "The negative covariance lowers the variance of the sum. Omitting it would give a standard error near √0.04064 ≈ 0.202 instead of 0.105. The estimated city slope itself stays at about 1.76 points per additional day."
+  },
+  {
+    "n": 6,
+    "step": 1,
+    "question": "How can we tell which forecast wins from the sign of a difference?",
+    "code": "by_name = {item[\"model\"]: item for item in result[\"scores\"]}\nline = by_name[\"Linear regression\"]\ncurve = by_name[\"Quadratic\"]\nfor measure in [\"training_rmse\", \"rmse\"]:\n    print(measure, round(curve[measure] - line[measure], 3))",
+    "expected": "training_rmse -0.035\nrmse 0.02",
+    "lines": [
+      [
+        1,
+        "Look up each model by name",
+        "Read the braces as a dictionary. For each record in the list of scores, use its model name as the key and keep the entire record as the value. This works because each name occurs once."
+      ],
+      [
+        3,
+        "Choose the same two candidates twice",
+        "The quoted names retrieve two records. `line` and `curve` now hold the scores for the linear and quadratic fits. We will compare the same methods on training and validation data."
+      ],
+      [
+        4,
+        "Take the two measurements in order",
+        "`for` assigns the first string to `measure`, runs the indented line, then repeats with the second string. `rmse` here is the pooled validation score. The final test period is separate."
+      ],
+      [
+        5,
+        "Keep subtraction in one direction",
+        "Subtract linear error from quadratic error each time. The lower error wins. A negative difference favours the quadratic model. The full numbers are subtracted before rounding."
+      ]
+    ],
+    "read": "Quadratic has about 0.035 points less error during training, then about 0.020 more on later validation weeks. Subtracting the displayed training labels gives 0.034 because both were rounded first. Compare unrounded scores."
+  },
+  {
+    "n": 7,
+    "step": 2,
+    "question": "In how many draws is the average stockout rate higher for stores with an offer?",
+    "code": "gaps = np.array([gap for pair, gap in assignments])\npositive = gaps > 0\nprint(int(positive.sum()), len(gaps), float(positive.mean()))\nprint(float(gaps.mean()))",
+    "expected": "3 6 0.5\n-0.25",
+    "lines": [
+      [
+        1,
+        "Take just the gap from each pair",
+        "Each element of `assignments` contains the chosen pair and a rate difference. `for pair, gap in assignments` unpacks those two items. The name before `for` keeps the difference. `np.array` lets one comparison act on all six numbers."
+      ],
+      [
+        2,
+        "Count unfavourable draws",
+        "This example subtracts the no-offer mean from the offer mean. A positive gap means worse stockouts under the offer in that draw. `gaps > 0` returns one truth value per draw."
+      ],
+      [
+        3,
+        "Find the chance of a positive result",
+        "The sum counts True values, `len` counts draws, and the mean is their fraction. All six pairs are equally likely in this design."
+      ],
+      [
+        4,
+        "Average the actual gaps",
+        "`gaps.mean()` uses magnitudes as well as signs. This time a large negative value matters more than a small negative value."
+      ]
+    ],
+    "read": "The offer group fares worse in half the possible draws, yet the average gap is −0.25 points. The chance of a positive estimate and the average effect answer different questions. This is a four-store teaching example."
+  },
+  {
+    "n": 8,
+    "step": 7,
+    "question": "What gap would we expect for stores that have yet to adopt?",
+    "code": "weights = np.array([g[\"n0\"] for g in l8_strata])\ncontrasts = np.array([g[\"reduction\"] for g in l8_strata])\nprint((weights / weights.sum()).tolist())\nprint(round(float(np.average(contrasts, weights=weights)), 3))",
+    "expected": "[0.25, 0.75]\n2.375",
+    "lines": [
+      [
+        1,
+        "Keep counts for the decision population",
+        "In each delivery group, `n0` counts stores without adoption. The list picks those counts in the order of `l8_strata`, long waits first. `np.array` turns the list into numbers we can divide together."
+      ],
+      [
+        2,
+        "Keep gaps in matching order",
+        "Take each delivery group’s observed nonadopter rate minus its adopter rate. Using the same group order pairs each gap with the right weight."
+      ],
+      [
+        3,
+        "Turn counts into shares",
+        "`weights.sum()` is 24. Dividing the two counts by 24 gives 6/24 and 18/24. Checking that the shares add to one can expose a missing group."
+      ],
+      [
+        4,
+        "Compute the weighted average",
+        "`np.average` multiplies each gap by its count, adds the products, then divides by the sum of counts. It accepts the original counts as weights."
+      ]
+    ],
+    "read": "The nonadopter mix puts 75% of the weight on short waits, where the observed gap is smaller. The resulting 2.375 points estimate the benefit for nonadopters only if the comparison within each group is credible and both options are represented."
+  },
+  {
+    "n": 9,
+    "step": 1,
+    "question": "Do two ways of finding the dashed line agree?",
+    "code": "shop = l9_post.loc[l9_post.store_id == \"S051\"]\npooled = 100 * shop.stockout_days.sum() / shop.exposure.sum()\nweekly = shop.stockout_rate.mean()\nprint(int(shop.stockout_days.sum()), int(shop.exposure.sum()))\nprint(round(float(pooled), 2), round(float(weekly), 2))",
+    "expected": "142 1120\n12.68 12.68",
+    "lines": [
+      [
+        1,
+        "Read one store down the table",
+        "`==` compares the ID in each weekly row with the text S051. `.loc` retains the eight matching rows and all their columns. The initial zero belongs in the ID."
+      ],
+      [
+        2,
+        "Pool the counts first",
+        "Sum the count of stockout product-days and divide by the sum of all product-days observed. Multiplying by 100 puts the fraction on the chart’s percentage scale."
+      ],
+      [
+        3,
+        "Give each week the same weight",
+        "`.mean()` averages eight weekly percentages. The calculation uses the original percentages behind the labels."
+      ],
+      [
+        5,
+        "Check both the inputs and the result",
+        "The first print makes the numerator and denominator visible. The second compares the pooled percentage with the average, rounded only for display."
+      ]
+    ],
+    "read": "Every week supplies 140 product-days. This makes an equally weighted average agree with 100 × 142 ÷ 1,120. If one week had half the exposure, the pooled calculation would give that week half the weight of a full week."
+  },
+  {
+    "n": 10,
+    "step": 2,
+    "question": "Does rounding the two endpoints affect the decision?",
+    "code": "without = float(l10_a.pre.mean() + l10_c.change.mean())\nwith_alert = float(l10_a.post.mean())\nearly = round(without, 2) - round(with_alert, 2)\nprint(round(early, 2), round(without - with_alert, 2))\nprint(round(8.4 * (without - with_alert) - 20, 2))",
+    "expected": "4.58 4.59\n18.52",
+    "lines": [
+      [
+        1,
+        "Find the hollow point",
+        "Add the comparison group’s mean change to the adopters’ mean starting rate. This estimates the adopters’ rate without alerts under the parallel trends assumption. `float` gives a single ordinary number."
+      ],
+      [
+        2,
+        "Find the solid point",
+        "Average the adopter rates after the rollout. Both endpoints use percentages. Subtracting them will give percentage points."
+      ],
+      [
+        3,
+        "Imitate reading labels off the chart",
+        "Round each point to two decimals before subtracting. This deliberately discards precision to reproduce what a reader sees."
+      ],
+      [
+        4,
+        "Compare the two routes",
+        "Print the label-based difference beside the one computed with full precision. The last digit differs because rounding and subtraction can give different results in a different order."
+      ],
+      [
+        5,
+        "Price the full estimate",
+        "One percentage point equals 1.4 product-days per 140-day exposure. Each avoided stockout product-day is worth 6 currency units (CU), so one point is worth 8.40 CU. Subtract the weekly 20 CU cost per adopting store."
+      ]
+    ],
+    "read": "Both routes give a positive net benefit here. Report 18.52 CU per adopter-week from the full estimate. Near break-even, a cent could affect a decision. The uncertainty in the assumed trend deserves more attention than the last digit."
+  }
+]
+

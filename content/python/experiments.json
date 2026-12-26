@@ -1,0 +1,322 @@
+[
+  {
+    "n": 1,
+    "step": 6,
+    "title": "Which stores can we compare?",
+    "question": "The incomplete teaching extract has one week for S001, two for S002 and eight each for S003–S006. Which store will have the lowest rate among those that qualify?",
+    "legend": "Minimum recorded weeks",
+    "initial": 1,
+    "param": "required",
+    "body": "kept = summary.loc[summary.weeks >= required]\nordered = kept.sort_values(\"rate\")\nprint(len(ordered))\nprint(ordered.index[:1].tolist())\nprint(ordered.rate.head(1).round(2).tolist())",
+    "how": "`summary.weeks >= required` asks a yes-or-no question about every store. `.loc` keeps the qualifying rows. Sorting by rate puts the smallest one first. `[:1]` and `.head(1)` give at most one result, even for an empty table.",
+    "read": "Read each output as the number eligible, the store with the lowest rate and its percentage.",
+    "options": [
+      {
+        "label": "2 weeks",
+        "value": "2",
+        "expected": "5\n['S002']\n[7.5]",
+        "explain": "S002 qualifies on two reports. Its 21 shortages in 280 product-days give 7.50%. What might the six unreported weeks have looked like?"
+      },
+      {
+        "label": "6 weeks",
+        "value": "6",
+        "expected": "4\n['S005']\n[14.02]",
+        "explain": "Requiring six reports removes S001 and S002. Of the four remaining stores, S005 has the lowest rate with 157 shortages out of 1,120 product-days."
+      },
+      {
+        "label": "8 weeks",
+        "value": "8",
+        "expected": "4\n['S005']\n[14.02]",
+        "explain": "The result stays the same because all four stores that passed the six-week rule also reported eight times. Tightening a rule only changes the answer when it changes who qualifies."
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "step": 1,
+    "title": "Who crosses the service limit?",
+    "question": "Count the same stores at three different thresholds. Can a higher limit change the percentage flagged in each group even if nobody improves?",
+    "legend": "Flag a store above",
+    "initial": 0,
+    "param": "limit",
+    "body": "flagged = visits[limit]\nprint(flagged.tolist())\nprint(int(flagged.sum()))\nprint((100 * flagged / summary[\"count\"]).round(1).tolist())",
+    "how": "`visits[limit]` looks up a column labelled by a number. `.sum()` adds results over groups. For each within-group rate, divide the group’s flagged count by its own size. `.tolist()` gives plain values, with long waits first.",
+    "read": "The first line gives long-wait and short-wait counts. Then come the total count and the two percentages in the same order.",
+    "options": [
+      {
+        "label": "10%",
+        "value": "10",
+        "expected": "[78, 52]\n130\n[98.7, 73.2]",
+        "explain": "Long waits account for 78 cases. The 52 other flagged stores had short waits. A rule based only on a long wait would have missed them."
+      },
+      {
+        "label": "12%",
+        "value": "12",
+        "expected": "[66, 22]\n88\n[83.5, 31.0]",
+        "explain": "Raising the limit by two points takes 42 stores off the list. The difference is 12 long-wait stores plus 30 short-wait stores."
+      },
+      {
+        "label": "15%",
+        "value": "15",
+        "expected": "[28, 1]\n29\n[35.4, 1.4]",
+        "explain": "Only one of the 71 short-wait stores exceeds 15%. The denominator is still 71, even though the numerator has fallen to one."
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "step": 1,
+    "title": "Can the same audit include or exclude the target?",
+    "question": "The sample mean is 11.50% and the target is 10%. Decide whether asking for higher confidence should move the centre or the endpoints.",
+    "legend": "Confidence level",
+    "initial": 1,
+    "param": "confidence",
+    "body": "tail = (1 - confidence) / 2\ncutoff = t.ppf(1 - tail, len(a) - 1)\nmargin = cutoff * se\nprint(round(float(cutoff), 3), round(float(margin), 2))\nprint(np.round([mean - margin, mean + margin], 2).tolist())",
+    "how": "`tail` splits the area outside the interval equally between the two ends of the t curve. `t.ppf` reads off the cutoff for 29 degrees of freedom. Multiply it by the same estimated standard error each time.",
+    "read": "The first line gives the cutoff and margin in points. The second gives the lower and upper rates in percent.",
+    "options": [
+      {
+        "label": "90%",
+        "value": "0.9",
+        "expected": "1.699 1.07\n[10.43, 12.57]",
+        "explain": "A smaller confidence level uses a smaller multiplier, so the interval is narrower. It lies above the target."
+      },
+      {
+        "label": "95%",
+        "value": "0.95",
+        "expected": "2.045 1.28\n[10.22, 12.78]",
+        "explain": "The 95% interval lies just above the target. Its midpoint is 11.50%, the same sample average at every level."
+      },
+      {
+        "label": "99%",
+        "value": "0.99",
+        "expected": "2.756 1.73\n[9.77, 13.23]",
+        "explain": "The 99% procedure covers more often over repeated samples under the same assumptions. Its wider interval includes 10%. Decide the confidence level before looking at the results."
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "step": 1,
+    "title": "Which line makes the smallest mistakes overall?",
+    "question": "A line with a steeper slope can pass through a different set of points. To compare slopes fairly, let each line pass through the average delivery time and average stockout rate.",
+    "legend": "Trial slope in points per day",
+    "initial": 1,
+    "param": "slope",
+    "body": "days = stores.lead_days\nrates = stores.baseline_rate\nintercept = rates.mean() - slope * days.mean()\nerrors = rates - (intercept + slope * days)\nprint(round(float(intercept), 3), round(float((errors**2).sum()), 2))",
+    "how": "Given a slope, rearrange the line at the two averages to find its intercept. `errors` subtracts fitted from observed rates. `**2` squares each gap before `.sum()` adds them. `beta[1]` retrieves the fitted slope without rounding.",
+    "read": "The two numbers are the required intercept and the total squared error across 150 stores.",
+    "options": [
+      {
+        "label": "0",
+        "value": "0",
+        "expected": "12.742 854.61",
+        "explain": "Slope zero gives every store the same prediction, the overall average of 12.742%. It misses the pattern across delivery times."
+      },
+      {
+        "label": "Fitted slope",
+        "value": "beta[1]",
+        "expected": "6.958 386.39",
+        "explain": "The fitted slope is about 1.619. This is the lowest point on the error curve. Every extra day raises the fitted rate by about 1.619 percentage points."
+      },
+      {
+        "label": "2",
+        "value": "2",
+        "expected": "5.596 412.37",
+        "explain": "This steeper line lowers the intercept to keep the centre fixed. It costs about 25.98 extra squared points across the 150 stores. This is a comparison on the fitting data."
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "step": 1,
+    "title": "Does the city gap stay constant?",
+    "question": "Compare an urban and a nonurban store. Fix the demand index at 100 and the promotion share at 20%. Change delivery time for both stores.",
+    "legend": "Delivery time",
+    "initial": 1,
+    "param": "days",
+    "body": "outside = np.array([1, days, 0, 0, 0.2, 0])\ncity = np.array([1, days, 1, 0, 0.2, days])\nprint(np.round([outside @ beta, city @ beta], 3).tolist())\nprint(round(float((city - outside) @ beta), 3))",
+    "how": "The columns are a constant, delivery days, the city flag, demand minus 100, promotion share and days times the flag. Switching location therefore changes entries 2 and 5, counting from zero. `@` applies the fitted coefficients to the row.",
+    "read": "Read the two predicted rates as nonurban then urban. The second line is the urban rate minus the nonurban rate in points.",
+    "options": [
+      {
+        "label": "2 days",
+        "value": "2",
+        "expected": "[8.987, 10.441]\n1.454",
+        "explain": "At a two-day wait, the fitted gap is about 1.454 points. The coefficient on the city flag alone describes the gap at zero days, outside the observed range."
+      },
+      {
+        "label": "3 days",
+        "value": "3",
+        "expected": "[10.518, 12.2]\n1.682",
+        "explain": "One more day raises the fitted nonurban rate by about 1.531 points and the urban rate by 1.759. The extra rise of about 0.228 points widens the gap."
+      },
+      {
+        "label": "5 days",
+        "value": "5",
+        "expected": "[13.58, 15.718]\n2.139",
+        "explain": "The gap grows by another 0.457 points between three and five days. Subtracting the displayed rates may differ by 0.001 because the calculation uses unrounded values."
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "step": 2,
+    "title": "Does a longer review list automatically mean better targeting?",
+    "question": "Use one fixed model and the same three historical weeks. When you lengthen the list, do the total shortages and the shortage rate have to rise together?",
+    "legend": "Places per week",
+    "initial": 1,
+    "param": "places",
+    "body": "scored = final_test.assign(score=final_predictions)\nranked = scored.sort_values(\n    [\"week\", \"score\", \"store_id\"], ascending=[True, False, True])\npicks = ranked.groupby(\"week\").head(places)\nstockouts = picks.stockout_days.sum()\nrate = 100 * stockouts / picks.exposure.sum()\nprint(len(picks), int(stockouts), round(float(rate), 2))",
+    "how": "`.assign` attaches predictions without changing the test data. Sort weeks in order, forecasts from high to low and tied IDs alphabetically. `.groupby('week').head(places)` restarts the limit each week. Divide observed shortages by the selected exposure for the rate.",
+    "read": "Read the numbers as store-weeks selected, stockout product-days identified and the percentage of selected product-days with a stockout.",
+    "options": [
+      {
+        "label": "2 stores",
+        "value": "2",
+        "expected": "6 130 15.48",
+        "explain": "Six places cover 840 product-days. The historical shortage rate for these highest-ranked stores is 15.48%. Predictions do not determine which shortages actually occur."
+      },
+      {
+        "label": "5 stores",
+        "value": "5",
+        "expected": "15 352 16.76",
+        "explain": "The five-store lists include 352 stockout product-days among 2,100. The observed rate is higher than for two stores per week. Some lower-ranked stores experienced more shortages than predicted."
+      },
+      {
+        "label": "10 stores",
+        "value": "10",
+        "expected": "30 683 16.26",
+        "explain": "Doubling capacity catches more shortages, but the share in the selected rows falls. Compare rival forecasting rules with the same capacity and weeks. These historical lists cannot tell us whether visits would work."
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "step": 4,
+    "title": "Can fewer stockouts still cost money?",
+    "question": "Keep the pilot estimate fixed. Each point of reduction saves 140 × 0.01 × 6 = 8.40 currency units per store-week before the programme cost. What if the supplier changes its fee?",
+    "legend": "Weekly cost per store",
+    "initial": 1,
+    "param": "weekly_cost",
+    "body": "saving = 8.4 * reduction - weekly_cost\nbounds = 8.4 * pilot_interval - weekly_cost\nprint(round(float(saving), 2), bounds.round(2).tolist())",
+    "how": "`8.4 * reduction` converts the estimated benefit to money. The same calculation applies to both endpoints of `pilot_interval`. A known, fixed fee shifts all three values by the same amount.",
+    "read": "Read the estimated net saving first, followed by the endpoints of its approximate 95% interval, in CU per store-week.",
+    "options": [
+      {
+        "label": "15 CU",
+        "value": "15",
+        "expected": "14.28 [4.78, 23.78]",
+        "explain": "With a 15 CU fee, both endpoints are positive. This calculation assumes the same treatment response and value per stockout prevented."
+      },
+      {
+        "label": "20 CU",
+        "value": "20",
+        "expected": "9.28 [-0.22, 18.78]",
+        "explain": "The estimated saving is positive, but a small loss remains compatible with the pilot. Extra labour costs would also have to be covered."
+      },
+      {
+        "label": "30 CU",
+        "value": "30",
+        "expected": "-0.72 [-10.22, 8.78]",
+        "explain": "A 30 CU fee exceeds the estimated gross benefit of 29.28 CU. The estimated reduction in stockouts is unchanged, yet the estimated net saving turns negative."
+      }
+    ]
+  },
+  {
+    "n": 8,
+    "step": 7,
+    "title": "What if the next region has more long waits?",
+    "question": "Keep the observed reduction within each delivery group fixed. The next region may serve a different mix of stores. Which gap will receive more weight?",
+    "legend": "Share of stores with long waits",
+    "initial": 1,
+    "param": "long_share",
+    "body": "gaps = [group[\"reduction\"] for group in l8_strata]\nweights = np.array([long_share, 1 - long_share])\nprint(np.round(gaps, 3).tolist())\nprint(round(float(weights @ gaps), 3))",
+    "how": "The list takes the two observed gaps in long-then-short order. The complementary share `1 - long_share` gives the rest of the population to short waits. The dot product `@` adds the two weighted contributions.",
+    "read": "The first line gives the two group gaps. The second is the weighted gap in percentage points.",
+    "options": [
+      {
+        "label": "25%",
+        "value": "0.25",
+        "expected": "[3.311, 2.063]\n2.375",
+        "explain": "This is the mix of stores that have yet to adopt. Six out of 24 have long waits. Three quarters of the weight goes to the smaller gap."
+      },
+      {
+        "label": "36%",
+        "value": "0.36",
+        "expected": "[3.311, 2.063]\n2.512",
+        "explain": "All 50 stores have an 18/50 long-wait share. The average lies between the two group gaps."
+      },
+      {
+        "label": "75%",
+        "value": "0.75",
+        "expected": "[3.311, 2.063]\n2.999",
+        "explain": "This is a hypothetical region. Giving three quarters of the weight to the larger gap raises the estimate. A causal forecast would require comparable stores within groups and effects that carry over to the new region."
+      }
+    ]
+  },
+  {
+    "n": 9,
+    "step": 1,
+    "title": "Which grouping gives one row per store?",
+    "question": "Start with 400 weekly reports. Each store makes one adoption decision. Predict the number of rows left after taking a mean for every distinct set of labels.",
+    "legend": "Columns used for grouping",
+    "initial": 1,
+    "param": "keys",
+    "body": "grouped = l9_post.groupby(keys)\nmeans = grouped.stockout_rate.mean().reset_index()\nprint(means.shape)\nprint(means.head(2).round(2).to_string(index=False))",
+    "how": "`keys` names the labels to keep together. `groupby` forms one group for every distinct combination. Select the rate, take its mean inside each group, then restore the labels as columns with `reset_index()`. `head(2)` shows a sample. `index=False` hides the row numbers when printing.",
+    "read": "Read `(rows, columns)` first. The printed table shows the first two rows before baseline features are attached. Here `offer` equals 1 for an adopter.",
+    "options": [
+      {
+        "label": "Status",
+        "value": "[\"offer\"]",
+        "expected": "(2, 2)\n offer  stockout_rate\n     0          10.54\n     1           8.47",
+        "explain": "There are only two groups. The status averages are available, but individual store IDs have disappeared. Without IDs we cannot pair stores using their starting characteristics."
+      },
+      {
+        "label": "Store + status",
+        "value": "[\"store_id\", \"offer\"]",
+        "expected": "(50, 3)\nstore_id  offer  stockout_rate\n    S051      0          12.68\n    S052      0          14.38",
+        "explain": "S051 contributes 142 stockout product-days in 1,120. Its eight weekly rates average to 12.68% because the weekly exposure is always 140. The 50 groups retain store IDs for the next join."
+      },
+      {
+        "label": "Add week",
+        "value": "[\"store_id\", \"offer\", \"week\"]",
+        "expected": "(400, 4)\nstore_id  offer  week  stockout_rate\n    S051      0    17          13.57\n    S051      0    18          14.29",
+        "explain": "Week makes each group unique, so every mean contains just one rate. S051 appears eight times. These remain 50 adoption decisions. A method using weekly observations must account for their dependence within each store."
+      }
+    ]
+  },
+  {
+    "n": 10,
+    "step": 7,
+    "title": "How much improvement could come from another change?",
+    "question": "Suppose a staffing change made a difference only at stores that adopted alerts. How much of the observed improvement would have to come from staffing for alerts to stop covering their weekly cost?",
+    "legend": "Extra improvement at adopters",
+    "initial": 0,
+    "param": "other_gain",
+    "body": "remaining = l10_effect[\"value\"] - other_gain\nsaving = 8.4 * remaining - 20\nprint(round(float(remaining), 3), round(float(saving), 2))",
+    "how": "`other_gain` is a proposed improvement in points beyond the comparison trend. Subtract it from the estimated rollout reduction. Each remaining point saves 8.40 CU in a week of 140 product-days at 6 CU per shortage. The alert programme costs 20 CU per store-week.",
+    "read": "Read the remaining reduction in points and the estimated net saving in CU per store-week. These scenarios hold other influences fixed.",
+    "options": [
+      {
+        "label": "0 points",
+        "value": "0",
+        "expected": "4.586 18.52",
+        "explain": "If there is no competing improvement and the groups would have followed parallel trends, the full observed relative fall goes to alerts. The estimate comfortably covers the stated fee."
+      },
+      {
+        "label": "2 points",
+        "value": "2",
+        "expected": "2.586 1.72",
+        "explain": "Two points from staffing leave a small positive saving for alerts. Using unrounded estimates, the break-even staffing gain is about 2.205 points."
+      },
+      {
+        "label": "2.5 points",
+        "value": "2.5",
+        "expected": "2.086 -2.48",
+        "explain": "Stockouts still fall, yet the remaining benefit would fail to cover 20 CU. These are possible explanations to investigate. This exercise has no measurement of the actual staffing effect."
+      }
+    ]
+  }
+]

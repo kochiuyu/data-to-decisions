@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -478,13 +480,28 @@ def expanded_results(w,core):
 extract = pd.DataFrame({'store':['A','B','C','C'], 'count':[10,np.nan,8,12], 'exposure':[100,50,40,40]})
 assert extract.duplicated('store').sum()==1
 # The two C records describe the same 40 opportunities: never add both denominators.
-complete_low = 100*(10+8)/(100+40)
-complete_high = 100*(10+12)/(100+40)
-all_low = 100*(10+0+8)/190
-all_high = 100*(10+50+12)/190
-equal_store_low = (10+100*8/40)/2
+a, b, c = [extract.loc[extract.store == key] for key in 'ABC']
+assert c.exposure.nunique() == 1
+known_days = a.exposure.item() + c.exposure.iloc[0]
+known_counts = a['count'].item() + c['count'].to_numpy()
+complete_low, complete_high = 100 * np.sort(known_counts) / known_days
+equal_store_low = (10 + 100*8/40) / 2
+# Could the full export meet the limit? Count how many more stockouts it allows.
+missing_days = b.exposure.item()
+total_days = known_days + missing_days
+all_low = 100 * known_counts.min() / total_days
+all_high = 100 * (known_counts.max() + missing_days) / total_days
+allowance = total_days // 10 - known_counts
+# A negative allowance means even zero stockouts at B would exceed the limit.
+assert allowance.tolist() == [1, -3]
 assert all_low < complete_low < complete_high < all_high
+# How does the failure rate change when each clinic gets one vote?
+failures = np.array([4, 9])
+visits = np.array([20, 180])
+visit_rate = 100 * failures.sum() / visits.sum()
+mean_clinic_rate = 100 * (failures / visits).mean()
 answer = dict(complete_low=complete_low,complete_high=complete_high,
-              all_low=all_low,all_high=all_high,equal_store_low=equal_store_low)
+              all_low=all_low,all_high=all_high,equal_store_low=equal_store_low,
+              allowance_for_B=allowance.tolist(),visit_rate=visit_rate,mean_clinic_rate=mean_clinic_rate)
 
 print(json.dumps(answer, indent=2, allow_nan=False))

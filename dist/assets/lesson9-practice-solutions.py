@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -474,15 +476,16 @@ def expanded_results(w,core):
         controlled=dict(value=float(-bc[1]),low=float(-bc[1]-1.96*standard),high=float(-bc[1]+1.96*standard)),subgroups=subgroups,priority_weighted=weighted)
     return out
 
-# Design first: exact location plus the original logit caliper, without inspecting outcomes.
+# How likely was adoption given the baseline measurements?
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
-w = world(); vars = ['lead_days','urban','baseline_rate']
-v = w['stores'].query("cohort=='Voluntary'")[['store_id','offer']+vars].sort_values('store_id').reset_index(drop=True)
+w = world(); covariates = ['lead_days','urban','baseline_rate']
+v = w['stores'].query("cohort=='Voluntary'")[['store_id','offer']+covariates].sort_values('store_id').reset_index(drop=True)
 model = make_pipeline(StandardScaler(),LogisticRegression(C=1.,max_iter=1000))
-score = model.fit(v[vars],v.offer).predict_proba(v[vars])[:,1]
+score = model.fit(v[covariates],v.offer).predict_proba(v[covariates])[:,1]
 v['logit'] = np.log(score/(1-score)); caliper=.2*v.logit.std(ddof=1)
+# Restrict the pool before looking for the closest score. Leave controls available for reuse.
 treated=v[v.offer==1]; controls=v[v.offer==0]; pairs=[]
 for i,row in treated.iterrows():
     candidates=controls[controls.urban==row.urban]
@@ -490,20 +493,34 @@ for i,row in treated.iterrows():
     j=nearest_score_match(candidates,row.logit)
     if abs(candidates.loc[j,'logit']-row.logit)<=caliper: pairs.append((i,j))
 kept=[i for i,j in pairs]; used=[j for i,j in pairs]
+# Count each control once per appearance when checking balance.
+excluded = treated.loc[~treated.index.isin(kept)]
+reuse = v.loc[used,'store_id'].value_counts()
+assert reuse.sum() == len(pairs)
 balance=[]
-for col in vars:
+for col in covariates:
     scale=np.sqrt((treated[col].var(ddof=1)+controls[col].var(ddof=1))/2)
-    balance.append(dict(variable=col,smd=float((v.loc[kept,col].mean()-v.loc[used,col].mean())/scale)))
+    gap = v.loc[kept,col].mean() - v.loc[used,col].mean()
+    balance.append(dict(variable=col,gap=float(gap),scale=float(scale),smd=float(gap/scale)))
 assert all(v.loc[i,'urban']==v.loc[j,'urban'] for i,j in pairs)
-# Freeze the design before attaching outcomes. Results are diagnostic; no further outcome-driven search.
-outcome=w['public'].query("cohort=='Voluntary' and 17<=week<=24").groupby('store_id').stockout_rate.mean()
+# Keep the pairs fixed. Does each store have eight follow-up weeks?
+followup=w['public'].query("cohort=='Voluntary' and 17<=week<=24")
+assert not followup.duplicated(['store_id','week']).any()
+assert followup.groupby('store_id').size().eq(8).all()
+outcome=followup.groupby('store_id').stockout_rate.mean()
+assert set(outcome.index) == set(v.store_id)
+# Fit all 50 stores. Change only adoption status when predicting each profile twice.
 v['y']=v.store_id.map(outcome); X=voluntary_design(v,v.offer.to_numpy())
 b,V,e=fit_ols(X,v.y.to_numpy())
 C=voluntary_design(v,np.zeros(len(v)))-voluntary_design(v,np.ones(len(v)))
 c=C[kept].mean(axis=0); adjusted=float(c@b); se=float(np.sqrt(c@V@c))
 matched=float(np.mean([v.loc[j,'y']-v.loc[i,'y'] for i,j in pairs]))
-reuse=pd.Series(used).value_counts().to_numpy()
-answer=dict(retained=len(kept),excluded=26-len(kept),unique_controls=len(set(used)),
+# Compare targets using the same fitted coefficients.
+all_adopters = float(C[treated.index].mean(axis=0) @ b)
+answer=dict(retained=len(kept),excluded=len(excluded),unique_controls=len(reuse),
+            excluded_by_days={str(k):int(n) for k,n in excluded.lead_days.value_counts().items()},
+            reuse_counts=reuse.to_dict(),all_adopters=all_adopters,
+            first_pair=[v.loc[kept[0],'store_id'],v.loc[used[0],'store_id'],float(v.loc[used[0],'y']-v.loc[kept[0],'y'])],
             balance=balance,matched=matched,adjusted=adjusted,se=se,
             low=adjusted-1.96*se,high=adjusted+1.96*se,
             effective_controls=float(reuse.sum()**2/(reuse@reuse)),

@@ -1,0 +1,314 @@
+[
+  {
+    "title": "Why can one blank appear twice?",
+    "lines": [
+      [
+        1,
+        "Load the table tools",
+        "`import` makes a library available. `as pd` gives pandas the short name used here. If Python cannot import it, choose the course notebook environment."
+      ],
+      [
+        2,
+        "Give the export a name",
+        "`pd.read_csv` reads a comma-separated text file. Quotation marks make the filename literal text. `raw =` keeps the table in memory without changing the file."
+      ],
+      [
+        3,
+        "Look at the top",
+        "`.head()` returns the first five rows in the current order. The first report is for S001, week 1, with 18 stockout product-days in 140. Five rows cannot show whether every store reported."
+      ],
+      [
+        4,
+        "Check how much arrived",
+        "`.shape` stores two dimensions, rows first. It has no parentheses because you are reading an attribute. Expect `(1212, 4)`. Twelve rows still need an explanation."
+      ],
+      [
+        5,
+        "Check the storage type",
+        "`.dtypes` describes how the values are stored. The ID is text. A column of counts can appear as decimals when blank cells are present. Check for non-integer values before turning the column into whole numbers."
+      ],
+      [
+        6,
+        "Count blanks separately",
+        "`.isna()` returns a table of Boolean values. Each True marks an empty cell. The default `.sum()` counts down each column. A negative count is a value, so this step alone will miss it."
+      ]
+    ],
+    "question": "Do nine blank cells mean nine different reports need a repair?",
+    "probe": "print(len(raw), int(raw.stockout_days.isna().sum()))\nprint(len(raw.drop_duplicates()), int(raw.drop_duplicates().stockout_days.isna().sum()))",
+    "expected": "1212 9\n1200 8",
+    "why": "`drop_duplicates()` here compares all four columns and returns a new table. Removing exact copies takes the blank count from nine to eight. One of the blank reports was repeated. Four other reports have a negative count."
+  },
+  {
+    "title": "Why are there 302 reports for two weeks?",
+    "lines": [
+      [
+        1,
+        "Name columns explicitly",
+        "The inner brackets build an ordered list of four names. The outer brackets ask the table for those columns. All 1,212 rows are still present."
+      ],
+      [
+        2,
+        "Filter by the week written on the report",
+        "`working['week'] <= 2` gives one True or False per row. `.loc` keeps every True row, including copies near the end of the file. The two-week slice is saved as `first_weeks`."
+      ],
+      [
+        3,
+        "Compare with slicing by position",
+        "`.iloc` reads positions. `[:3]` starts at zero and stops before position 3. The expression applies to `working` and leaves `first_weeks` alone."
+      ]
+    ],
+    "question": "Which three week numbers appear in the unfiltered and filtered previews?",
+    "probe": "print(working.shape, first_weeks.shape)\nprint(working.iloc[:3].week.tolist(), first_weeks.iloc[:3].week.tolist())",
+    "expected": "(1212, 4) (302, 4)\n[1, 2, 3] [1, 2, 1]",
+    "why": "`.tolist()` shows the week labels without row numbers. The third row in the filtered table belongs to the next store. With 150 stores we expect 300 store-week keys. Two extra submissions explain the difference."
+  },
+  {
+    "title": "Which members of a repeated pair are marked?",
+    "lines": [
+      [
+        1,
+        "Choose the unit",
+        "A row should identify a particular store in a particular week. `key` is a list of both column names. Each of the two labels alone can repeat legitimately."
+      ],
+      [
+        2,
+        "Test across a row",
+        "`raw[key]` selects the two columns. `.isna()` tests each cell. `.any(axis=1)` checks across the two columns of one row and returns True if either label is missing."
+      ],
+      [
+        3,
+        "Mark both the original and its copies",
+        "`duplicated(key, keep=False)` compares only the identifying columns. `keep=False` flags every row in a repeated group. A pair with conflicting counts would be flagged too."
+      ],
+      [
+        4,
+        "Show rows needing inspection",
+        "`|` means “or” applied one row at a time. `.loc` selects the rows meeting at least one of the two tests. The same row can pass both tests and will still appear only once."
+      ]
+    ],
+    "question": "Compare the number of reports involved with the number beyond the first occurrence.",
+    "probe": "print(int(missing_keys.sum()), int(duplicate_keys.sum()))\nprint(int(raw.duplicated(key).sum()), int(raw.duplicated().sum()))",
+    "expected": "0 24\n12 12",
+    "why": "The default `keep` for `.duplicated` leaves the first in each group unmarked. All 12 extra keys also have identical contents here. A repeated key with two different counts needs investigation before dropping anything."
+  },
+  {
+    "title": "How do rows become week columns?",
+    "lines": [
+      [
+        1,
+        "Start from a verified copy",
+        "`world()` was defined in setup. Its `clean` entry contains the reconciled four-column baseline. `.copy()` keeps this demonstration separate from any repairs you made."
+      ],
+      [
+        2,
+        "Keep a two-store, two-week example",
+        "`.query` looks up column names inside a text condition. `in` allows either listed ID. `and` also requires a week number at most 2. The single quotation marks around the IDs sit inside the double quotation marks around the full condition."
+      ],
+      [
+        3,
+        "Make a two-part row label",
+        "`.set_index` moves the store and week labels to the index. The double brackets keep two measures. There are still four observations, each with two measurements."
+      ],
+      [
+        4,
+        "Move week out of the rows",
+        "`.unstack('week')` places the two weeks side by side for each measure. It needs one value per store, week and measure. Duplicated keys would make the destination ambiguous."
+      ],
+      [
+        5,
+        "Keep both parts of each label",
+        "In `for variable, week in wide.columns`, each two-part column label is unpacked into two names. The `f` before the string fills the braces with their values. The resulting list replaces the labels in their original order."
+      ]
+    ],
+    "question": "Where do S001’s week 2 counts appear? Which totals should survive the move?",
+    "probe": "print(small.shape, wide.shape)\nprint(wide.loc[\"S001\", [\"stockout_days_2\", \"exposure_2\"]].tolist())\nprint(int(wide.iloc[:, :2].sum().sum()), int(wide.iloc[:, 2:].sum().sum()))",
+    "expected": "(4, 4) (2, 4)\n[9, 140]\n48 560",
+    "why": "`.loc` uses the row and column labels. In `.iloc[:, :2]` the first colon takes every store and the second slice chooses the first two columns. `.sum().sum()` adds down the columns and then across their totals. The store labels have moved into the index, which `.shape` excludes from the column count."
+  },
+  {
+    "title": "Why can a join pass one check and fail another?",
+    "lines": [
+      [
+        1,
+        "Keep the weekly outcome table intact",
+        "Use a fresh copy of the reconciled baseline from setup. The 1,200 rows describe 150 stores over eight weeks."
+      ],
+      [
+        2,
+        "Select one profile per store",
+        "The lookup table has three columns. The ID is the common label. Delivery time and urban status are the two pieces of information to add."
+      ],
+      [
+        4,
+        "Join weekly reports to profiles",
+        "`on` identifies the matching column. `how='left'` keeps each report even when its profile is absent. `many_to_one` allows repeated store IDs on the left and rejects them on the right. `indicator=True` adds a column called `_merge`."
+      ],
+      [
+        5,
+        "Check that the row count survived",
+        "`==` compares lengths. An `assert` that succeeds stays silent. The length could remain correct even if one profile were missing."
+      ],
+      [
+        6,
+        "Check for actual matches",
+        "`.eq('both')` produces a True for each report with a matching profile. `.all()` insists every row passed. A missing profile would leave `left_only` and stop this check."
+      ]
+    ],
+    "question": "How many columns and matched rows should you see?",
+    "probe": "print(stores.shape, joined.shape)\nprint(int(joined[\"_merge\"].eq(\"both\").sum()), int(joined[\"_merge\"].eq(\"left_only\").sum()))",
+    "expected": "(150, 3) (1200, 7)\n1200 0",
+    "why": "Four original columns plus two new attributes and one indicator give seven. Store ID is the join key, so it appears only once. Both checks pass. Neither verifies that a recorded profile is factually correct."
+  },
+  {
+    "title": "Which calculation turns reports into store rates?",
+    "lines": [
+      [
+        1,
+        "Open a smaller teaching table",
+        "`preparation_examples()` returns several objects. Choose `reports`, then ask `pd.DataFrame` to turn its records into a table. This exercise deliberately uses fewer reports than the complete case."
+      ],
+      [
+        2,
+        "Check that rows can stand for weeks",
+        "`.duplicated` marks later occurrences of a store-week key. `.any()` asks whether even one exists. `not` reverses the answer. The assertion stops if the same store-week appears twice."
+      ],
+      [
+        3,
+        "Make one group per store",
+        "`.groupby` collects rows that share an ID. `.agg(` starts a set of instructions for reducing each group. Python continues reading the next lines until the open parenthesis closes."
+      ],
+      [
+        5,
+        "Name each result and its input",
+        "In `weeks=('week','size')`, the left side names the output and the pair specifies the original column and operation. `size` counts rows. The two `sum` operations add stockout product-days and all product-days separately."
+      ],
+      [
+        6,
+        "Divide the totals in each row",
+        "`summary.stockouts / summary.exposure` divides each store’s numerator by its own denominator. Multiplication by 100 converts each fraction to a percentage. A new column named `rate` receives the result."
+      ]
+    ],
+    "question": "How many rows survive grouping and what is the denominator for S002?",
+    "probe": "print(len(reports), summary.shape)\nprint(summary.loc[\"S002\", [\"weeks\", \"stockouts\", \"exposure\", \"rate\"]].tolist())",
+    "expected": "35 (6, 4)\n[2.0, 21.0, 280.0, 7.5]",
+    "why": "Thirty-five submitted rows become six store rows. For S002, 21 stockout product-days across two reported weeks give 100 × 21 ÷ 280 = 7.5%. The decimals on the counts arise because the selected row includes both whole counts and a decimal rate."
+  },
+  {
+    "title": "Why does the lowest reported rate disappear?",
+    "lines": [
+      [
+        1,
+        "Set eligibility before comparing rates",
+        "`.loc` retains rows with at least six distinct reported weeks. The previous uniqueness check matters because repeated reports would otherwise count towards eligibility."
+      ],
+      [
+        2,
+        "Sort the eligible stores",
+        "`.sort_values` uses the named column in ascending order by default. A lower shortage rate comes first. `ranked` is a new table, so `summary` still contains six stores."
+      ],
+      [
+        3,
+        "Keep evidence beside the ranking",
+        "The inner brackets make a list of two names. The outer brackets retrieve those columns. Store IDs remain visible as the row labels."
+      ]
+    ],
+    "question": "Which store would rank first if we forgot the rule? Who leads after applying it?",
+    "probe": "print(summary.rate.idxmin(), int(summary.loc[summary.rate.idxmin(), \"weeks\"]))\nprint(ranked.index.tolist())\nprint(ranked.rate.round(2).tolist())",
+    "expected": "S002 2\n['S005', 'S003', 'S004', 'S006']\n[14.02, 14.2, 14.64, 15.54]",
+    "why": "`.idxmin()` returns the label of the lowest observed rate. Use that label with `.loc` to read the corresponding number of weeks. S002 has two and cannot qualify. Among the four eligible stores, S005 has the lowest shortage rate. It still exceeds 10%."
+  },
+  {
+    "title": "What does the placeholder do?",
+    "lines": [
+      [
+        1,
+        "Save a count",
+        "The name on the left receives the number on the right. Three product-days had an empty shelf."
+      ],
+      [
+        2,
+        "Save the number of checks",
+        "`checked` is the total opportunity count. The three shortages are already included in those twenty checks."
+      ],
+      [
+        3,
+        "Reserve a place for your answer",
+        "`None` is a special Python value that says a result is absent. It differs from zero. Replace just this word with a calculation that uses the two names above."
+      ],
+      [
+        4,
+        "Make the value visible",
+        "`print(rate)` asks to display the value currently stored. Rerun the entire cell after editing the calculation. The text stays the same until you run it again."
+      ]
+    ],
+    "question": "Before editing, what should you see?",
+    "probe": "print(rate is None, stockouts <= checked)",
+    "expected": "True True",
+    "why": "The word `is` tests whether the result is still the placeholder. The second comparison checks that a count does not exceed the number of opportunities. When you have entered a calculation, expect the first answer to become False. Check the actual value using the separate solution."
+  },
+  {
+    "title": "How are the two files paired?",
+    "lines": [
+      [
+        1,
+        "Load the reader",
+        "`csv` is Python’s library for reading rows of text separated by commas. It expects each file’s first row to tell it what the columns are called."
+      ],
+      [
+        3,
+        "Define a reusable instruction",
+        "`def records(name)` names a function with one input, the filename. The indented lines belong to the function. Defining it reads no data yet."
+      ],
+      [
+        5,
+        "Read before closing the file",
+        "`with open` gives the file the temporary name `file` and closes it at the end of the block. `DictReader` converts each data row into a dictionary indexed by the column names. `list` collects those rows while the file is still open. `return` hands them back."
+      ],
+      [
+        7,
+        "Load the audit",
+        "The call now runs that function with the audit filename as `name`. The result, a list with a dictionary for each audited store, is assigned to `audit`."
+      ],
+      [
+        8,
+        "Hold the comparison week constant",
+        "The expression in brackets takes each row `r` from the operating records and keeps it if its week equals the text 16. `csv` reads file values as strings, so the quotation marks around 16 matter."
+      ],
+      [
+        10,
+        "Require one row per store",
+        "`len` counts rows. The braces collect distinct store IDs into a set. The chained equality checks that both counts equal the planned number of stores. Repeated IDs therefore cannot silently replace each other in the next lookup."
+      ],
+      [
+        11,
+        "Check the opportunity count",
+        "`audit + week16` joins the two lists end to end for this check. `int` turns each exposure string into a number, and `all` requires every row to have exactly 140 product-days."
+      ],
+      [
+        12,
+        "Create a lookup by ID",
+        "The expression inside braces puts a colon between each key and its value. Each ID now retrieves the integer shortage count for that store in week 16. The table can be in any order."
+      ],
+      [
+        13,
+        "Pair the readings",
+        "For each audit row, take its count and look up the operational count for its ID. Parentheses keep that pair together. A missing ID would raise `KeyError` and deserves investigation."
+      ],
+      [
+        14,
+        "Compare the totals",
+        "`for a, b in pairs` unpacks an audit count and its operating counterpart. The first sum keeps `a` from every pair, and the second keeps `b`."
+      ],
+      [
+        15,
+        "Count disagreements separately",
+        "`!=` means unequal. Summing those True values counts stores where the reports differ, regardless of the size or direction of the gap."
+      ]
+    ],
+    "question": "Does the row for S030 match the right operational count? How many stores agree exactly?",
+    "probe": "print([(int(r[\"stockout_days\"]), operations[r[\"store_id\"]]) for r in audit if r[\"store_id\"] == \"S030\"])\nprint(len(pairs), sum(a == b for a, b in pairs))",
+    "expected": "[(21, 24)]\n30 2",
+    "why": "Keep only S030 in the first print. Its audit count precedes the operating count. Two of the 30 pairs agree, so 28 disagree. The original code adds to 483 and 472, a difference of 11 product-days over 4,200. Opposite gaps can largely offset one another."
+  }
+]
+

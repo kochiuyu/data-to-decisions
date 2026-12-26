@@ -1,0 +1,202 @@
+{
+  "starter": [
+    "`v` holds one row per store in the voluntary cohort. `v[covariates]` selects pre-adoption predictors. `v.offer` contains 0 or 1 for adoption in this cohort. Keep follow-up rates out of both.",
+    "Try `print(v[['store_id','urban']].head(3))`. The leftmost numbers are row labels. `.loc` expects those labels. A store ID such as S051 is data in a separate column.",
+    "Store each accepted match as an ordered pair of row labels. Use a list if the same comparison store appears more than once. A set would discard those repeated appearances."
+  ],
+  "steps": [
+    {
+      "title": "What does a propensity score predict?",
+      "lines": [
+        [
+          4,
+          "Bring in three separate tools",
+          "`StandardScaler` puts predictors on comparable scales. `LogisticRegression` estimates the probability of a binary outcome. `make_pipeline` puts the scaling and fitting operations in a specified sequence."
+        ],
+        [
+          6,
+          "Keep only information available at adoption",
+          "From `world()` choose the store table, keep the voluntary cohort and select identifiers, adoption and three baseline predictors. Grouping column names in a list selects them together. Sorting by ID and resetting the index gives stable row labels from 0 to 49."
+        ],
+        [
+          7,
+          "Set up the model",
+          "The pipeline standardises each predictor by subtracting its mean and dividing by its standard deviation. `C=1.` sets the inverse regularisation strength. `max_iter=1000` allows up to 1,000 optimisation iterations."
+        ],
+        [
+          8,
+          "Choose the probability of adoption",
+          "`.fit` learns from the baseline predictors and the adoption flags. `.predict_proba` returns probabilities for both classes. `[:,1]` keeps all rows and the column for class 1. The target here is adoption itself."
+        ],
+        [
+          9,
+          "Use a common distance scale",
+          "Divide probability by its complement for odds, then take the natural logarithm. `.std(ddof=1)` calculates the sample standard deviation across all 50 stores. A fifth of that spread sets the largest acceptable log-odds distance, called the caliper."
+        ]
+      ],
+      "probe": "print(v.shape, model.classes_.tolist(), score.shape)\nprint(round(float(caliper), 4))",
+      "why": "The fitted model orders its classes as 0 then 1. There is one score per store and the new logit column brings the table to six columns. The acceptance limit is about 0.1733 on the log-odds scale.",
+      "expected": "(50, 6) [0, 1] (50,)\n0.1733"
+    },
+    {
+      "title": "Why do some adopters have no match?",
+      "lines": [
+        [
+          3,
+          "Separate adopters and potential controls",
+          "The two filters preserve the original index labels. Start with an empty list of pairs. On each pass `.iterrows()` supplies one adopter’s label `i` and its row of data."
+        ],
+        [
+          5,
+          "Apply the location rule first",
+          "Only stores with the same urban indicator are eligible in this exercise. An empty candidate table triggers `continue`, which skips this adopter and starts the next pass."
+        ],
+        [
+          6,
+          "Choose the nearest remaining score",
+          "`nearest_score_match` takes absolute log-odds distances. If distances fall within 0.00000001 of the minimum it chooses the lowest store ID. It returns the row label `j`."
+        ],
+        [
+          7,
+          "Check distance and keep the order",
+          "Add `(i,j)` only if the closest eligible comparison is within the limit. The comparison stays in `controls`, ready for possible reuse on the next pass."
+        ],
+        [
+          8,
+          "Read the two sides of the pairs",
+          "Each list comprehension walks through the same ordered pairs. `kept[k]` and `used[k]` therefore refer to partners, even when several positions in `used` hold the same row label."
+        ]
+      ],
+      "probe": "print(len(treated), len(pairs), len(set(used)))\nprint(v.loc[[kept[0], used[0]], 'store_id'].tolist())\nprint(v.loc[[kept[0], used[0]], 'urban'].tolist())",
+      "why": "The location rule and distance limit retain 18 of 26 adopters with 10 distinct controls. The first pair is S054 with S051. The score-only rule from the worked example is a different design.",
+      "expected": "26 18 10\n['S054', 'S051']\n[1, 1]"
+    },
+    {
+      "title": "How do repeated comparison stores enter the balance check?",
+      "lines": [
+        [
+          2,
+          "Find the adopters left behind",
+          "`.isin(kept)` marks retained labels. The tilde reverses the true and false values, so `.loc` returns only excluded adopters."
+        ],
+        [
+          4,
+          "Count appearances before any averaging",
+          "`.loc[used]` retrieves a row for each position in the list, including repeats. `.value_counts()` counts appearances per store. Their sum must be the number of pairs."
+        ],
+        [
+          6,
+          "Repeat the same check for each baseline feature",
+          "Store the results as a list of dictionaries. Inside the loop `col` holds one column name at a time."
+        ],
+        [
+          7,
+          "Keep the original scale fixed",
+          "Calculate sample variances using all original adopters and all original controls. Average the variances, then take a square root. This scale stays fixed when the match weights change."
+        ],
+        [
+          9,
+          "Measure the gap among matched stores",
+          "Subtract the weighted comparison mean from the retained adopter mean. Dividing by the original scale expresses that gap in standard deviation units. The variable name and the raw gap are saved beside it."
+        ],
+        [
+          10,
+          "Check every pair as well as the average",
+          "`all` requires location to match inside every pair. Equal group percentages alone would still allow some pairs to have different locations."
+        ]
+      ],
+      "probe": "print(excluded.lead_days.value_counts().sort_index().to_dict())\nprint([(r['variable'], round(r['smd'], 3)) for r in balance])",
+      "why": "Six excluded adopters had five-day delivery times. The mean gaps for delivery time and location are zero. The standardised gap for baseline rate is about −0.079. These checks concern measured variables only.",
+      "expected": "{2: 1, 4: 1, 5: 6}\n[('lead_days', 0.0), ('urban', 0.0), ('baseline_rate', -0.079)]"
+    },
+    {
+      "title": "Is every outcome based on the same length of follow-up?",
+      "lines": [
+        [
+          2,
+          "Open the outcomes after the design is fixed",
+          "Weeks 17 through 24 provide eight follow-up weeks. The table is restricted to the same voluntary cohort whose matches have already been recorded."
+        ],
+        [
+          4,
+          "Check for duplicate and missing weeks",
+          "The duplicate test requires unique store-week pairs. The second test counts reports for each present store and demands eight. A completely absent store would escape that second check."
+        ],
+        [
+          6,
+          "Average and check membership",
+          "Group by store ID and average the eight weekly rates. This gives a labelled series. Comparing sets verifies that the table contains every intended store and no extra ones, regardless of its row order."
+        ]
+      ],
+      "probe": "print(len(followup), len(outcome), outcome.index.is_unique)",
+      "why": "There are 400 weekly reports and 50 distinct store means. Each week covers the same exposure, so each store’s mean also equals its pooled follow-up percentage.",
+      "expected": "400 50 True"
+    },
+    {
+      "title": "Why do matched and model-based reductions differ?",
+      "lines": [
+        [
+          2,
+          "Join by store ID before fitting",
+          "`.map(outcome)` looks up each store by name, preserving the order of `v`. `voluntary_design` builds a constant, adoption, delivery days centred at 3.5, location, baseline rate and two adoption interactions."
+        ],
+        [
+          3,
+          "Use all 50 stores to estimate the model",
+          "`b` holds seven coefficients, `V` their estimated covariance matrix and `e` the residuals. The model is fitted once to actual adoption status and observed store means."
+        ],
+        [
+          4,
+          "Change adoption while holding the profile fixed",
+          "Construct a row with adoption set to 0 and one with it set to 1 for each store. Subtract the design tables. Multiplying one resulting row by `b` gives the fitted reduction for that profile, including both interaction effects."
+        ],
+        [
+          5,
+          "Average over the retained adopters",
+          "`C[kept]` picks their rows. `mean(axis=0)` averages each column to give a single contrast vector. `c @ b` gives the estimated reduction. `c @ V @ c` is its fitted variance with these profiles held fixed. Take the square root for the standard error."
+        ],
+        [
+          6,
+          "Use the observed pairs for a different estimate",
+          "For each pair subtract the adopter’s observed rate from its control’s rate. The list retains the contribution of each pair. `np.mean` averages those reductions. This calculation uses no model predictions."
+        ]
+      ],
+      "probe": "print(X.shape, C[kept].shape)\nprint(np.round([matched, adjusted, se], 3).tolist())",
+      "why": "The fit uses 50 stores and seven columns. Averaging predicted reductions over 18 retained profiles gives 2.980 points with a model-based standard error of 0.314. The matched estimate is 2.669 points. The standard error belongs to the model estimate.",
+      "expected": "(50, 7) (18, 7)\n[2.669, 2.98, 0.314]"
+    },
+    {
+      "title": "Why does changing the target change the answer?",
+      "lines": [
+        [
+          2,
+          "Hold the coefficients fixed",
+          "Use all original adopter labels in place of `kept`. Only the mix of profiles in the average has changed. Delivery and location interactions let different profiles have different fitted reductions."
+        ],
+        [
+          5,
+          "Describe who is represented",
+          "The count fields describe the size of the new target and how often the control stores enter. `.items()` gives the delivery time and its frequency for excluded adopters. `str` and `int` make those entries easy to report."
+        ],
+        [
+          6,
+          "Rebuild the first pair by hand",
+          "Use each side’s first row label. Record the two store IDs and the control rate minus the adopter rate. A positive gap means the adopter had fewer stockouts."
+        ],
+        [
+          8,
+          "Keep the interval with its estimate",
+          "The endpoints are the model’s retained-target estimate plus or minus 1.96 standard errors. The validity of this approximation depends on its error assumptions. Matching alone cannot supply this interval."
+        ],
+        [
+          10,
+          "Quantify concentration of weights",
+          "`reuse @ reuse` sums squared counts. Dividing the squared total uses by this number gives the equivalent count of equally weighted controls under independent, equal-variance control outcomes. `.max()` reports the most frequent use of a single store."
+        ]
+      ],
+      "probe": "print(answer['first_pair'])\nprint(np.round([adjusted, all_adopters, answer['effective_controls']], 3).tolist())",
+      "why": "The first observed reduction is 4.375 points. Extending the model average from 18 retained adopters to all 26 raises it from about 2.980 to 3.384. Representing the eight excluded stores needs more extrapolation. The repeated weights provide about 8.53 equally weighted controls’ worth of precision under the stated assumptions.",
+      "expected": "['S054', 'S051', 4.375]\n[2.98, 3.384, 8.526]"
+    }
+  ]
+}

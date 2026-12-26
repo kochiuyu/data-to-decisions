@@ -21,7 +21,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +254,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -476,7 +478,7 @@ def expanded_results(w,core):
 
 # Enumerate backdoor paths in two small, explicitly specified competing stories.
 # A: measured baseline workload W causes both offer D and outcome Y.
-# B: unmeasured management U also causes D and Y; recorded W is just one measured cause.
+# B: unrecorded ability U also causes D and Y; recorded W is just one measured cause.
 paths_a = [['D','W','Y']]
 paths_b = [['D','W','Y'],['D','U','Y']]
 def open_fork_paths(paths,controls):
@@ -484,7 +486,16 @@ def open_fork_paths(paths,controls):
     return [path for path in paths if not set(path[1:-1]).intersection(controls)]
 assert open_fork_paths(paths_a,{'W'})==[]
 assert open_fork_paths(paths_b,{'W'})==[['D','U','Y']]
+# A separate lottery. Each row is one worker, columns are offer, attendance and score.
+workers = np.array([[1,1,90], [1,1,90], [1,0,70], [1,0,70],
+                    [0,0,90], [0,0,90], [0,0,70], [0,0,70]])
+offer, attend, score = workers.T
+usual = score[offer == 0].mean()
+assigned_gap = score[offer == 1].mean() - usual
+attendee_gap = score[attend == 1].mean() - usual
+assert assigned_gap == 0 and attendee_gap == 10
 answer = dict(story_a_open=open_fork_paths(paths_a,{'W'}),
+              offer_gap_points=float(assigned_gap),attendee_gap_points=float(attendee_gap),
               story_b_open=open_fork_paths(paths_b,{'W'}),identified_from_W_alone=[True,False])
 
 print(json.dumps(answer, indent=2, allow_nan=False))

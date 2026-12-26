@@ -2,8 +2,21 @@
 import ast,contextlib,io,json,re
 from html import escape
 from course_practice import WORK,TASKS,evidence
+from python_walkthrough import PracticeGuide, nbcode
 
 def md(id,text):
+    # Narrow notebook viewers reserve a gutter for the execution number.
+    # Break long prose expressions at operations without adding characters
+    # to the text students copy. Never touch executable or output cells.
+    def small_code(value):
+        value = re.sub(r'(?<=[\w\]\)])(?=[.\[])|(?<=[,(@=])(?=[^\s)])', '<wbr>', value)
+        return '<code style="white-space:pre-wrap;overflow-wrap:anywhere">'+value+'</code>'
+    if id.startswith(('stage-note-', 'p-')):
+        text = re.sub(r'\x60([^\x60\n]+)\x60',
+                      lambda m:small_code(escape(m[1])) if len(m[1])>=25 else m[0], text)
+    text = re.sub(r'<code>([^<\n]{25,})</code>', lambda m:small_code(m[1]), text)
+    text = re.sub(r'<table><caption>.*?</tbody></table>',
+                  lambda m:'<div style="max-width:100%;overflow-x:auto">'+m[0]+'</div>', text, flags=re.S)
     return dict(cell_type='markdown',id=id,metadata={},source=text.splitlines(keepends=True))
 
 def code(id,text,count=None,output='',hidden=False):
@@ -276,7 +289,7 @@ def extension_hints(text):
     assert all(item.startswith(f'{i}. ') for i,item in enumerate(parts,1)), text
     return parts
 
-def extension_note(n, questions, check, snippet):
+def extension_note(n, questions, check, snippet, guide):
     """Keep the optional experiment separate from the reproducible lab output."""
     hint, *answers = check
     instructions = ('Copy the Python below into a new code cell at the end of this notebook. '
@@ -301,8 +314,8 @@ def extension_note(n, questions, check, snippet):
                 items[-1] += '<p>'+escape(line)+'</p>'
         assert len(items) == len(hints), n
         return '<ol>'+''.join('<li>'+item+'</li>' for item in items)+'</ol>'
-    fence = chr(96) * 3
-    examples = [f'{fence}python\n{part}\n{fence}' for part in blocks]
+    # Keep each block intact and copyable even on a phone.
+    examples = [nbcode(part) for part in blocks]
     return md(f'extension-{n}', '\n\n'.join([
         '## Optional extension',
         'Predict the result before opening the hint. Give your recommendation with units and one assumption.',
@@ -310,14 +323,18 @@ def extension_note(n, questions, check, snippet):
         '<details><summary>Hints by question</summary>'+numbered(hints)+'</details>',
         '<details><summary>Try the optional Python</summary>',
         instructions, *examples, '</details>',
+        guide,
         '<details><summary>Check the extension and decision</summary>'+numbered(answers)+'</details>\n'
     ]))
 
-def worked_cells(source,tail,n,technical,namespace):
-    cells=[md(f'intro-{n}',f'# Lesson {n}: worked reference\n\nTry the practice notebook first. This file reconstructs the lesson example. Predict each result, run its cell and inspect the named variable in a new code cell before opening the check. The last calculation prints a full results record. Below that output you can try the extension without reopening the website.\n'),
+def worked_cells(source,tail,n,technical,namespace,walk=None):
+    cells=[md(f'intro-{n}',f'# Lesson {n} · Worked example\n\nUse this notebook to learn the method. Open the separate practice file for an independent problem. Predict each result and run the whole cell with Shift + Enter. Open **Read the Python line by line** below the cell for help. Insert the short print check in a new cell and compare your output. The final cell prints the complete reference results, followed by an optional extension.\n'),
            md(f'setup-note-{n}','## Shared setup\n\nUse Python 3.12 with NumPy, pandas, SciPy and scikit-learn. No data download is needed. Run the folded cell below even if you see saved results. It defines the case generator and usually prints nothing. To check setup, run `print(world()["panel"].shape[0])` in a new code cell. Expect 150 stores × 32 weeks = 4,800 rows before filtering. After a restart, rerun all code cells from the top.\n'),
            code(f'setup-{n}',source+'\n',1,hidden=True),
            md(f'worked-note-{n}','## Reconstruct the analysis\n\n'+technical+'\n')]
+    if walk is not None:
+        walk.shared.bind(source)
+        cells[1]['source'].extend(('\n'+walk.intro(notebook=True)).splitlines(keepends=True))
     steps=split_steps(tail)
     guides=STAGE_GUIDES.get(n)
     if guides is not None:
@@ -333,6 +350,11 @@ def worked_cells(source,tail,n,technical,namespace):
         captured=io.StringIO()
         with contextlib.redirect_stdout(captured):exec(compile(part,f'lesson{n}-stage-{i}','exec'),namespace)
         cells.append(code(f'stage-{n}-{i}',part,i+1,captured.getvalue()))
+        if walk is not None:
+            explanation=walk.record(i,part,namespace,title,prompt)
+            cells.append(md(f'walkthrough-{n}-{i}',explanation))
+            if i==walk.figure.step:
+                walk.figure.attach(cells[-1])
     return cells
 
 STARTERS={
@@ -349,6 +371,7 @@ STARTERS={
 }
 
 def publish_practice(write,n,source,metadata):
+    guide=PracticeGuide(n)
     prompt,flaw,transfer,criteria=TASKS[n]
     # Put the observations before the prediction, using the same data in both notebooks.
     if n==6:
@@ -434,7 +457,7 @@ def publish_practice(write,n,source,metadata):
            md(f'p-explain-response-{n}','Your explanation: …\n'),
            md(f'p-setup-note-{n}','## Shared support code\n\n'+setup+' If a later cell says a name is undefined, run setup and the preceding work cells again.\n'),
            code(f'p-setup-{n}',source+'\n',hidden=True),
-           md(f'p-reconstruct-{n}','## 2. Reconstruct\n\n'+prompt+'\n\nReplace `None` with your calculation. Running the starter successfully is not evidence that the exercise is complete. Inspect your outputs and include units.\n'),
+           md(f'p-reconstruct-{n}','## 2. Reconstruct\n\n'+prompt+'\n\nReplace `None` with your calculation. Inspect your outputs and include units.\n\n'+guide.start()),
            code(f'p-work-{n}',work),
            md(f'p-interpret-{n}','Interpret your result here. What does it tell you, and which assumption matters most? …\n'),
            md(f'p-diagnose-{n}','## 3. Diagnose\n\n'+flaw+'\n\nName the mistaken step, show its consequence, and write a corrected version.\n'),
@@ -488,12 +511,17 @@ print(matched_reduction, model_reduction_retained, model_reduction_all_adopters)
             ['Explain','Reconstruct','Diagnose','Transfer'],
             [explain,reconstruction,flaw,transfer],[concepts[n],*parts]),1):
         reasoning += f'\n### {i}. {label}\n\n<details><summary>Review the question</summary>\n\n{question}\n\n</details>\n\n{response}\n'
-    solutions=[md(f's-intro-{n}',f'# Lesson {n}: practice solutions\n\nTry the practice notebook first. Read the numbered answers below the output or run the code to reproduce it.\n\n{case}\n\n{setup}\n'),
+    solutions=[md(f's-intro-{n}',f'# Lesson {n} · Practice solutions\n\nTry the practice notebook first. Run the cells in order or read the saved results. Open **Read the Python line by line** for a calculation and its output check. The numbered answers follow the final report.\n\n{case}\n\n{setup}\n'),
                code(f's-setup-{n}',source+'\n',1,hidden=True)]
-    for i,part in enumerate(split_steps(WORK[n]),1):
-        solutions.extend([md(f's-note-{n}-{i}','## '+title_for(part,i)+'\n'),code(f's-work-{n}-{i}',part,i+1)])
+    chunks=split_steps(WORK[n])
+    assert len(chunks)==len(guide.steps), (n,len(chunks))
+    for i,part in enumerate(chunks,1):
+        title=guide.steps[i-1]['title']
+        solutions.extend([md(f's-note-{n}-{i}',f'## {i}. {title}\n'),code(f's-work-{n}-{i}',part,i+1)])
         exec(compile(part,f'practice-solution-{n}-{i}','exec'),scope)
+        solutions.append(md(f's-guide-{n}-{i}',guide.solution(i,part,scope)))
     output=json.dumps(scope['answer'],indent=2,allow_nan=False)+'\n'
+    solutions.append(md(f's-report-{n}','## Full report\n\nThe last cell turns the dictionary `answer` into text. `indent=2` groups related results visually. `allow_nan=False` stops if any number is missing or infinite. Follow the named fields below to check your reasoning.\n'))
     solutions.extend([code(f's-result-{n}',"print(json.dumps(answer, indent=2, allow_nan=False))\n",sum(c['cell_type']=='code' for c in solutions)+1,output),
                       md(f's-reasoning-{n}',reasoning+'\n### Reading the output\n\n'+SOLUTION_NOTES[n]+'\n')])
     save('practice-solutions',solutions)

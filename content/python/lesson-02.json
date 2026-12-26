@@ -1,0 +1,189 @@
+{
+  "goal": "Read the same 150 stores three ways. Count who crosses a limit, measure how demand and shortages move together, then check whether a pattern survives within delivery groups.",
+  "helpers": [
+    "`world()['stores']` gives every store its baseline demand, baseline stockout rate and delivery group. Long lead means delivery in four or five days. Short lead means two or three days. The name `visits` refers to how many stores a cutoff would flag.",
+    "Use a labelled pandas table for group comparisons. Use a NumPy array for calculations that depend on position. In both cases the paired measurements must refer to the same stores."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          1,
+          "Find the unit of observation",
+          "`world()` builds the simulated case and `['stores']` opens the store profiles. This table holds one row per store. `baseline_rate` is a stockout percentage measured before any intervention. A value of 12 means 12%."
+        ],
+        [
+          2,
+          "Make two sets of rates",
+          "`.groupby('risk_group')` splits the store rows by usual delivery time. The dot then selects just `baseline_rate`. No averages have been taken yet. You can now ask exactly the same question within each group."
+        ],
+        [
+          3,
+          "Describe the centre in two ways",
+          "`.agg` takes a list of operations. `count` counts nonmissing rates. `mean` balances all the rates equally, while `median` finds the middle after sorting. The resulting rows are labelled by delivery group."
+        ],
+        [
+          4,
+          "Read the long line from the inside out",
+          "For one limit, `lambda rates: (rates > limit).sum()` is a small unnamed function. It tests every store in a group and adds the True entries. `groups.apply(...)` does this for each group. The expression inside `{}` repeats the process for 10, 12 and 15 and uses each number as a key. `pd.DataFrame` turns those keys into three columns of counts."
+        ],
+        [
+          5,
+          "Choose the denominator deliberately",
+          "`visits[10]` selects the column headed by the number 10. Divide each group’s count above 10% by that same group’s store count. Pandas lines up the labels automatically. Multiplying by 100 reports a percentage within each group."
+        ],
+        [
+          7,
+          "Check two kinds of result",
+          "`.sum()` adds down the two group rows for each limit. `.tolist()` makes the totals easy to compare with the expected list. The following line checks the average over all stores. `np.isclose` tolerates tiny differences from storing decimal numbers."
+        ],
+        [
+          9,
+          "Keep the values in store order",
+          "`.to_numpy()` takes the rate values out of the labelled table. This one-dimensional array is useful for numerical functions. Store labels no longer travel alongside the numbers, so keep their order aligned with demand."
+        ],
+        [
+          11,
+          "Turn rates into a histogram",
+          "`np.arange(0, 36, 4)` produces boundaries 0, 4, …, 32. `np.histogram` returns two objects. The names on the left receive the number in each interval and its boundaries. A rate of 12 goes into the 12 to under 16 bin. Only the final bin includes its right endpoint. Check that the counts cover all 150 stores."
+        ],
+        [
+          12,
+          "Measure the spread between stores",
+          "`.std(ddof=1)` uses the sample standard deviation. The option tells Python to divide the squared deviations by 150 minus 1 before taking the square root. The result is expressed in percentage points."
+        ],
+        [
+          14,
+          "Read a number from a matrix",
+          "`np.corrcoef` produces a two-by-two table of correlations. Row 0 refers to demand and column 1 to the rate, so `[0,1]` retrieves the cross-correlation. Python starts counting positions at zero. The last assertion checks the spread. The next cell checks the correlation."
+        ]
+      ],
+      "question": "If every long-lead store were flagged, how many stores above 10% would be missed? How many stores are in each denominator?",
+      "probe": "print(summary['count'].tolist())\nprint(visits[10].tolist())\nprint(summary['share_above_pct'].round(1).tolist())",
+      "why": "The rows are long lead, then short lead. Of 79 long-lead stores, 78 exceed 10%. Of 71 short-lead stores, 52 exceed it. A long-lead-only list misses 52 of the 130 stores above target and flags one store at or below target.",
+      "trap": "The share above target among long-lead stores is 78/79. The share of above-target stores with long delivery times is 78/130. Start each sentence with the group you are looking inside.",
+      "expected": "[79, 71]\n[78, 52]\n[98.7, 73.2]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Keep the same pairs",
+          "Compare the earlier correlation with the reference. `x` then takes the demand column out of the very same store table that supplied `rates`. Position 0 in each array still belongs to one store."
+        ],
+        [
+          3,
+          "Give every store a signed contribution",
+          "Subtract the mean of demand from every demand and the mean rate from every rate. `*` multiplies corresponding positions. Two above-average measurements give a positive product. Two below-average measurements do too. Deviations on opposite sides give a negative product."
+        ],
+        [
+          4,
+          "Average the products with a sample correction",
+          "`.sum()` combines the signed contributions. `len(x)-1` gives 149 because the means were estimated from the sample. The result, covariance, is in demand units times percentage points. Measuring demand in dozens would change its size."
+        ],
+        [
+          5,
+          "Verify the calculation with a library",
+          "`np.cov(x,rates,ddof=1)` constructs a covariance matrix using the same divisor. The diagonal entries are variances. `[0,1]` reads the covariance between the two variables. The assertion checks your hand calculation."
+        ],
+        [
+          6,
+          "Remove the measurement units",
+          "Divide by the product of the two sample standard deviations. Each cancels its own units. The resulting correlation is a number between −1 and 1 when both variables vary. Its sign tells you which direction the two measurements tend to move together."
+        ]
+      ],
+      "question": "Can you recover the correlation from the covariance? Try dividing the first number by the product of the next two before you reveal the output.",
+      "probe": "print(round(float(covariance), 3), round(float(x.std(ddof=1)), 3), round(float(sample_sd), 3))\nprint(round(float(correlation), 3))",
+      "why": "9.664 divided by about 11.414 × 2.395 gives 0.354. Stores with higher demand tend to have higher stockout rates. A single store can still have high demand and a low rate.",
+      "trap": "A correlation of 0.354 is neither a 35.4% increase in shortages nor a change per extra unit of demand. It describes a linear association.",
+      "expected": "9.664 11.414 2.395\n0.354"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Repeat a calculation for each delivery group",
+          "`{}` starts an empty dictionary, a collection you can look up by name. Each trip through the `for` loop gives you two things. `name` is a group label and `g` contains that group’s store rows. Only the indented lines repeat."
+        ],
+        [
+          4,
+          "Mark the middle half of the rates",
+          "`.quantile([.25,.5,.75])` asks for the lower quartile, median and upper quartile. These locate the 25th, 50th and 75th percentiles of the group’s sorted rates. They tell you about typical spread even when a few values are extreme."
+        ],
+        [
+          5,
+          "Recalculate the relationship",
+          "`.corr(...)` pairs each store’s demand with its stockout rate within `g` and returns the Pearson correlation. Repeating this within each delivery group helps check whether the overall pattern depends entirely on differences between the two groups."
+        ],
+        [
+          6,
+          "Save each group’s answers",
+          "`dict(...)` packages the store count, the three quartiles and the correlation. `group_checks[name] = ...` saves the package under its group label. Without this line the next pass through the loop would overwrite the local values of `q` and `corr`."
+        ],
+        [
+          7,
+          "Classify the observed rates",
+          "`pd.cut` assigns each store to a band using fixed limits. `-np.inf` and `np.inf` extend the end bands indefinitely. Right endpoints are included by default. Exactly 10 goes in the first band and exactly 15 goes in the second."
+        ],
+        [
+          9,
+          "Make a distribution within the group",
+          "`value_counts(sort=False)` counts stores in band order. Dividing by `len(g)` turns counts into shares. `np.isclose` checks that together they account for the entire group. The variable `shares` is replaced each time the loop runs."
+        ],
+        [
+          10,
+          "Check that the two groups cover everyone",
+          "The indentation ends. The expression inside `sum(...)` takes the stored `n` from each dictionary in `group_checks.values()`. This time `g` stands for one saved package of answers. Together the counts must be 150."
+        ]
+      ],
+      "question": "Does the positive demand relationship persist within both groups? Read the stored correlations in group order.",
+      "probe": "print([(name, round(float(info['r']), 3)) for name, info in group_checks.items()])",
+      "why": "`.items()` gives a label and a package for each entry. The expression in brackets builds a list of pairs. Correlations are about 0.428 for long lead and 0.379 for short lead. Both remain positive, so the overall sign is also present within each group.",
+      "trap": "A within-group correlation can still reflect differences in store size, staffing or local demand. The calculation cannot tell you what would happen if you changed a delivery contract."
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Try two histogram widths",
+          "The indented block runs twice. With width 2, `np.arange` makes edges at 4, 6, …, 24. With width 4, they are 4, 8, …, 24. Adding `width` to the stopping value keeps 24 among the boundaries."
+        ],
+        [
+          4,
+          "Count stores between consecutive edges",
+          "`np.histogram` returns counts and edges. The single underscore is a conventional spare name for the second result because you already know the edges. After the loop `counts` holds only the last pass."
+        ],
+        [
+          5,
+          "Turn a count into a height",
+          "Divide by 150 stores to get the share in a bin, then by the width in percentage points to get its density. For example, 59 stores in an interval four points wide give a height of 59 ÷ (150 × 4). Multiply by four to get back the share."
+        ],
+        [
+          7,
+          "Check that the area adds to one",
+          "The first check catches stores outside the chosen limits. `np.diff(edges)` subtracts neighbouring boundaries. Multiplying each height by its own width gives the area of each bar. `.sum()` should give 1, allowing for decimal precision."
+        ],
+        [
+          8,
+          "Now group by demand, using equal counts",
+          "`pd.qcut` sorts demand values and cuts at quantiles to make five groups. `.assign(bin=...)` returns a copy with a new column called `bin`. Demand boundaries can be uneven because the aim here is roughly equal numbers of stores."
+        ],
+        [
+          9,
+          "Describe the rates in those demand groups",
+          "`.groupby('bin', observed=True)` uses the intervals represented in the data. Select `baseline_rate` and take its mean within each interval. The result has five percentages."
+        ],
+        [
+          10,
+          "Explain the coincidence of the two means",
+          "Here each of the five groups has exactly 30 stores. Giving each group one-fifth of the weight therefore gives each store an equal vote. Compare that average with the mean of the original 150 rates."
+        ]
+      ],
+      "question": "Check the five group sizes before deciding whether a simple average of their means is justified.",
+      "probe": "print(binned.groupby('bin', observed=True).size().tolist())\nprint(round(float(bin_means.mean()), 3), round(float(rates.mean()), 3))",
+      "why": "All five groups contain 30 stores. Both calculations give a mean of 12.742%. The two delivery groups earlier had 79 and 71 stores, so you would weight their means by those counts instead.",
+      "trap": "`cut` uses fixed boundaries and `qcut` uses sample quantiles. Tied values at a quantile boundary can produce uneven groups. Always inspect the counts.",
+      "expected": "[30, 30, 30, 30, 30]\n12.742 12.742"
+    }
+  ]
+}

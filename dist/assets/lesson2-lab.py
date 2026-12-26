@@ -1,3 +1,8 @@
+# Lesson 2 worked example. Python 3.12, no external data files.
+# Install once in your course environment: python -m pip install numpy==2.3.5 pandas==2.2.3 scipy==1.17.0 scikit-learn==1.8.0
+# Run from the download folder: python lesson2-lab.py
+# Compare the printed values with lesson2-results.json before rounding.
+# The optional exercise is in the worked notebook and the lesson appendix.
 """One reproducible retail world for all ten lessons. No external data required.
 
 Units: 150 stores, 32 weeks, 140 scheduled product-days per store-week.
@@ -21,7 +26,7 @@ SPEC = dict(case='Retail stockouts and replenishment alerts', seed=SEED,
     stores=150, weeks=32, exposure=140, currency='CU',
     outcome='stockout product-days / 140 × 100',
     cost_per_stockout_day=6, weekly_alert_fee=12, weekly_extra_holding_cost=8,
-    cost_definition='6 × stockout product-days + 20 when alerts are offered',
+    cost_definition='6 CU per stockout product-day plus 20 CU per store-week when alerts are active',
     cost_status='Management accounting scenario; no claim about recovered sales',
     decision='Reduce stockouts profitably; decide where to expand alerts',
     releases=[dict(name='Baseline',weeks='1–16',cohort='All 150 stores'),
@@ -254,7 +259,9 @@ def prediction_analysis():
 @lru_cache(maxsize=1)
 def all_results():
     w=world(); p=w['panel']; stores=w['stores']; out={}
-    raw=w['raw']; dedup=raw.drop_duplicates(['store_id','week']); flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
+    raw=w['raw']; dedup=raw.drop_duplicates()
+    assert not dedup.duplicated(['store_id','week']).any(), 'Resolve conflicting reports first'
+    flagged=dedup.stockout_days.isna()|(dedup.stockout_days<0)
     fixed=dedup.merge(w['repairs'][['store_id','week','stockout_days']],on=['store_id','week'],how='left',suffixes=('','_ledger'),validate='one_to_one')
     fixed.loc[fixed.stockout_days.isna()|(fixed.stockout_days<0),'stockout_days']=fixed.stockout_days_ledger
     fixed=fixed.sort_values(['store_id','week'])
@@ -475,13 +482,13 @@ def expanded_results(w,core):
     return out
 
 stores = world()['stores']
-worked_mean = stores.baseline_rate.mean()
-summary = stores.groupby('risk_group').baseline_rate.agg(['count','mean','median'])
-above = stores.assign(above=stores.baseline_rate > 10).groupby('risk_group').above.mean()
-assert np.isclose(worked_mean, lesson_result(2)['mean'])
+groups = stores.groupby('risk_group').baseline_rate
+summary = groups.agg(['count','mean','median'])
+visits = pd.DataFrame({limit: groups.apply(lambda rates: (rates > limit).sum()) for limit in [10,12,15]})
+summary['share_above_pct'] = 100 * visits[10] / summary['count']
+assert visits.sum().tolist() == [130,88,29]
+assert np.isclose(stores.baseline_rate.mean(), lesson_result(2)['mean'])
 
-# Inspect distribution and association using the same store profiles.
-stores = world()['stores']
 rates = stores.baseline_rate.to_numpy()
 counts, edges = np.histogram(rates, bins=np.arange(0, 36, 4))
 assert counts.sum() == 150

@@ -1,0 +1,326 @@
+{
+  "goal": "Turn 800 weekly reports into 50 changes. Use those changes to estimate what might have happened without the rollout, then check whether another plausible improvement could explain enough of the saving to change the decision.",
+  "helpers": [
+    "The names beginning `l10_` belong to Lesson 10. The rollout begins in week 25. `offer` labels the adopter group before and after that date. `active` switches to 1 only when the group actually has alerts.",
+    "`difference(first, second)` subtracts the second mean from the first and returns an estimate and Welch interval. `fit_ols` fits least squares and returns coefficients, a robust covariance matrix and residuals. When reading a reported effect, always check which group comes first."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          3,
+          "Start with the stores in the rollout",
+          "`world()` returns the course data. Select weekly rows with the rollout label from weeks 17 through 32, including both ends. `.copy()` makes a separate working table for the new columns. Expect 50 stores × 16 weeks."
+        ],
+        [
+          5,
+          "Check both the calendar and assignment",
+          "`len` counts rows. `.duplicated(['store_id','week']).any()` detects a repeated store-week. Group by store, count distinct `offer` labels with `.nunique()` and require one. `offer` records which stores belong to the rollout group throughout, even in the weeks before activation."
+        ],
+        [
+          7,
+          "Separate group membership from timing",
+          "`week>=25` returns True for the last eight weeks. `.astype(int)` gives 0 before and 1 afterwards. The product `offer*after` is 1 only for a rollout adopter after implementation. Compare that product with `active` for every weekly record."
+        ],
+        [
+          8,
+          "Count the reports on each side",
+          "Group by store and period. `.size()` counts rows for every combination and `.eq(8).all()` requires all those counts to equal eight. Later checks also confirm both periods exist for every store."
+        ],
+        [
+          10,
+          "Make a two-period table",
+          "Group by store ID, group membership and period. Select the stockout percentage and average the eight equally exposed weeks. `.reset_index()` restores ordinary columns. There should be 100 rows with no repeated store and period."
+        ],
+        [
+          11,
+          "Put the two rates side by side",
+          "`.pivot(...)` makes a row for each store and its group. `after` supplies the two column labels, 0 and 1. `values='stockout_rate'` says what goes in each position. This rearranges existing period means without taking another average."
+        ],
+        [
+          13,
+          "Give the periods readable names",
+          "The dictionary `{0:'pre',1:'post'}` changes headings from numbers to words. Move ID and group back into columns, then sort by ID. The first `.any()` checks for blanks within each column and the second checks across columns. Require 50 complete store rows."
+        ],
+        [
+          14,
+          "Keep each store paired with itself",
+          "For each store subtract its earlier rate from its later rate. A negative `change` means fewer shortages. You now have a single change for each store and retain the two percentages that produced it."
+        ]
+      ],
+      "question": "Follow S101 through the reshaping. How many weekly rows, period rows and store changes are there?",
+      "probe": "print(len(l10_rows), len(l10_periods), len(l10_v))\nprint(l10_v.iloc[0].store_id)\nprint(l10_v[['pre', 'post', 'change']].iloc[0].round(3).tolist())",
+      "why": "The 800 weekly records produce 100 period means and 50 store changes. S101 goes from 13.036% to 10.179%. Its change of −2.857 points includes anything else that happened during the same weeks.",
+      "trap": "A store in the rollout group already has `offer=1` before week 25. Grouping by `active` instead would mix those earlier observations with the comparison stores.",
+      "expected": "800 100 50\nS101\n[13.036, 10.179, -2.857]"
+    },
+    {
+      "lines": [
+        [
+          1,
+          "Attach only earlier store characteristics",
+          "Select the ID and three pre-existing characteristics from the profiles, then join using the same ID. `validate='one_to_one'` prevents duplicate profiles from giving some stores more weight. The following group counts guard against losing stores during the join."
+        ],
+        [
+          3,
+          "Separate two groups of changes",
+          "A condition inside brackets selects rows. `offer==1` gives adopters and `offer==0` gives comparison stores. The chained equality checks that both contain 25 stores. The design still compares two groups whose starting rates can differ."
+        ],
+        [
+          4,
+          "Choose the sign for a reduction",
+          "`difference` takes the first group’s mean minus the second’s. Here that means the comparison group’s change minus the adopters’ change. A positive value means adopters improved more, or deteriorated less. The result includes a standard error and interval."
+        ],
+        [
+          5,
+          "Construct the missing alternative",
+          "Start with the adopters’ own pre-rollout rate. Add the average change in comparison stores. If the groups would have changed in parallel without the rollout, this estimates the adopters’ post-period mean without the programme."
+        ],
+        [
+          6,
+          "Keep a reference for later checks",
+          "`lesson_result(10)` supplies the saved calculation for this case. Keep the unrounded values from the store records for all later cost calculations."
+        ]
+      ],
+      "question": "Did the comparison group improve or worsen? Check the estimated path without alerts and the observed adopter rate.",
+      "probe": "print(np.round([l10_c.change.mean(), l10_a.change.mean()], 3).tolist())\nprint(np.round([l10_counterfactual, l10_a.post.mean(), l10_effect['value']], 3).tolist())",
+      "why": "Comparison rates rise by 1.239 points. Adopter rates fall by 3.346 points. Applying the comparison rise to the adopters’ baseline gives 14.971% without alerts under parallel trends. The observed 10.386% implies a reduction of about 4.586 points using full precision.",
+      "trap": "The missing path is an estimate. A supplier change affecting only adopters at the same time would make the comparison trend a questionable guide.",
+      "expected": "[1.239, -3.346]\n[14.971, 10.386, 4.586]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Build four switches for the four group means",
+          "There are 100 store-period rows. Stack a constant, the group indicator, the period indicator and their product. Only the adopters in the later period have the product equal to one. A model with one parameter per group-period combination is called saturated for those four means."
+        ],
+        [
+          3,
+          "Fit all groups at once",
+          "Least squares finds an intercept for the comparison group before rollout, a starting difference for adopters, a time change for comparison stores and an extra change for adopters. `[0]` extracts those four coefficients in column order."
+        ],
+        [
+          5,
+          "Fit the changes directly as a second route",
+          "`l10_F` has one row per store and two columns, a constant and the offer indicator. Regress each store’s change on group membership. The slope measures adopters’ change minus the comparison change. The underscore receives residuals that this step does not need."
+        ],
+        [
+          6,
+          "Write the four possible designs by hand",
+          "The rows correspond to comparison before, adopter before, comparison after and adopter after. For example `[1,1,0,0]` uses only the intercept and the initial group gap. The last row has all entries switched on."
+        ],
+        [
+          8,
+          "Check cell means against the data",
+          "`@` multiplies each of the four input rows by the estimated coefficients and adds the active terms. `np.allclose` compares the resulting array with the four observed means, in the same order."
+        ],
+        [
+          10,
+          "Translate the coefficient into a reduction",
+          "`l10_beta[3]` measures the additional change for adopters. `l10_fd[1]` does the same in the change regression. Both subtract comparison from adopter. Negating either gives the lesson’s comparison-minus-adopter reduction. Check that reduction against the reference."
+        ]
+      ],
+      "question": "What signs do both regressions report? Which of the four means does the all-ones row predict?",
+      "probe": "print(l10_predictions.round(3).tolist())\nprint(np.round([l10_beta[3], l10_fd[1], l10_effect['value']], 3).tolist())",
+      "why": "The last row gives 10.386%, the observed adopter mean after rollout. The two regression coefficients are both about −4.586 points. We report that relative decline as a positive 4.586-point reduction.",
+      "trap": "The four means can be fitted exactly even if the parallel-trends assumption fails. Agreement between the two calculations verifies the arithmetic, leaving the causal assumption to be justified.",
+      "expected": "[10.357, 13.732, 11.596, 10.386]\n[-4.586, -4.586, 4.586]"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Start from variation among store changes",
+          "Take the sample variance of the 25 changes in each group using `ddof=1`. Turn the pair into an array and divide each variance by 25 to estimate its contribution to the variance of the group mean."
+        ],
+        [
+          4,
+          "Combine independent contributions",
+          "Add the two contributions and take their square root. Differences within a store have already been taken. The independence assumption is now across stores. If many stores share shocks, that deserves separate attention."
+        ],
+        [
+          5,
+          "Work out the reference distribution",
+          "Square the sum of the two contributions for the numerator. For the denominator, square each separately, divide each by its own 24 degrees of freedom and add. This is Welch’s approximation when group variances need not agree."
+        ],
+        [
+          7,
+          "Make a lower and an upper endpoint together",
+          "The 97.5th percentile of the t curve provides the multiplier. Multiplying the array `[-1,1]` by the margin gives one negative and one positive offset. Adding the estimate to both produces a two-sided approximate 95% interval."
+        ],
+        [
+          8,
+          "Check lower then upper",
+          "`np.allclose` verifies the endpoints against the stored report. Their units are percentage points of reduction. The interval quantifies variation across stores under the statistical model."
+        ]
+      ],
+      "question": "Which arm contributes more to the variance of the difference? Use the standard error to check the interval width.",
+      "probe": "print(l10_parts.round(4).tolist())\nprint(np.round([l10_se, l10_df], 3).tolist())\nprint(l10_ci.round(3).tolist())",
+      "why": "The comparison stores contribute 0.0626 squared points and the adopters 0.0475. The standard error is about 0.332 points. With about 47.11 degrees of freedom the interval is 3.918 to 5.253 points.",
+      "trap": "Even a narrow interval would not include bias from a second change occurring only among adopters. Later you can calculate how large such a competing change would need to be.",
+      "expected": "[0.0626, 0.0475]\n[0.332, 47.107]\n[3.918, 5.253]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Recover each store-period error",
+          "Use the 100 rows from the two-period table. `l10_X@l10_beta` predicts the appropriate group-period mean. Subtract from each actual percentage to find what remains for that store at that time."
+        ],
+        [
+          3,
+          "Prepare two four-by-four matrices",
+          "The inverse of `l10_X.T@l10_X` describes the design and is used on either side of the covariance formula. `np.zeros((4,4))` starts the middle matrix at zero. Four rows and columns are needed because the model has four coefficients."
+        ],
+        [
+          5,
+          "Let the two records for a store move together",
+          "The loop visits one store at a time. `_` ignores the ID while `l10_g` contains the store’s two rows. `.index` gives the positions shared by the input table and residual array in this example. Multiply the transposed input rows by their two errors to get one four-entry contribution for this store."
+        ],
+        [
+          6,
+          "Combine within a store before combining stores",
+          "`np.outer` produces all pairwise products of the four entries. `+=` adds that four-by-four table to a running total. As each store’s two periods were already combined, their errors are allowed to move together. This is clustering by store."
+        ],
+        [
+          7,
+          "Allow for a finite number of groups",
+          "Multiply the middle sum on the left and right by the design inverse. The factors are 50/(50−1) for stores and (100−1)/(100−4) for period observations and fitted coefficients. The diagonal element at position 3 gives the interaction’s estimated variance."
+        ],
+        [
+          9,
+          "Try a different comparison on the changes",
+          "Return to one row per store. Add delivery time, location and the baseline rate to the intercept and group indicator. `fit_ols` now estimates an adjusted difference in changes. This changes the fitted comparison itself, whereas clustering changed how uncertainty was calculated."
+        ],
+        [
+          10,
+          "Keep the reduction sign",
+          "The coefficient at position 1 compares adopters with the comparison group. Reverse its sign before checking the adjusted reduction in the reference report."
+        ]
+      ],
+      "question": "Compare the clustered standard error with the change-based one. What else changes when you add the three store characteristics?",
+      "probe": "print(np.round([np.sqrt(l10_cluster[3, 3]), l10_se], 3).tolist())\nprint(np.round([l10_effect['value'], -l10_controlled[1]], 3).tolist())",
+      "why": "The two standard errors are about 0.333 and 0.332 points. The adjusted change comparison gives about 3.998 points, compared with 4.586 without the extra controls. Close standard errors do not establish that either set of identifying assumptions is correct.",
+      "trap": "The row labels serve as positions here because `l10_periods` was reset and kept in order. After sorting or dropping rows, rebuild the input array and reset the index before indexing it this way.",
+      "expected": "[0.333, 0.332]\n[4.586, 3.998]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Make the priority rule explicit",
+          "`np.where` assigns a weight of 2 to a store with delivery time of four days or more and 1 otherwise. These values describe the decision maker’s priorities. They were defined from starting conditions."
+        ],
+        [
+          3,
+          "Count units of weight, not just stores",
+          "The loop inside the brackets uses group 0 first, then group 1. `l10_v.offer==j` selects the matching weights. Add them separately within each group. The total can exceed the number of stores because some stores receive double weight."
+        ],
+        [
+          4,
+          "Apply the filter on both sides",
+          "For each group, select the changes and the corresponding weights in the same order. `np.average` multiplies each change by its weight and divides their sum by the group’s total weight. The group means remain in percentage points."
+        ],
+        [
+          5,
+          "Recover the weighted numerators",
+          "`zip` pairs each group’s weight total with that same group’s weighted mean. Their product recovers the weighted sum of changes and lets you check the hand calculation."
+        ],
+        [
+          6,
+          "Reproduce weighted least squares",
+          "Multiply each design row and its outcome by the square root of the same weight. `[:,None]` gives a column so the multiplier applies across the row. When least squares squares the scaled residual, the original weight is applied exactly once."
+        ],
+        [
+          8,
+          "Confirm the target of the comparison",
+          "The negative of the weighted offer coefficient must match the weighted comparison change minus the weighted adopter change. The last assertion checks that value against the priority rule in the report."
+        ]
+      ],
+      "question": "How many units of priority weight do the groups have? Does double weighting long waits materially change the estimated reduction?",
+      "probe": "print(l10_group_weights)\nprint(np.round(l10_weighted_changes, 4).tolist())\nprint(np.round([l10_effect['value'], -l10_wls[1]], 4).tolist())",
+      "why": "The two arms have 25 stores each but 34 and 48 units of weight. Their weighted changes are +1.2342 and −3.3519 points. The reduction moves from 4.5857 to 4.5862 points, a very small change in this case.",
+      "trap": "Weighting a store twice does not create a second independent store. This exercise changes whose outcomes receive priority. It does not fix an unmeasured competing shock.",
+      "expected": "[34.0, 48.0]\n[1.2342, -3.3519]\n[4.5857, 4.5862]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Pretend the rollout happened early",
+          "Filter to weeks 17–24, before anyone has alerts. `.assign` creates a temporary column `later`. The short function after `lambda` receives the filtered table and marks weeks 21–24 as 1. This produces two four-week periods with no true intervention."
+        ],
+        [
+          4,
+          "Rebuild store changes for the placebo",
+          "Average within store, group and half-period. `.unstack('later')` turns the two values of `later` into columns named 0 and 1. Subtract each store’s first-half average from its second-half average."
+        ],
+        [
+          6,
+          "Check for a gap before implementation",
+          "Apply the same comparison-minus-adopter calculation to the early changes. A placebo gap well away from zero would raise concern about the original trend comparison. Compare with the reference while remembering that a short, noisy check has limited power."
+        ],
+        [
+          10,
+          "Repeat within locations",
+          "The loop groups stores by `urban`. Calculate the difference in changes within each location and append its results to a list. `**l10_est` copies the estimate’s named fields into the new dictionary alongside the group label. Each subgroup now has fewer stores."
+        ],
+        [
+          11,
+          "Turn a weekly cost into a required reduction",
+          "At 140 checks per week, one percentage point corresponds to 140 × 0.01 = 1.4 product-days. At 6 currency units each it is worth 8.4. Divide 20 by 8.4 to find the number of points needed for break-even."
+        ],
+        [
+          12,
+          "Measure the room for a competing explanation",
+          "Subtract the break-even reduction from the estimated reduction. If an unrelated benefit unique to adopters explains this many points, the remainder attributed to alerts just pays for the programme. This is a sensitivity calculation, not an estimate of another event’s size."
+        ],
+        [
+          14,
+          "Check the money using full precision",
+          "Multiply the unrounded reduction by 8.4 and subtract 20 once per store-week. The last assertion checks this value before you round for the business report."
+        ]
+      ],
+      "question": "Suppose a separate improvement accounts for 2.5 points at adopter stores. Would the rollout still cover its cost?",
+      "probe": "print(round(float(l10_placebo['value']), 3))\nprint(np.round([l10_threshold, l10_shock, l10_saving], 3).tolist())\nprint(round(float(8.4 * (l10_effect['value'] - 2.5) - 20), 2))",
+      "why": "The early placebo is about −0.136 points. Break-even is 2.381 points and a competing 2.205 points would erase the estimated 18.52 currency units of weekly saving. At 2.5 competing points the remaining net saving is −2.48 per adopter per week.",
+      "trap": "A small placebo estimate cannot prove what would have happened later. Check the timing of supplier changes and staffing decisions. A 2.5-point shock is a scenario for discussion.",
+      "expected": "-0.136\n[2.381, 2.205, 18.52]\n-2.48"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Check a requirement before taking logs",
+          "Selecting both period columns gives a table. `>0` tests each cell and the two `.all()` calls check down the columns and then across them. A zero or negative value would make the natural log calculation invalid."
+        ],
+        [
+          3,
+          "Measure a relative change",
+          "Subtracting the earlier log rate from the later log rate gives the natural log of post divided by pre for each store. A fall from 20% to 10% has the same log change as a fall from 10% to 5%. Their absolute reductions differ."
+        ],
+        [
+          5,
+          "Compare the mean log changes",
+          "Regress log change on an intercept and the adopter indicator. The second coefficient is adopter minus comparison on the log scale. `np.exp` converts this difference to a ratio of growth factors. A value below 1 means a smaller proportional change for adopters."
+        ],
+        [
+          7,
+          "Verify the ratio directly",
+          "For each group take the average of the log changes and exponentiate it. This gives the geometric mean of the individual post/pre ratios. Divide the adopter factor at position 1 by the comparison factor at position 0. The result should match the exponentiated coefficient."
+        ],
+        [
+          8,
+          "Read the separate textbook example",
+          "`np.expm1(x)` evaluates the exponential of x minus 1. Multiplying by 100 converts the relative difference into percent. The supplied −0.179 is an illustration of the conversion, separate from the rollout estimate."
+        ]
+      ],
+      "question": "Convert the actual rollout coefficient to a percentage. Which parallel-trend assumption would justify interpreting it causally?",
+      "probe": "print(np.round(l10_geometric_ratios, 3).tolist())\nprint(round(float(l10_log_ratio), 3), round(float(100 * np.expm1(l10_log_beta[1])), 2))",
+      "why": "The geometric factors are about 1.126 and 0.755. Their ratio is 0.670, or about 32.97% lower for adopters relative to comparison growth. A causal interpretation needs parallel changes in log rates without the programme. Parallel changes in percentage points alone do not imply that.",
+      "trap": "A relative decline of 32.97% is different from 32.97 percentage points. Translate any proportional change back to quantities at a stated baseline before calculating savings.",
+      "expected": "[1.126, 0.755]\n0.67 -32.97"
+    }
+  ]
+}

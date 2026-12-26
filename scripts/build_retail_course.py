@@ -12,6 +12,10 @@ from skim_titles import add_skim_outline
 from lecture_structure import reorganize
 import student_route as route
 from short_lessons import short_lesson
+from learning_art import PLATES, illustration, replace_points, guide_existing_figures
+from refreshers import review, prerequisites
+from python_walkthrough import Walkthrough
+from additional_guides import ExtensionGuide
 from lesson_questions import SECTIONS, CHECK, NEXT, CALCULATION, appendix_questions
 from self_study import STUDY, DECISIONS, example, depth_start
 from practice_notebooks import worked_cells,publish_practice,extension_note,extension_hints
@@ -72,7 +76,9 @@ def lab_listing(n,source):
             else:
                 label=f'Lab {n}, step {i}. {title}'
                 note=p(label,prompt.replace('`',''),feedback.replace('`',''))
-            spans.append(f'<span data-lab-step="{i}" data-lab-note="{esc(note)}">{esc(fragment)}</span>')
+            # Only invite a live check after the last fragment of a complete cell.
+            finished=' data-complete-cell' if end == len(cell) else ''
+            spans.append(f'<span data-lab-step="{i}" data-lab-note="{esc(note)}"{finished}>{esc(fragment)}</span>')
     return ''.join(spans)
 
 def publish_lesson(n,result):
@@ -103,13 +109,15 @@ def publish_lesson(n,result):
     <div class="lesson-layout wrap"><aside class="roadmap"><details><summary>Lesson contents</summary>
     <ol>{roadmap}</ol></details><!--outline--></aside>
     <article><div class="brief" id="decision-brief" data-teaching-phase="Business motivation"><h2>{esc(study.follow_up)}</h2>{p(study.idea)}</div>'''
-    body+=depth_start(n,'method')+f'<div class="case-background">{p(c["inherited"],c["brief"])}</div>'
+    body+=review(n)+depth_start(n,'method')+f'<div class="case-background">{p(c["inherited"],c["brief"])}</div>'
+    reminders=prerequisites(n,sections)
     for s in sections:
         if s['id']=='read-data':
             body+='</details>'+example(n)+depth_start(n,'case')
         if s['id']=='independent-practice':
             body+='</details>'+route.practice(n)
         content=route.exercise(n,s['body']) if s['id']=='independent-practice' else s['body']
+        content=reminders.get(s['id'],'')+replace_points(n,s['id'],content)
         body+=f'<section class="lesson-step" data-present-source data-teaching-phase="{s["phase"]}" id="{s["id"]}"><h2>{esc(questions[s["id"]])}</h2><p class="lecture-phase">{s["phase"]}</p>{content}</section>'
     body+=route.self_check(n,c['practice_criteria'])
     if n==9:
@@ -122,14 +130,26 @@ def publish_lesson(n,result):
     reading=READINGS[n-1]
     cue=reading['cue']
     body=body.replace('<p class="lead">',outline([*c['scope'][:-1],cue])+'<p class="lead">',1)
-    body=body.replace('</h2>','</h2>'+outline(main_points['brief']),1)
+    opening=outline(main_points['brief'])
+    if n in PLATES:
+        opening=illustration(n,opening.split('>',1)[1].removesuffix('</template>'))
+    body=body.replace('</h2>','</h2>'+opening,1)
 
     body=body.replace('<summary>Compare your reasoning</summary>','<summary>Compare your reasoning</summary>'+outline(main_points['answer'],'answer'))
     body=body.replace('<summary>Compare with the simulated result</summary>','<summary>Compare with the simulated result</summary>'+outline(main_points['truth'],'answer'))
     body=body.replace(p(study.idea),p(study.idea)+p(reading['link']),1)
     body=body.replace(presentation_launch(),'<template class="opening-note">'+p(reading['link'])+'</template>'+presentation_launch(),1)
     body=apply_titles(body,n,titles=c['headlines'])
+    if n==1:
+        from reading_examples import explain_reading
+        body=explain_reading(body)
+    if n in PLATES:
+        assert body.count('class="lesson-art"') == 2, (n, 'Check opening and method illustrations')
     body=add_skim_outline(body,n)
+    body=guide_existing_figures(n,body)
+    raw=f'<a href="lesson-{n}-appendix.html#calculation">'
+    assert body.count(raw)==1, (n,'Expected the original appendix link')
+    body=body.replace(raw,f'<a href="lesson-{n}-appendix.html#python">Read the Python step by step</a> · '+raw)
     body=body.replace(route.steps(n),short_lesson(n)+route.steps(n),1)
     assert 'id="quick"' in body
     page=shell(c['title'],body+presentation_dialog(n),f'lesson-{n}.html');write(f'lesson-{n}.html',page);write(f'lesson-{n}-guide.html',page)
@@ -140,8 +160,7 @@ def publish_lesson(n,result):
     app+=f'<section id="uncertainty"><h2>Read the model and uncertainty</h2>{p(technical[2])}</section><section id="extension"><h2>Change one analytical choice</h2>{p(*technical[3].splitlines())}</section>'
     if 'extension_check' in c:
         hint,*answers=c['extension_check']
-        example_code = '<pre><code>'+esc(c['extension_code'])+'</code></pre>' if 'extension_code' in c else ''
-        app+=f'<details><summary>Hint for the extension</summary><div>{p(*extension_hints(hint))}{example_code}</div></details><details data-extension-answer><summary>Check the extension and decision</summary><div>{p(*answers)}</div></details>'
+        app+=f'<details><summary>Hint for the extension</summary><div>{p(*extension_hints(hint))}</div></details><details data-extension-answer><summary>Check the extension and decision</summary><div>{p(*answers)}</div></details>'
     app+=f'<section id="generation"><h2>How this case is generated</h2>{p("Each of 150 stores contributes 32 weeks of 140 product-days. The offer field identifies membership in the alert group throughout a store’s history. The active field tells you whether alerts were running that week.","Each study has 50 stores. From week 17, alerts run at 25 randomly selected pilot stores and at the voluntary adopters, whose choices depend on delivery time, location and baseline performance. In the rollout group, the 25 stores with the highest rates in weeks 1 to 8 start in week 25. A selected rollout store has offer = 1 in both weeks 24 and 25. Which week incurs the extra 20 CU? With three stockout product-days each week, week 24 costs 3 × 6 = 18 CU. Only week 25 has active = 1, so it costs 18 + 12 for alerts + 8 for holding stock = 38 CU.")}<ul><li>Suppose an urban store waits four days for delivery. Compare the same random number under both policies. A stockout occurs below 0.150 without alerts and below 0.108 with alerts.</li><li>Try 0.120 and 0.080. Which stockout would alerts prevent? What happens exactly at 0.108?</li></ul><details><summary>Inspect the numerical mechanism</summary><div>{p("The draw of 0.120 produces a stockout only without alerts. The draw of 0.080 produces one under both policies. At 0.108 the draw equals the alert threshold, so it falls below only the larger threshold. Alerts prevent that stockout too. For one product-day, p0 is the stockout probability without alerts and p1 is the probability with alerts. Lead counts delivery days. Urban and promotion are indicators, with 1 meaning yes. Demand is the realised index, unavailable before the week starts. The store effect is a persistent difference and the sine term varies by week.")}{formula("p0 = 0.055 + 0.014 × lead + 0.0005 × (demand − 100) + 0.018 × urban + 0.003 × (lead − 3) × urban + 0.020 × promotion + store effect + 0.006 × sin(week / 4)")}{formula("Expected reduction = 0.006 + 0.008 × lead + 0.004 × urban; p1 = p0 − reduction")}{p("For an urban store with a four-day wait, the expected reduction is 0.006 + 0.008 × 4 + 0.004 = 0.042, or 4.2 percentage points. If p0 is 0.150, then p1 is 0.150 − 0.042 = 0.108. Across 140 product-days the expected reduction is 140 × 0.042 = 5.88 stockout product-days. A single week can only have a whole number.","The generator draws one uniform number between 0 and 1 for each product-day and compares it with both probabilities. Only draws from 0.108 up to, but excluding, 0.150 change the outcome in this example. Sharing draws rules out a stockout caused by alerts here because the alert threshold is always lower. Real records cannot establish that assumption. The operating record uses only the count for the policy in force.","How many stockout product-days must alerts prevent to cover 20 CU in one week? At 6 CU each, three leave a loss of 2 CU and four save 4 CU. The expected saving across comparable weeks is 5.88 × 6 − 20 = 15.28 CU per store-week before any extra labour cost. Rounding 5.88 to six would overstate that average.")}</div></details><p><a href="assets/retail_case.py" download>Read the shared generator and analysis source</a></p></section>'
     app+=f'<section id="known-answer"><h2>Compare with the known answer</h2>{p(c["truth"])}</section>{route.files(n)}<nav class="action-row"><a class="button" href="lesson-{n}.html#practice">Return to Lesson {n} practice →</a><a href="lesson-{n}.html#finish">What’s next</a></nav></div></main>'
     app=app.replace('</div><div class="content wrap">',presentation_launch(True)+'</div><div class="content wrap">',1)
@@ -156,7 +175,6 @@ def publish_lesson(n,result):
     app=app.replace('<summary>Inspect the numerical mechanism</summary>','<summary>Inspect the numerical mechanism</summary>'+outline(GENERATION_REVEAL,'answer'))
     app=apply_titles(app,n,appendix=True)
     app=add_skim_outline(app,n,appendix=True)
-    write(f'lesson-{n}-appendix.html',shell(c['title']+' — technical continuation',app+presentation_dialog(n,True)))
     source=(ROOT/'scripts/retail_case.py').read_text(encoding='utf-8')
     tail=c['code']+f'\nprint(json.dumps(lesson_result({n}), indent=2, allow_nan=False))\n'
     namespace=dict(retail_case.__dict__)
@@ -168,8 +186,19 @@ def publish_lesson(n,result):
               f'# Compare the printed values with lesson{n}-results.json before rounding.\n'
               '# The optional exercise is in the worked notebook and the lesson appendix.\n')
     lab_source = header + source
-    cells=worked_cells(lab_source,tail,n,technical[0],namespace)
-    cells.append(extension_note(n,technical[3],c['extension_check'],c['extension_code']))
+    walk=Walkthrough(n)
+    cells=worked_cells(lab_source,tail,n,technical[0],namespace,walk)
+    extension=ExtensionGuide(n,c['extension_code'],namespace)
+    assert app.count('<details data-extension-answer>')==1
+    app=app.replace('<details data-extension-answer>',extension.render()+'<details data-extension-answer>')
+    # A reading section outside the presentation sources keeps the deck length fixed.
+    guide=walk.html()
+    anchor='<section data-present-source id="calculation"'
+    assert app.count(anchor)==1 and guide
+    app=app.replace(anchor,guide+anchor)
+    app=app.replace('<a class="button" href="#data">','<a class="py-jump" href="#python">Python guide</a><a class="button" href="#data">',1)
+    write(f'lesson-{n}-appendix.html',shell(c['title']+' — technical continuation',app+presentation_dialog(n,True)))
+    cells.append(extension_note(n,technical[3],c['extension_check'],c['extension_code'],extension.render(True)))
     output=''.join(''.join(o['text']) for cell in cells for o in cell.get('outputs',[]))
     assert json.loads(output)==result
     write(f'assets/lesson{n}-lab.py',lab_source+'\n'+tail)
@@ -186,13 +215,14 @@ def publish_data():
         'shelf-audit.csv':w['audit'][['store_id','exposure','stockout_days','stockout_rate']]}
     for name,frame in data.items(): write('assets/'+name,frame.to_csv(index=False,float_format='%.8f',lineterminator='\n'))
     write('assets/retail_case.py',(ROOT/'scripts/retail_case.py').read_text(encoding='utf-8'))
+    (ASSETS/'python-by-hand.pdf').write_bytes((ROOT/'static/python-by-hand.pdf').read_bytes())
     write('assets/requirements.txt',(ROOT/'requirements.txt').read_text(encoding='utf-8'))
     write('assets/case-spec.json',json.dumps(dict(**SPEC,data_fingerprint=w['fingerprint']),indent=2,ensure_ascii=False)+'\n')
     write('assets/course-results.json',json.dumps(all_results(),indent=2,ensure_ascii=False,allow_nan=False)+'\n')
 
 def build(selected=None):
     result=all_results();publish_data();write('assets/retail.css',EXTRA_CSS)
-    for name in ['presentation.js','presentation.css','student.css']:
+    for name in ['app.js','style.css','presentation.js','presentation.css','student.css']:
         write('assets/'+name,(ROOT/'static'/name).read_text(encoding='utf-8'))
     for n in selected or range(1,11):
         publish_lesson(n,result[n]);print(f'Built retail lesson {n}',flush=True)

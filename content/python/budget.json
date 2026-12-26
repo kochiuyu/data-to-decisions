@@ -1,0 +1,76 @@
+{
+  "code": "import numpy as np\nnames = [\"Pilot\", \"Voluntary\", \"Rollout\"]\npoints = np.array([\n    [3.485714, 2.355195, 4.616234],\n    [3.008636, 2.391446, 3.625826],\n    [4.585714, 3.918300, 5.253128],\n])\nworth = 140 / 100 * 6\nweekly_cost = 24\nnet = points * worth - weekly_cost\nprint(\"Estimate, lower, upper in CU\")\nfor name, row in zip(names, net, strict=True):\n    estimate, lower, upper = row\n    print(name, f\"{estimate:.2f}\", f\"{lower:.2f}\", f\"{upper:.2f}\")\n    print(\"Covers cost at lower end?\", lower > 0)",
+  "expected": "Estimate, lower, upper in CU\nPilot 5.28 -4.22 14.78\nCovers cost at lower end? False\nVoluntary 1.27 -3.91 6.46\nCovers cost at lower end? False\nRollout 14.52 8.91 20.13\nCovers cost at lower end? True",
+  "lines": [
+    [
+      1,
+      "Load the array tools",
+      "`import numpy as np` makes the numerical library available through the short name `np`. This example runs in a fresh cell with NumPy installed."
+    ],
+    [
+      2,
+      "Keep the labels in table order",
+      "The three strings name different groups of stores. The first label belongs with the first row below. Changing the order of one list alone would attach real figures to the wrong study."
+    ],
+    [
+      3,
+      "Lay out three values for each study",
+      "`np.array` turns the nested lists into a rectangle of numbers. Each row holds one estimate followed by its lower and upper 95% limits, in percentage points. These figures keep six decimal places so that a tiny gain is easier to spot."
+    ],
+    [
+      4,
+      "Read the first row",
+      "For the pilot, 3.485714 is the estimated reduction and 2.355195 is its lower limit. Subtracting one from the other would give part of the interval width. We need the value of each in money."
+    ],
+    [
+      5,
+      "Check where the model matters",
+      "The second row uses the voluntary study’s adjusted estimate for all 50 stores. The model has to predict what would happen without alerts at five-day stores, where every store adopted. That uncertainty about the assumptions is missing from the interval."
+    ],
+    [
+      7,
+      "Finish the rectangle",
+      "The rollout row applies to the adopters. The inner `]` finishes the row, the outer `]` finishes the list of studies and `)` finishes the function call. `points.shape` is `(3, 3)`."
+    ],
+    [
+      8,
+      "Price a single percentage point",
+      "One point out of 100 corresponds to 1.4 of the 140 product-days in a week. Saving 6 currency units per avoided shortage makes each point worth 8.40 CU. The inputs already use percentage points, so divide by 100 only once."
+    ],
+    [
+      9,
+      "Choose the weekly cost",
+      "`24` means 20 CU for service and holding plus 4 CU for one review. It is the full weekly bill per active store. Set it to `20` or `35` and run the cell again to reproduce the other cases."
+    ],
+    [
+      10,
+      "Convert the entire array",
+      "Python multiplies each of the nine entries by the same positive price. Then it deducts the weekly cost from each result. NumPy calls applying one value across the whole array broadcasting. The lower endpoint stays the lower endpoint because the price is positive."
+    ],
+    [
+      11,
+      "Label the output",
+      "The quoted heading reminds you that each result is money per store-week. A loss will appear with a minus sign."
+    ],
+    [
+      12,
+      "Pair names with rows",
+      "`zip` returns the first name and first result row together, then the second pair, then the third. `strict=True` raises an error if one list runs out first. It cannot tell whether the labels are in the right order."
+    ],
+    [
+      13,
+      "Unpack each row",
+      "Python assigns the three entries to these names in order. The indentation keeps this assignment and the next two lines inside the loop."
+    ],
+    [
+      14,
+      "Round only for display",
+      "The `f` lets Python fill in expressions inside braces. `:.2f` prints a value with two decimal places. The numbers in `net` keep their original precision."
+    ],
+    [
+      15,
+      "Test the cautious case",
+      "`lower > 0` is True when the lower limit still leaves a positive saving at this fixed cost. False can mean the range crosses zero or that the whole range is negative. Inspect the upper limit to distinguish those cases."
+    ]
+  ]
+}

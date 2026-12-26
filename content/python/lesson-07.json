@@ -1,0 +1,238 @@
+{
+  "goal": "Separate what a single lottery reveals from what repeated lotteries would recover on average. Then connect the pilot’s rate reduction to money. Check the subtraction order whenever you move between the examples.",
+  "helpers": [
+    "In the first two steps both possible outcomes are supplied for each of four imaginary units. A Boolean array, containing True or False, chooses which one becomes observable. The sign convention is treated minus control.",
+    "The pilot uses the same `world()['panel']` as the other lessons. In the pilot, `offer` records random assignment. To report a reduction, the notebook uses control minus offered. Only the final simulation check uses both potential paths for each pilot store."
+  ],
+  "steps": [
+    {
+      "lines": [
+        [
+          3,
+          "Load two tools for different questions",
+          "`combinations` will list every pair of treated units without repeating a pair in reverse order. `norm` and `t` give areas and cutoffs for the probability curves used later. Importing them only makes the tools available."
+        ],
+        [
+          4,
+          "Read across two possible worlds",
+          "The arrays `y0` and `y1` list outcomes without and with treatment for the same four units in the same order. For example, unit 0 has outcomes 5 and 4. Knowing both entries is a privilege of this hypothetical exercise."
+        ],
+        [
+          5,
+          "Identify who was assigned",
+          "`dtype=bool` converts the two zeros to False and the two ones to True. Positions 2 and 3 are treated, using Python’s zero-based numbering. `D` can now select rows from either array."
+        ],
+        [
+          6,
+          "Reveal one outcome per unit",
+          "`np.where(D,y1,y0)` takes the treated outcome where `D` is True and the control outcome elsewhere. The resulting `observed` array is what this assignment reveals. Separately, `y1-y0` gives the change for each unit across its two possibilities. A negative change means fewer shortages."
+        ],
+        [
+          7,
+          "Ask whose effect you want",
+          "`ate` averages the effects across all four. `individual[D]` keeps those assigned treatment and `individual[~D]` those assigned control. The tilde flips each True and False. Their averages are the effect for the treated, ATT, and for the untreated, ATU."
+        ],
+        [
+          9,
+          "Separate the effect from starting differences",
+          "`gap` compares the two observed groups using treated minus control. `selection` compares the same groups using their untreated outcomes on both sides. It is the difference the groups would have shown even without treatment."
+        ],
+        [
+          11,
+          "Check the explanation of the gap",
+          "The first assertion verifies the five values in order. The second asks whether the observed gap equals the effect for those assigned treatment plus the no-treatment difference. In this draw the starting difference accounts for the whole observed gap."
+        ]
+      ],
+      "question": "Which two rows determine the observed treated mean? Check whether the observed difference agrees with their average effect.",
+      "probe": "print(observed.tolist(), individual.tolist())\nprint(float(gap), float(att), float(selection))",
+      "why": "Positions 2 and 3 show 8 and 7 under treatment. Their changes are +1 and −1, averaging zero. Their untreated mean of 7.5 already exceeds the other group’s 5.5 by 2. That explains the observed +2 gap.",
+      "trap": "The treatment effect for the treated would normally require an unobserved alternative for each treated unit. It is available here because the example supplies both potential outcomes.",
+      "expected": "[5.0, 6.0, 8.0, 7.0] [-1.0, 0.0, 1.0, -1.0]\n2.0 0.0 2.0"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "List every equally likely draw",
+          "Start an empty list. `range(4)` gives positions 0 to 3. `combinations(...,2)` picks two different positions at a time. There are six possible pairs. The pair (0,1) represents the same assignment as (1,0), so it is listed once."
+        ],
+        [
+          4,
+          "Construct a fresh assignment",
+          "`np.zeros(4,dtype=bool)` starts with four False values. `list(pair)` turns the two positions into a list for selecting several entries. Set just those entries to True. Starting again each time prevents treatments from carrying over between draws."
+        ],
+        [
+          5,
+          "Reveal outcomes under this draw",
+          "`np.where` now uses `assigned` in place of the original `D`. Every time the assignment changes, the outcomes that would be observed can also change. This is why merely moving the old observed values between labels would answer a different question."
+        ],
+        [
+          6,
+          "Save the draw and its estimated effect",
+          "Find each group mean from its factual outcomes for this draw. Subtract control from treatment and use `float` to store a single number. `.append` keeps both the pair and the gap so you can trace extreme estimates back to a draw."
+        ],
+        [
+          7,
+          "Average over the randomisation",
+          "`for _,v in assignments` unpacks each pair of results, ignoring the label and retaining the value. Every draw is equally probable, so a simple mean gives the expected estimate. It agrees with the average individual effect."
+        ]
+      ],
+      "question": "What is the range of observed gaps? Would all six lotteries lead you to the same conclusion about the sign?",
+      "probe": "print([v for _, v in assignments])\nprint(float(np.mean([v for _, v in assignments])), float(ate))",
+      "why": "The six estimates range from −2.5 to +2. Some have the wrong sign for the average effect of −0.25. The average over all possible assignments recovers that effect exactly.",
+      "trap": "Random allocation removes systematic assignment bias in expectation. It cannot guarantee that a particular small draw will be perfectly balanced.",
+      "expected": "[-2.5, -1.0, -1.0, 0.5, 0.5, 2.0]\n-0.25 -0.25"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Move from four imaginary units to the pilot",
+          "`world()['panel']` opens weekly records. The filter retains the pilot stores and weeks 17–24 inclusive. Eight observations per store give 400 rows. From this step onward the reported reduction is control minus offered, so a positive number now favours the offer."
+        ],
+        [
+          3,
+          "Average within the unit that was randomised",
+          "Group by store ID and its assigned offer. Select `stockout_rate`, average the eight weekly percentages and restore the two group labels as ordinary columns. Each week has the same exposure. Each store now contributes one mean and one lottery assignment."
+        ],
+        [
+          5,
+          "Compare according to the offer",
+          "`.loc` selects the rate column for each assignment group and `.to_numpy()` extracts the values. An offered store stays in the offered group regardless of how it responded. This estimates the effect of offering the programme under the pilot conditions."
+        ],
+        [
+          7,
+          "Measure sampling uncertainty across stores",
+          "`var(ddof=1)` estimates the spread squared within each arm. Dividing by 25 turns a store variance into an estimated variance for that arm’s mean. Add the two contributions and take the square root to obtain a standard error in percentage points."
+        ],
+        [
+          8,
+          "Use a reference curve for unequal spreads",
+          "The numerator squares the total variance of the difference. In the denominator each squared contribution is divided by its own 24 degrees of freedom. This Welch approximation allows different group spreads and may return fractional degrees of freedom."
+        ],
+        [
+          10,
+          "Form the comparison and its limits",
+          "`t.ppf(.975,df)` gives a two-sided 95% multiplier. Subtract the offered rate from control. Multiply the standard error by the cutoff, then subtract and add the margin to the reduction."
+        ],
+        [
+          13,
+          "Compare the estimate and both endpoints",
+          "`lesson_result(7)` returns the course reference. `np.isclose` checks the point estimate. `np.allclose` checks both limits in lower then upper order."
+        ]
+      ],
+      "question": "Check the sizes before accepting the hard-coded 25s. Does a positive reduction correspond to a lower offered rate?",
+      "probe": "print(len(panel), len(stores), len(control), len(offered))\nprint(np.round([control.mean(), offered.mean(), reduction], 2).tolist())\nprint(pilot_interval.round(2).tolist())",
+      "why": "The 400 reports come from 50 stores randomised into two groups of 25. From 11.94% in control subtract 8.45% in the offered group. The estimated reduction is 3.49 points, with approximate 95% limits of 2.36 and 4.62 points.",
+      "trap": "Using 200 as each group size would count eight weeks from a single assignment as eight assignments. If adapting the code, replace 25 and 24 by each actual group size and that size minus one.",
+      "expected": "400 50 25 25\n[11.94, 8.45, 3.49]\n[2.36, 4.62]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Encode two means with a straight line",
+          "`np.column_stack` puts 50 ones beside the 0/1 offer indicator. With the indicator at zero the intercept gives the control mean. With it at one, the fitted rate is the intercept plus the coefficient on the offer."
+        ],
+        [
+          3,
+          "Notice the sign change",
+          "Least squares estimates the second coefficient as offered minus control. Because the reported reduction subtracts in the opposite order, the coefficient equals `-reduction`. `residual` holds the difference between each store and its own arm’s mean."
+        ],
+        [
+          4,
+          "Measure how much each row influences its own fitted value",
+          "`bread` is the inverse of the input cross-product matrix. For each row the code multiplies `X@bread` by the corresponding original entries, then sums across columns using `axis=1`. The resulting leverage is 1/25 here because each store contributes one twenty-fifth of its arm mean."
+        ],
+        [
+          5,
+          "Correct the residuals for fitting the means",
+          "An observation helps set its own fitted mean, so its residual tends to be slightly small. HC2 divides each squared residual by one minus that row’s leverage. `[:,None]` makes the weights a column to multiply both inputs for each row. The matrix products turn the weighted contributions into coefficient variances and a covariance."
+        ],
+        [
+          6,
+          "Compare two routes to the same uncertainty",
+          "`hc2[1,1]` is the variance estimate for the indicator coefficient. Its square root agrees with the Welch standard error in this two-group regression. Reversing the subtraction changes the sign of the estimate and leaves the standard error unchanged."
+        ],
+        [
+          7,
+          "Subtract the cost of the programme",
+          "One point of reduction is 1.4 fewer stockout product-days out of 140. At 6 currency units each this saves 8.4 per store-week. Multiply both interval limits by 8.4 and subtract the fixed cost of 20. This conversion treats the value and cost figures as known."
+        ]
+      ],
+      "question": "What does the reduction imply for weekly net savings per store? Could the policy lower shortages yet lose money?",
+      "probe": "print(np.round([beta[1], reduction], 3).tolist())\nprint(round(float(8.4 * reduction - 20), 2))\nprint((8.4 * pilot_interval - 20).round(2).tolist())",
+      "why": "The coefficient is −3.486 while the reduction is +3.486 points. Estimated weekly net saving is 9.28 currency units per store. The approximate interval runs from −0.22 to 18.78. A small loss remains compatible with the observed pilot.",
+      "trap": "Use the unrounded rate reduction when converting to money. The interval already subtracts the weekly cost once. Do not subtract it again.",
+      "expected": "[-3.486, 3.486]\n9.28\n[-0.22, 18.78]"
+    },
+    {
+      "lines": [
+        [
+          3,
+          "Move to a separate two-group example",
+          "An empty list will keep two results. In the first loop the three variables receive the word Clicks and the two click counts. In the second they receive Actions and the two action counts. The observations in this exercise are advertising exposures."
+        ],
+        [
+          4,
+          "Use the same denominators for both outcomes",
+          "The underscores in `1_000_000` help you read the number. Each arm has a million exposures. Divide each outcome count by that arm’s exposures, then subtract B’s fraction from A’s. The comparison is on the 0 to 1 scale."
+        ],
+        [
+          5,
+          "Calculate an approximate standard error",
+          "For a binary event the estimated variance of a fraction is `p*(1-p)/n`. Add the two arm contributions under the independent-exposure model and take a square root. The calculation uses each arm’s own fraction."
+        ],
+        [
+          8,
+          "Save one labelled result per outcome",
+          "`dict(...)` keeps the name, counts, fractions, gap, standard error, approximate two-sided normal p-value and interval. The call spans three lines until both closing parentheses. `norm.sf` supplies an upper tail. `abs` and doubling count deviations in either direction."
+        ],
+        [
+          10,
+          "Check the two conclusions separately",
+          "The list comprehension extracts one p-value per saved entry. The last check also verifies the combined click count and the arithmetic for spending 1,000 currency units to obtain 32 actions. Those are descriptive figures, separate from the uncertainty calculation."
+        ]
+      ],
+      "question": "Express the gaps per million exposures. Which outcome has stronger statistical evidence for a difference?",
+      "probe": "print([(r['name'], round(r['gap'] * 1_000_000), round(float(r['pvalue']), 3)) for r in advertising])",
+      "why": "The comparison gives 195 additional clicks per million with a p-value of about 0.015 and 11 additional actions per million with a p-value of about 0.131. The action result is more uncertain. Choose the business outcome in advance.",
+      "trap": "Dividing actions by clicks changes the population to people who clicked. If the exposure groups were randomised, conditioning on a later click could upset that comparison. The normal calculation also needs care with rare events or repeated viewers.",
+      "expected": "[('Clicks', 195, 0.015), ('Actions', 11, 0.131)]"
+    },
+    {
+      "lines": [
+        [
+          2,
+          "Reveal both paths in the simulator",
+          "Group the weekly pilot data by store and assignment. The double brackets keep both hypothetical stockout counts, `y0` and `y1`. Average them separately across weeks. In a real programme you would see only the path corresponding to the assignment."
+        ],
+        [
+          3,
+          "Express each simulated reduction in points",
+          "Subtract the count under an offer from the count without it. Divide by the weekly 140 product-days and multiply by 100. This returns to the pilot’s convention that a positive number means fewer stockouts."
+        ],
+        [
+          6,
+          "Calculate two possible group averages",
+          "`treated` marks stores offered the programme. The two `.loc` expressions average the simulated reductions for those offered and those not offered. `~treated` reverses the group membership."
+        ],
+        [
+          7,
+          "Isolate the imbalance in this lottery",
+          "Look at each group’s simulated no-offer counts. Subtract the offered group’s no-offer mean from the control group’s no-offer mean and convert to points. This shows what difference would have remained if neither group had received the offer."
+        ],
+        [
+          9,
+          "Verify the two decompositions",
+          "The observed reduction equals the offered stores’ average simulated reduction plus the no-offer imbalance. The all-store average equals the equally weighted average of the two subgroup effects because both groups have 25 stores."
+        ]
+      ],
+      "question": "Compare what the pilot estimated, the simulated reduction for offered stores and the simulated all-store average. Where does the gap come from?",
+      "probe": "print(np.round([pilot_att, pilot_selection, reduction], 3).tolist())\nprint(np.round([pilot_atu, potential.reduction.mean()], 3).tolist())",
+      "why": "Offered stores have a simulated reduction of 3.607 points. A chance imbalance of −0.121 brings the observed estimate to 3.486. The other 25 stores have a simulated reduction of 3.832, giving an all-store average of 3.720.",
+      "trap": "The hidden paths are an answer key for the simulation. Do not use them as predictors or screening criteria. Decisions in a real pilot must rely on observable evidence.",
+      "expected": "[3.607, -0.121, 3.486]\n[3.832, 3.72]"
+    }
+  ]
+}

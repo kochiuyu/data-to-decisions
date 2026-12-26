@@ -145,10 +145,17 @@ def paths_picture(d):
     for j in range(coeff.shape[1]):
         c=cols[list(top).index(j)] if j in top else '#b8c6be';width=3 if j in top else 1
         body+=f'<polyline points="'+ ' '.join(f'{sx(a):.2f},{sy(b):.2f}' for a,b in zip(x,coeff[:,j]))+f'" fill="none" stroke="{c}" stroke-width="{width}"/>'
+    chosen=int(np.argmin(abs(x+2)))
+    assert abs(x[chosen]+2)<1e-10
+    body+=f'<line x1="{sx(-2)}" x2="{sx(-2)}" y1="65" y2="253" stroke="#37544b" stroke-dasharray="4 5" stroke-width="1.6"/>'
+    body+=text(sx(-2),54,'Selected α = 0.01',16,'middle')
+    terms={'lead_days urban':'Lead × urban','lead_days':'Lead days','promotion_plan':'Promotion planned'}
     for i,j in enumerate(top):
-        body+=f'<path d="M65 {18+19*i} H85" stroke="{cols[i]}" stroke-width="3"/>'+text(95,22+19*i,names[j],13)
+        xx=45+195*i
+        body+=f'<path d="M{xx} 18 h25" stroke="{cols[i]}" stroke-width="3"/>'+text(xx+33,24,terms.get(names[j],names[j]),16)
+        body+=f'<circle cx="{sx(-2)}" cy="{sy(coeff[chosen,j]):.2f}" r="4" fill="{cols[i]}" stroke="#fffef8" stroke-width="1.5"/>'
     for v in [-3,-2,-1,0,1]:body+=text(sx(v),278,v,12,'middle')
-    body+=text(360,311,'log₁₀(alpha); coefficient units: rate points per standardized feature',13,'middle')
+    body+=text(360,311,'log₁₀(α) · coefficients in rate points per standardised feature',13,'middle')
     return figure('A stronger penalty can remove terms from the forecasting equation',body,'Paths fit weeks 3–13. The three largest selected coefficients are highlighted; other paths are gray. Paths illustrate shrinkage, while earlier validation chooses alpha. Correlated-feature paths need not shrink monotonically.')
 
 def coefficients_picture(d):
@@ -183,7 +190,7 @@ def restore(c):
               'Validation must reproduce the information available at prediction time':'Green: training. Orange: validation. Blue: final evaluation. Boxes show roles, not duration.',
               'The quadratic fit improves training loss but worsens validation loss':'Green solid: fitting RMSE. Orange dashed: later-window RMSE. Each label names a candidate model.',
               'Validation selects alpha 0.01 before the final period':'The same 900 held-out rows score each candidate penalty; alpha .01 wins.',
-              'A stronger penalty can remove terms from the forecasting equation':'Colored: three largest selected terms. Gray: other terms. Vertical axis: standardized coefficients.',
+              'A stronger penalty can remove terms from the forecasting equation':'The vertical line marks the selected penalty. The three labelled paths have the largest coefficient magnitudes at that point.',
               'Ten of eighteen constructed features remain in the selected LASSO':'Six largest absolute coefficients; alpha .01; each constructed feature is standardized separately.',
               'Final observed rates versus frozen forecasts':'450 final store-weeks. Above the diagonal: more stockouts than forecast.',
             }

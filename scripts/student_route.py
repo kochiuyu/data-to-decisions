@@ -133,6 +133,7 @@ def practice(n):
 
 def files(n):
     return f'''<div class="file-list">
+    <a href="lesson-{n}-appendix.html#python">Read the Python step by step</a>
     <a href="assets/lesson{n}-practice.ipynb" download>Download practice notebook (.ipynb)</a>
     <a href="resources.html#notebooks">How to open a notebook</a>
     <details><summary>Solutions and lab files</summary>
