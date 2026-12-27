@@ -21,7 +21,7 @@ function illustrate(n, v) {
   if(v===null){
     let art='',alt='',ask='',h=88
     if(n===1){
-      art=tag(96,15,'Daily checks',grey)+tag(244,15,'Empty / all',grey)
+      art=tag(96,18,'Daily checks',grey)+tag(244,18,'Empty / all',grey)
       ;[[39,2,'A'],[73,3,'B']].forEach(([y,k,shop])=>{
         art+=row(7,y+5,shop,ink,17)
         for(let i=0;i<(k===2?10:3);i++)art+=i<k?square(37+i*14,y):dot(37+i*14,y,4.5,paper,green)
@@ -147,7 +147,7 @@ function illustrate(n, v) {
       const x=15+15*(j%10),y=17+17*Math.floor(j/10)
       art+=j<4?square(x,y):j<20?dot(x,y):dot(x,y,4.5,paper,v?'#8b9c93':grey)
     }
-    art+=row(172,19,'20 late',green)+row(172,38,'4 of these empty',rust,14)
+    art+=row(172,19,'20 late',green)+row(172,38,'4 then empty',rust,14)
        +row(172,69,'30 on time',grey)+row(172,87,v?'Set aside':'Also counted',grey,14)
        +tag(160,125,'4 ÷ '+count+' = '+400/count+'%',ink,'middle',20,750)
     return svg(136,art,'The four squares are late deliveries followed by an empty shelf. The outlined group contains '+count+' deliveries. The fraction is '+400/count+'%.')+
@@ -182,7 +182,7 @@ function illustrate(n, v) {
     const x=k=>54+80*k,y=p=>128-(p-6)*14
     const fit=6+2*v,gap=10-fit
     let art=dot(15,13,5,green)+row(27,18,'Forecast',green)+square(156,13)+row(168,18,'Observed',rust)
-    for(let p=6;p<=12;p+=2)art+=tag(42,y(p)+5,p+'%',grey,'end',14)+line(49,y(p),304,y(p),grid,'',1)
+    for(let p=6;p<=12;p+=2)art+=tag(46,y(p)+5,p+'%',grey,'end',14)+line(50,y(p),304,y(p),grid,'',1)
     art+=line(x(0),y(6),x(3),y(12),green,'',3)
     for(let k=0;k<=3;k++)art+=tag(x(k),152,k+'d',k===v?ink:grey,'middle',15,k===v?800:500)
     art+=line(x(v),y(10),x(v),y(fit),rust,'3 2',2.5)
@@ -257,11 +257,11 @@ function illustrate(n, v) {
     })
     art+=line(8,40,197,40,green,'',1.5)+arrow(51,39,51,64,green)+arrow(154,39,154,64,green)
        +tag(103,37,'B used twice',green,'middle',14,750)+arrow(257,30,257,64,rust)
-       +tag(160,133,'('+v+'% + '+v+'% + 9%) ÷ 3 = '+((2*v+9)/3)+'%',ink,'middle',18,750)
+       +tag(160,133,'('+v+'% + '+v+'% + 9%) ÷ 3 = '+((2*v+9)/3)+'%',ink,'middle',17,750)
     return svg(145,art,'The same shop B supplies two rates of '+v+'%. C supplies one of 9%. The average across three pairs is '+((2*v+9)/3)+'%.')
   }
   if (n===10) {
-    const x1=54,x2=179,y=p=>24+11*(18-p)
+    const x1=54,x2=162,y=p=>24+11*(18-p)
     const expected=18-v,other=13-v
     let art=tag(43,y(18)+5,'18%',green,'end')+tag(43,y(13)+5,'13%',blue,'end')
        +line(x1,y(13),x2,y(other),blue,'',2.5)+line(x1,y(18),x2,y(11),green,'',v===7?5:3.2)

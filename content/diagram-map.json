@@ -1,0 +1,237 @@
+[
+  {
+    "lesson": 1,
+    "key": "reshape-keys",
+    "slide": 11,
+    "view": "lesson",
+    "question": "Both reports say 9. Which one should change?",
+    "prompt": "A file contains two entries for S001 in week 2. Would you add them?",
+    "discussion": "Ask which report is current. One correction changes the number of stockouts but leaves the 560 product-days checked alone. A repeated count in a different store is a separate observation."
+  },
+  {
+    "lesson": 1,
+    "key": "join-profile",
+    "slide": 7,
+    "view": "python",
+    "step": 4,
+    "question": "Should adding delivery times change the row count?"
+  },
+  {
+    "lesson": 2,
+    "key": "two-starts",
+    "slide": 43,
+    "view": "lesson",
+    "question": "Why can the same 28 stores give 35% and 97%?",
+    "prompt": "A manager can only review stores with long waits. Which group belongs below the line?",
+    "discussion": "Start with the 79 long waits. Of these, 28 have high rates. Starting with the 29 high rates answers a different question. Ask for the group before asking for a percentage."
+  },
+  {
+    "lesson": 2,
+    "key": "area-share",
+    "slide": 8,
+    "view": "python",
+    "step": 4,
+    "question": "Which part of a histogram counts stores?"
+  },
+  {
+    "lesson": 2,
+    "key": "average-cost",
+    "slide": 12,
+    "view": "appendix",
+    "question": "Can an expected cost be a bill nobody pays?"
+  },
+  {
+    "lesson": 3,
+    "key": "paired-gaps",
+    "slide": 35,
+    "view": "lesson",
+    "question": "Do the system and the auditor see the same shortage?",
+    "prompt": "What would happen if we sorted the audit counts without moving the store IDs?",
+    "discussion": "The two column means would stay the same. The individual gaps and their spread could change. Keep both readings for the same store together before you calculate the uncertainty."
+  },
+  {
+    "lesson": 3,
+    "key": "above-target",
+    "slide": 10,
+    "view": "python",
+    "step": 6,
+    "question": "Does exactly 10% count as above 10%?"
+  },
+  {
+    "lesson": 3,
+    "key": "target-spread",
+    "slide": 14,
+    "view": "appendix",
+    "question": "Can a very precise estimate miss the target?"
+  },
+  {
+    "lesson": 4,
+    "key": "moving-store",
+    "slide": 35,
+    "view": "lesson",
+    "question": "Which extra store tilts the fitted line further?",
+    "prompt": "What if the most distant store lands exactly on the old line?",
+    "discussion": "At six days a rate of 16% is right on the old line. The slope stays at two points a day. A distant store can move the line, but a large gap from the old line is also needed for a large change."
+  },
+  {
+    "lesson": 4,
+    "key": "hinge-switch",
+    "slide": 12,
+    "view": "python",
+    "step": 6,
+    "question": "Why does the forecast bend when demand passes 110?"
+  },
+  {
+    "lesson": 4,
+    "key": "log-middle",
+    "slide": 19,
+    "view": "appendix",
+    "question": "Which average should we use to plan stock?"
+  },
+  {
+    "lesson": 5,
+    "key": "remaining-variation",
+    "slide": 4,
+    "view": "lesson",
+    "question": "Can we tell wait and location apart in the model?",
+    "prompt": "If every city store waits two days and every other store waits five, where can we vary the wait alone?",
+    "discussion": "There is no comparison within either group. With just a little variation left, the separate delivery slope can be very uncertain. A larger standard error does not imply a steeper slope."
+  },
+  {
+    "lesson": 5,
+    "key": "moving-zero",
+    "slide": 9,
+    "view": "python",
+    "step": 5,
+    "question": "Does zero on this scale mean same-day delivery?"
+  },
+  {
+    "lesson": 5,
+    "key": "paired-slopes",
+    "slide": 16,
+    "view": "appendix",
+    "question": "Can two uncertain slopes add to a steady one?"
+  },
+  {
+    "lesson": 6,
+    "key": "forecast-handoff",
+    "slide": 34,
+    "view": "lesson",
+    "question": "When can week 14 help us predict week 15?",
+    "prompt": "Which number from the test period may cross into the next forecast?",
+    "discussion": "Once week 14 has closed, its actual rate is known. Updating the previous week’s value follows the agreed rule. Choosing a different rule after seeing the results gives up the independent test."
+  },
+  {
+    "lesson": 6,
+    "key": "soft-threshold",
+    "slide": 10,
+    "view": "python",
+    "step": 6,
+    "question": "Why does the slope stop at zero?"
+  },
+  {
+    "lesson": 7,
+    "key": "pilot-units",
+    "slide": 27,
+    "view": "lesson",
+    "question": "Did the lottery assign 50 stores or 400 reports?",
+    "prompt": "What changes if the same 50 stores report for 12 weeks?",
+    "discussion": "There would be 600 reports and still 50 assigned stores. Ask what might affect several weeks at one store. Treating all weeks as independent can make the interval too narrow."
+  },
+  {
+    "lesson": 7,
+    "key": "counting-weeks",
+    "slide": 7,
+    "view": "python",
+    "step": 3,
+    "question": "Does the pilot rule out a small loss?"
+  },
+  {
+    "lesson": 8,
+    "key": "path-switches",
+    "slide": 12,
+    "view": "lesson",
+    "question": "Can a stock warning link queues and delays?",
+    "prompt": "Either high sales or a delay triggers a warning in the example. With low sales and a warning, what can you infer?",
+    "discussion": "If those are the only triggers, the warning tells us there was a delay. Selecting stores by a common outcome can create an association between its causes."
+  },
+  {
+    "lesson": 8,
+    "key": "reversed-slope",
+    "slide": 8,
+    "view": "python",
+    "step": 5,
+    "question": "Why can the sign of a slope reverse?"
+  },
+  {
+    "lesson": 9,
+    "key": "shrinking-pool",
+    "slide": 31,
+    "view": "lesson",
+    "question": "Who loses their last match?",
+    "prompt": "Can a closer match tell us more about every adopter?",
+    "discussion": "The tighter rule leaves only 13 of 26 adopters. None of the six five-day adopters had a match under either rule. A larger estimate for the remaining stores tells us little about the six we lost."
+  },
+  {
+    "lesson": 9,
+    "key": "same-adopters",
+    "slide": 33,
+    "view": "lesson",
+    "question": "Does the estimate rise for the same 13 stores?"
+  },
+  {
+    "lesson": 9,
+    "key": "partner-change",
+    "slide": 41,
+    "view": "lesson",
+    "question": "If one pair drops out, do the other 18 stay the same?"
+  },
+  {
+    "lesson": 9,
+    "key": "group-mean",
+    "slide": 4,
+    "view": "python",
+    "step": 1,
+    "question": "Which line turns 400 reports into 50 stores?"
+  },
+  {
+    "lesson": 9,
+    "key": "match-index",
+    "slide": 6,
+    "view": "python",
+    "step": 3,
+    "question": "How can control position 8 point to row 13?"
+  },
+  {
+    "lesson": 9,
+    "key": "control-weights",
+    "slide": 9,
+    "view": "python",
+    "step": 6,
+    "question": "Should the same control count four times?"
+  },
+  {
+    "lesson": 10,
+    "key": "competing-savings",
+    "slide": 29,
+    "view": "lesson",
+    "question": "How much of the saving could extra staff explain?",
+    "prompt": "Extra staff account for 2.20 percentage points. Would you recommend expansion?",
+    "discussion": "Only 0.04 currency units per store-week remain. A small change in cost or the staffing assumption can reverse the decision. Ask which stores changed staffing and when."
+  },
+  {
+    "lesson": 10,
+    "key": "return-to-usual",
+    "slide": 31,
+    "view": "lesson",
+    "question": "Could we see an eight-point gain with no alerts?"
+  },
+  {
+    "lesson": 10,
+    "key": "cluster-score",
+    "slide": 9,
+    "view": "python",
+    "step": 5,
+    "question": "Why add a store’s two errors before squaring?"
+  }
+]

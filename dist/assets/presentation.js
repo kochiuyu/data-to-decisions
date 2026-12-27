@@ -3,6 +3,15 @@
 (() => {
   // A bookmark is a lesson and a section only. Never persist answers or infer completion.
   const bookmarkKey='data-to-decisions.place.v1';
+  // A file preview may allow the slideshow but forbid changing the address.
+  // Keep slide fitting, focus and the return to the reading independent of it.
+  function replaceAddress(url){
+    try{
+      if(typeof history.replaceState==='function')history.replaceState(null,'',url);
+    }catch(error){
+      if(error.name!=='SecurityError')throw error;
+    }
+  }
   const resume=document.querySelector('[data-start-course]');
   if(resume){
     const startHref=resume.getAttribute('href');
@@ -25,15 +34,83 @@
   }
   const start = document.querySelector('[data-present-start]');
   if (!start) return;
+  // Begin shared figure choices
+  function markLine(listing, number){
+    let active;
+    listing.querySelectorAll('.py-line,.project-line').forEach(line=>{
+      const selected=line.dataset.n===number;
+      line.classList.toggle('linked-line',selected);
+      if(selected)active=line;
+    });
+    return active;
+  }
+  function traceLine(figure, button){
+    const number=button.dataset.sourceLine;
+    const step=number && figure.closest('.py-inner');
+    if(!step)return;
+    // Use the exact original statement, including indentation. The optional
+    // alternatives in the picture never rewrite what a student will copy.
+    const whole=step.querySelector(':scope > .py-whole');
+    const source=whole && markLine(whole,number);
+    const reading=figure.querySelector('.art-lesson');
+    if(!source || !reading)return;
+    const section=[...step.querySelectorAll(':scope > dl > .py-explain')]
+      .find(x=>+x.dataset.start<=+number && +x.dataset.stop>=+number);
+    const label=section?.querySelector('dt')?.cloneNode(true);
+    label?.querySelector('span')?.remove();
+    const title=document.createElement('strong');
+    title.textContent='Original line '+number+(label?' · '+label.textContent.trim():'');
+    const pre=document.createElement('pre');
+    pre.className='py-fragment';
+    const code=document.createElement('code');
+    code.append(...source.cloneNode(true).childNodes);
+    pre.append(code);
+    const cue=reading.querySelector('.line-cue')||document.createElement('div');
+    cue.className='line-cue';
+    cue.replaceChildren(title,pre);
+    if(!cue.parentElement)reading.querySelector('p:nth-of-type(2)').after(cue);
+  }
+  function showChoice(figure, button){
+    const id=button.dataset.choice;
+    const svg=figure.querySelector('svg');
+    svg.querySelectorAll('[data-scene]').forEach(layer=>{
+      layer.style.display=layer.dataset.scene===id?'':'none';
+    });
+    svg.setAttribute('aria-label',button.dataset.description);
+    figure.querySelector('.case-result').textContent=button.dataset.caption;
+    figure.querySelectorAll('.case-choices button').forEach(b=>{
+      b.setAttribute('aria-pressed',String(b===button));
+    });
+    traceLine(figure,button);
+  }
+  function prepareChoices(scope, selected, changed){
+    if(!scope)return;
+    scope.querySelectorAll('.case-choices').forEach(group=>{
+      const figure=group.closest('figure');
+      const buttons=Array.from(group.querySelectorAll('button[data-choice]'));
+      const requested=buttons.find(b=>b.dataset.choice===selected) || (changed&&buttons[0]);
+      if(requested)showChoice(figure,requested);
+      else if(buttons.length)traceLine(figure,buttons[0]);
+      group.addEventListener('click',e=>{
+        const target=e.target.closest('button[data-choice]');
+        if(!target||target.getAttribute('aria-pressed')==='true')return;
+        showChoice(figure,target);
+        if(changed)changed(target.dataset.choice);
+      });
+      group.hidden=false;
+    });
+  }
+  // End shared figure choices
+  prepareChoices(document.querySelector('main'));
   const pathway=document.querySelector('.study-path');
   const quick=document.getElementById('quick');
   // Opening a guide link revisits a specific cell without creating a slide.
   if(document.getElementById('python')){
     const showStep=()=>{
       const step=document.getElementById(location.hash.slice(1));
-      if(!step?.matches('details.py-step,details.py-hand,details.py-split,details.py-try,#python-shared,#extension-python'))return;
-      if(step.matches('.py-hand,.py-split'))step.closest('.py-step').open=true;
-      step.open=true;
+      if(!step?.matches('details.py-step,details.py-hand,details.py-split,details.py-try,.py-picture,#python-shared,#extension-python'))return;
+      if(step.matches('.py-hand,.py-split,.py-picture'))step.closest('.py-step').open=true;
+      if(step.matches('details'))step.open=true;
       requestAnimationFrame(()=>step.scrollIntoView({block:'start'}));
     };
     window.addEventListener('hashchange',showStep);
@@ -48,7 +125,11 @@
     const short=!target || id==='main' || quick.contains(target);
     quick.hidden=!short;
     quick.parentElement.classList.toggle('short-reading',short);
+    document.querySelectorAll('main .teaching-visual > figure.visual-case').forEach(f=>{
+      f.classList.toggle('arrived',f===target);
+    });
     if(id==='quick-practice')document.getElementById('quick-example').open=true;
+    if(id==='quick-notes')target.open=true;
     if(!short)document.querySelectorAll('.lesson-depth').forEach(d=>d.open=true);
   }
   if(quick){
@@ -79,6 +160,10 @@
     readingMode(id);
     const target=document.getElementById(id);
     if(target?.matches('details.recall'))target.open=true;
+    if(target?.matches('details.practice-cell')){
+      target.closest('details.figure-reading').open=true;
+      target.open=true;
+    }
     if(target?.matches('.py-context'))target.querySelector('details').open=true;
     const parent=target?.closest('details.lesson-depth');
     if(parent && parent!==target && !parent.open)parent.open=true;
@@ -107,7 +192,7 @@
       const index=lesson.querySelector('.roadmap details');
       index.open=expand && matchMedia('(min-width:721px)').matches;
       if(!expand && location.hash && document.getElementById(location.hash.slice(1))?.closest('.lesson-depth')){
-        history.replaceState(null,'',location.pathname+location.search+'#decision-brief');
+        replaceAddress(location.pathname+location.search+'#decision-brief');
       }
     });
     depths.forEach(node=>node.addEventListener('toggle',syncReading));
@@ -122,6 +207,7 @@
     fromHash();
     window.addEventListener('hashchange',fromHash);
     const stops=[...lesson.querySelectorAll('#decision-brief, .lesson-depth .lesson-step, #example, #practice, #independent-practice, #memo, #big-picture, #finish')];
+    const figures=[...lesson.querySelectorAll('figure.visual-case[id]')];
     function rememberPlace(){
       if(document.documentElement.classList.contains('presenting') || document.body.classList.contains('printing-slides'))return;
       const edge=pathway.offsetHeight+Math.min(160,innerHeight*0.28);
@@ -140,6 +226,19 @@
       if(stops.includes(target) && target.getClientRects().length){
         const rect=target.getBoundingClientRect();
         if(scrollY<2 || (rect.top<innerHeight*.72 && rect.bottom>edge))section=target.id;
+      }
+      // Resume at the diagram being read, even in a long section. Remember
+      // the cell if it fills the screen, without persisting answers or choices.
+      for(const figure of figures){
+        if(!figure.getClientRects().length)continue;
+        const rect=figure.getBoundingClientRect();
+        if(rect.top>edge||rect.bottom<=edge)continue;
+        section=figure.id;
+        const cell=figure.querySelector('details.practice-cell[open]');
+        if(cell && cell.getClientRects().length){
+          const r=cell.getBoundingClientRect();
+          if(r.top<=edge && r.bottom>edge)section=cell.id;
+        }
       }
       if(scrollY+innerHeight>=document.documentElement.scrollHeight-4 && scrollY>0){
         section=quick && !quick.hidden?'quick-next':'finish';
@@ -220,6 +319,18 @@
   const chooser = dialog.querySelector('.slide-chooser');
   const notes = dialog.querySelector('.slide-notes');
   const notesButton = dialog.querySelector('[data-slide-notes]');
+  // One frame can show either the picture or its original source material.
+  // Other slides have exactly the same controls and numbering as before.
+  const viewButton=document.createElement('button');
+  viewButton.type='button';
+  viewButton.className='slide-view';
+  viewButton.hidden=true;
+  body.id='presentation-content';
+  viewButton.setAttribute('aria-controls',body.id);
+  const viewMessage=document.createElement('span');
+  viewMessage.className='slide-view-message';
+  viewMessage.setAttribute('role','status');
+  counter.after(viewButton,viewMessage);
   const frames = [];
   // Use the next section's reading question before its slides reveal the answer.
   // The opening two frames already pose their own questions.
@@ -232,7 +343,11 @@
   const appendix=dialog.dataset.route==='appendix';
   const clean = node => {
     const copy = node.cloneNode(true);
-    copy.querySelectorAll('.figure-tools,.art-pan-hint,.copy-python').forEach(x=>x.remove());
+    copy.querySelectorAll('.figure-tools,.art-pan-hint,.copy-python,.case-prompt,.case-context,.case-back').forEach(x=>x.remove());
+    if(copy.matches('figure.visual-case')){
+      copy.classList.remove('arrived');
+      copy.removeAttribute('tabindex');
+    }
     copy.querySelectorAll('.art-canvas').forEach(x=>x.replaceWith(x.querySelector('svg')));
     copy.removeAttribute('id');
     copy.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
@@ -245,6 +360,35 @@
     copy.querySelectorAll('template').forEach(x=>x.remove());
     return copy;
   };
+  // Wrap long argument lists before breaking an identifier. A wbr creates
+  // no spaces or newlines in the code that a student selects and copies.
+  function codeListing(source,firstLine){
+    const code=document.createElement('code');
+    if(firstLine){
+      // Line numbers are outside the code text. A wrapped expression keeps
+      // one number, and selecting the cell still yields the original Python.
+      source.split('\n').forEach((text,i)=>{
+        const span=document.createElement('span');
+        span.className='project-line';
+        span.dataset.n=String(firstLine+i);
+        span.append(...codeListing(text).childNodes);
+        if(i)code.append('\n');
+        code.append(span);
+      });
+      return code;
+    }
+    let start=0;
+    for(let i=1;i<source.length;i++){
+      const first=source[i-1],next=source[i];
+      const comma=first===','&&/\S/.test(next);
+      const access=/[\w)\]]/.test(first)&&(next==='['||(next==='.'&&/[a-z_]/i.test(source[i+1]||'')));
+      if(!comma&&!access)continue;
+      code.append(source.slice(start,i),document.createElement('wbr'));
+      start=i;
+    }
+    code.append(source.slice(start));
+    return code;
+  }
   function chunks(node) {
     if (node.matches('.table-scroll')) {
       const rows = [...node.querySelectorAll('tbody > tr')];
@@ -260,12 +404,18 @@
       const steps = [...node.querySelectorAll('code > [data-lab-step]')];
       if (steps.length) return steps.map(step=>{
         const pre=document.createElement('pre');
-        const code=document.createElement('code');
-        code.textContent=step.textContent.trimEnd();
-        pre.append(code);
+        const number=step.dataset.labStep;
+        const illustration=document.getElementById('python-visual-'+number);
+        const source=step.textContent.trimEnd();
+        const offset=illustration?source.split('\n').findIndex(line=>line.trim()===illustration.dataset.codeLine):-1;
+        const first=offset<0?0:Number(illustration.dataset.anchorLine)-offset;
+        if(first>0){
+          pre.className='linked-listing';
+          pre.dataset.workedStep=number;
+        }
+        pre.append(codeListing(source,first));
         pre.dataset.labNote=step.dataset.labNote;
         if(step.hasAttribute('data-complete-cell')){
-          const number=step.dataset.labStep;
           const probe=document.querySelector('#python-'+number+' .py-probe')?.cloneNode(true);
           if(probe){
             probe.querySelectorAll('h4,.copy-python').forEach(node=>node.remove());
@@ -276,7 +426,11 @@
         return pre;
       });
       const lines = node.textContent.trimEnd().split('\n'); const result=[];
-      for(let i=0;i<lines.length;i+=10) {const p=document.createElement('pre');const code=document.createElement('code');code.textContent=lines.slice(i,i+10).join('\n');p.append(code);result.push(p);}
+      for(let i=0;i<lines.length;i+=10){
+        const p=document.createElement('pre');
+        p.append(codeListing(lines.slice(i,i+10).join('\n')));
+        result.push(p);
+      }
       return result;
     }
     return [clean(node)];
@@ -312,10 +466,19 @@
         const detail=nodes[++i];frames.push({title:heading,source,nodes:[clean(node),clean(detail)],notes:explanation+answerNotes(detail)});continue;
       }
       for(const part of chunks(node)){
-        const lesson=node.querySelector('.art-lesson');
-        const cue=node.nextElementSibling?.matches('template.figure-notes')?node.nextElementSibling.innerHTML:'';
+        // Python figures are alternative views of the relevant code fragment.
+        // Code is the opening view. The handout follows the teacher's choice.
+        const codePicture=part.dataset.workedStep?document.getElementById('python-visual-'+part.dataset.workedStep):null;
+        const visual=codePicture||node;
+        // Keep the extra practice cell off the projected notes. It includes
+        // a download and two answers, both available in the reading itself.
+        const lesson=visual.querySelector('.art-lesson')?.cloneNode(true);
+        lesson?.querySelectorAll('.practice-cell,.line-cue').forEach(node=>node.remove());
+        const cue=visual.nextElementSibling?.matches('template.figure-notes')?visual.nextElementSibling.innerHTML:'';
         const artNote=lesson?cue+'<details class="note-guide"><summary>Walk through the figure</summary>'+lesson.outerHTML+'</details>':cue;
-        frames.push({title:heading,source,nodes:[part],notes:part.dataset.labNote || (artNote+explanation+(node.matches('details')?answerNotes(node):''))});
+        const evidence=node.matches('figure.visual-case')?node.querySelector('.figure-evidence'):null;
+        frames.push({title:heading,source,nodes:[part],evidence,codePicture,
+          notes:artNote+(part.dataset.labNote || (explanation+(node.matches('details')?answerNotes(node):'')))});
       }
     }
   }
@@ -375,6 +538,26 @@
   document.querySelectorAll('[data-present-source]').forEach(section=>titleFrames(section,()=>addContainer(section,section.querySelector('h2').textContent,section.id)));
   frames.forEach((frame,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1}. ${frame.title}`;chooser.append(option);});
   let index=0;let showNotes=false;let closing=false;let ownsFullscreen=false;
+  // A teacher can project the diagram after the short activity. Resolve its
+  // slide from the actual figure, so reordering the lesson keeps the link.
+  let returnToNotes=false;
+  const projector=quick?.querySelector('.project-case');
+  if(projector){
+    const source=document.getElementById(projector.hash.slice(1));
+    const slot=frames.findIndex(f=>f.evidence?.closest('figure')===source);
+    if(source && slot>=0){
+      projector.setAttribute('href','?present=1&slide='+(slot+1));
+      projector.querySelector('span').textContent='Project slide '+(slot+1);
+      projector.addEventListener('click',event=>{
+        if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+        event.preventDefault();
+        returnToNotes=true;
+        index=slot;
+        showNotes=false;
+        open();
+      });
+    }
+  }
   function fit(){
     // Keep the prompt in reading order on small screens, without squeezing a long slide.
     if(!bridge.hidden){
@@ -389,7 +572,11 @@
         const extra=body.contains(bridge)?bridge.offsetHeight+16:0;
         const other=figure.getBoundingClientRect().height-svg.getBoundingClientRect().height+extra;
         const style=getComputedStyle(body);
-        svg.style.maxHeight=`${Math.max(100,body.clientHeight-other-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-4)}px`;
+        // Short windows can scroll. Preserve legible labels on the diagram.
+        const minimum=figure.matches('.visual-case')
+          ? svg.viewBox.baseVal.height*Math.min(Math.max(1,body.clientWidth-10)/600,.77)
+          : 100;
+        svg.style.maxHeight=`${Math.max(minimum,body.clientHeight-other-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-4)}px`;
       }
     });
     if(window.innerWidth<700){
@@ -397,13 +584,68 @@
       return;
     }
     const base=parseFloat(getComputedStyle(body).fontSize);
-    for(let size=base;size>=22;size-=1){body.style.fontSize=`${size}px`;if(body.scrollHeight<=body.clientHeight+2 && body.scrollWidth<=body.clientWidth+2)break;}
+    // An equation has its own scroll area. The surrounding paragraph can fit
+    // while the last term of a long equation is still outside the projector.
+    const lines=[...body.querySelectorAll('.math-line')];
+    const withinWidth=()=>lines.every(e=>e.scrollWidth<=e.clientWidth+2);
+    for(let size=base;size>=22;size-=1){
+      body.style.fontSize=`${Math.max(22,Math.floor(size))}px`;
+      if(body.scrollHeight<=body.clientHeight+2 && body.scrollWidth<=body.clientWidth+2 && withinWidth())break;
+    }
     if(body.scrollHeight>body.clientHeight+2 && body.querySelector('table'))body.classList.add('compact-table');
     dialog.querySelector('.slide-scroll-hint').hidden=body.scrollHeight<=body.clientHeight+2 && body.scrollWidth<=body.clientWidth+2;
   }
-  function address(){const u=new URL(location.href);u.searchParams.set('present','1');u.searchParams.set('slide',String(index+1));history.replaceState(null,'',u);}
+  function address(){
+    const u=new URL(location.href),frame=frames[index];
+    u.searchParams.set('present','1');
+    u.searchParams.set('slide',String(index+1));
+    if(frame.codePicture && !frame.showEvidence)u.searchParams.set('view','diagram');
+    else if(frame.evidence && frame.showEvidence)u.searchParams.set('view','source');
+    else u.searchParams.delete('view');
+    replaceAddress(u);
+  }
+  function frameContent(frame){
+    if(frame.evidence && frame.showEvidence)return [...frame.evidence.children];
+    if(frame.codePicture && !frame.showEvidence)return [frame.codePicture];
+    return frame.nodes;
+  }
+  function slideCopies(frame){
+    const copies=frameContent(frame).map(clean);
+    if(frame.codePicture && frame.showEvidence){
+      const options=[...frame.codePicture.querySelectorAll('[data-source-line]')];
+      const selected=options.find(b=>b.dataset.choice===frame.choice)||options[0];
+      if(selected)markLine(copies[0],selected.dataset.sourceLine);
+    }
+    return copies;
+  }
+  function drawView(frame, showEvidence=frame.showEvidence){
+    frame.showEvidence=showEvidence;
+    const label=frame.codePicture?'code':frame.evidence?.dataset.label;
+    body.classList.toggle('source-view',showEvidence && !!frame.evidence);
+    viewMessage.textContent='';
+    body.replaceChildren(...slideCopies(frame));
+    prepareChoices(body,frame.choice,choice=>{frame.choice=choice;fit()});
+    body.scrollTop=0;
+    if(!label && document.activeElement===viewButton)stage.focus({preventScroll:true});
+    viewButton.hidden=!label;
+    viewButton.dataset.view=showEvidence?'evidence':'picture';
+    if(label)viewButton.textContent=showEvidence?'Show diagram':'Show '+label;
+  }
+  viewButton.addEventListener('click',()=>{
+    const frame=frames[index];
+    const label=frame.codePicture?'code':frame.evidence?.dataset.label;
+    if(!label)return;
+    const showEvidence=viewButton.dataset.view==='picture';
+    drawView(frame,showEvidence);
+    address();
+    const number=body.querySelector('.linked-line')?.dataset.n;
+    viewMessage.textContent=number?'Original code. Line '+number+' is marked.':
+      (showEvidence?'Showing the '+label+'.':'Showing the diagram.');
+    fit();
+  });
   function render(next){
-    index=Math.max(0,Math.min(frames.length-1,next));const frame=frames[index];title.textContent=frame.title;phase.textContent=frame.phase;body.replaceChildren(...frame.nodes.map(clean));
+    index=Math.max(0,Math.min(frames.length-1,next));const frame=frames[index];
+    title.textContent=frame.title;phase.textContent=frame.phase;drawView(frame);
     bridge.hidden=!frame.nextQuestion;
     bridge.textContent=frame.nextQuestion||'';
     body.scrollTop=0;notes.innerHTML='<h3>Teaching notes</h3>'+frame.notes;notes.scrollTop=0;
@@ -416,17 +658,37 @@
     nextButton.textContent=last?(appendix?'Back to lesson →':'Practise Lesson '+dialog.dataset.lesson+' →'):'Next →';
     address();fit();
   }
-  function open(){if(!dialog.open)dialog.showModal();document.documentElement.classList.add('presenting');render(index);stage.focus();}
+  function open(requestedView){
+    if(!dialog.open){
+      // Remember diagrams while comparing slides. Start a fresh class on the
+      // original evidence, with no state stored across presentation sessions.
+      for(const frame of frames){
+        frame.choice=null;
+        frame.showEvidence=!!frame.codePicture;
+      }
+      if(requestedView==='diagram' && frames[index].codePicture)frames[index].showEvidence=false;
+      if(requestedView==='source' && frames[index].evidence)frames[index].showEvidence=true;
+      dialog.showModal();
+    }
+    document.documentElement.classList.add('presenting');
+    render(index);
+    stage.focus();
+  }
   function close(destination){
     if(closing)return;closing=true;
     if(ownsFullscreen && document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
     dialog.close();document.documentElement.classList.remove('presenting');
-    const u=new URL(location.href);u.searchParams.delete('present');u.searchParams.delete('slide');const id=typeof destination==='string'?destination:frames[index].source;
-    u.hash=id;history.replaceState(null,'',u);
+    const u=new URL(location.href);u.searchParams.delete('present');u.searchParams.delete('slide');u.searchParams.delete('view');
+    const id=typeof destination==='string'?destination:(returnToNotes?'quick-notes':frames[index].source);
+    returnToNotes=false;
+    u.hash=id;replaceAddress(u);
     const source=revealSection(id);
     if(source){
-      source.tabIndex=-1;
-      source.focus({preventScroll:true});
+      if(id==='quick-notes')projector.focus({preventScroll:true});
+      else{
+        source.tabIndex=-1;
+        source.focus({preventScroll:true});
+      }
       source.scrollIntoView({block:'start',behavior:'instant'});
     }
     closing=false;
@@ -440,7 +702,15 @@
   dialog.querySelector('[data-slide-prev]').addEventListener('click',()=>render(index-1));
   chooser.addEventListener('change',()=>render(Number(chooser.value)));
   dialog.querySelector('[data-slide-close]').addEventListener('click',close);
-  dialog.querySelector('[data-slide-read]').addEventListener('click',close);
+  dialog.querySelector('[data-slide-read]').addEventListener('click',()=>{
+    // Land at this example even when several slides share a section.
+    const figure=frames[index].codePicture||frames[index].evidence?.closest('figure.visual-case');
+    if(figure?.matches('.py-picture'))figure.closest('.py-step').open=true;
+    const options=figure?.querySelectorAll('.case-choices button') || [];
+    const current=Array.from(options).find(b=>b.dataset.choice===frames[index].choice);
+    if(current||options.length)showChoice(figure,current||options[0]);
+    close(figure?.id || frames[index].source);
+  });
   notes.addEventListener('click',event=>{
     const jump=event.target.closest('[data-lab-detail]');
     if(!jump || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
@@ -466,14 +736,39 @@
     if(event.key==='Home'){event.preventDefault();render(0);}if(event.key==='End'){event.preventDefault();render(frames.length-1);}
   });
   window.addEventListener('resize',()=>{if(dialog.open)requestAnimationFrame(fit);});
-  dialog.querySelector('[data-slide-print]').addEventListener('click',()=>{
-    document.getElementById('printed-slides')?.remove();const deck=document.createElement('div');deck.id='printed-slides';
-    frames.forEach((frame,i)=>{const page=document.createElement('section');const label=document.createElement('p');label.className='print-slide-label';label.textContent=`${h1.textContent} · ${i+1}/${frames.length}`;const heading=document.createElement('h2');heading.textContent=frame.title;page.append(label,heading,...frame.nodes.map(clean));deck.append(page);});
+  const print=dialog.querySelector('[data-slide-print]');
+  print.title='Print the deck with the views and examples you chose during this presentation.';
+  print.addEventListener('click',()=>{
+    document.getElementById('printed-slides')?.remove();
+    const deck=document.createElement('div');
+    deck.id='printed-slides';
+    frames.forEach((frame,i)=>{
+      const page=document.createElement('section');
+      const label=document.createElement('p');
+      label.className='print-slide-label';
+      label.textContent=`${h1.textContent} · ${i+1}/${frames.length}`;
+      const heading=document.createElement('h2');
+      heading.textContent=frame.title;
+      page.append(label,heading,...slideCopies(frame));
+      const figure=page.querySelector('figure.visual-case');
+      const group=figure?.querySelector('.case-choices');
+      if(group){
+        const buttons=[...group.querySelectorAll('[data-choice]')];
+        const chosen=buttons.find(b=>b.dataset.choice===frame.choice)||buttons[0];
+        showChoice(figure,chosen);
+        label.textContent+=' · '+chosen.textContent.trim();
+        group.remove();
+      }
+      deck.append(page);
+    });
     document.body.append(deck);document.body.classList.add('printing-slides');window.print();
   });
   window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-slides');document.getElementById('printed-slides')?.remove();});
   const params=new URLSearchParams(location.search);
-  if(params.get('present')==='1'){index=Math.max(0,Math.min(frames.length-1,(parseInt(params.get('slide'),10)||1)-1));open();}
+  if(params.get('present')==='1'){
+    index=Math.max(0,Math.min(frames.length-1,(parseInt(params.get('slide'),10)||1)-1));
+    open(params.get('view'));
+  }
 })();
 
 // Optional reading tools. All examples and their checks work without this script.
@@ -498,23 +793,28 @@
     const button=document.createElement('button');
     button.type='button';
     button.className='art-size';
-    button.textContent='Enlarge';
-    button.setAttribute('aria-pressed','false');
+    const name=tools.querySelector('.art-lesson > p > strong')?.textContent || 'diagram';
+    function label(large){
+      button.textContent=large?'Fit width':'Enlarge';
+      button.setAttribute('aria-label',button.textContent+' · '+name);
+      button.setAttribute('aria-pressed',String(large));
+    }
+    label(false);
     const hint=document.createElement('span');
     hint.className='art-pan-hint';
-    hint.textContent='Scroll sideways to follow the diagram.';
+    hint.textContent='Scroll sideways to read the diagram. Choose Fit width to return.';
     hint.hidden=true;
     canvas.after(hint);
     tools.prepend(button);
-    button.addEventListener('click',()=>{
-      const large=canvas.classList.toggle('large');
-      button.textContent=large?'Fit width':'Enlarge';
-      button.setAttribute('aria-pressed',String(large));
+    function setSize(large,centre=0){
+      canvas.classList.toggle('large',large);
+      label(large);
       if(large){
         hint.hidden=false;
         canvas.setAttribute('tabindex','0');
         canvas.setAttribute('role','region');
-        canvas.setAttribute('aria-label','Enlarged figure. Use left and right arrow keys to move across it.');
+        canvas.setAttribute('aria-label',name+'. Use left and right arrow keys to move across the figure. Escape returns to fit width.');
+        canvas.scrollLeft=centre*canvas.scrollWidth-canvas.clientWidth/2;
         canvas.focus({preventScroll:true});
       }else{
         canvas.removeAttribute('tabindex');
@@ -522,11 +822,31 @@
         canvas.removeAttribute('aria-label');
         hint.hidden=true;
         canvas.scrollLeft=0;
+        button.focus({preventScroll:true});
       }
       requestAnimationFrame(()=>{
-        const top=canvas.getBoundingClientRect().top;
-        if(top<100 || top>window.innerHeight*.5)canvas.scrollIntoView({block:'center'});
+        if(!canvas.isConnected)return;
+        const box=canvas.getBoundingClientRect();
+        if(box.top<100 || box.bottom>window.innerHeight-60)canvas.scrollIntoView({block:'center'});
+        if(!large && button.getBoundingClientRect().bottom>window.innerHeight)
+          button.scrollIntoView({block:'nearest'});
       });
+    }
+    button.addEventListener('click',()=>setSize(!canvas.classList.contains('large')));
+    // The same control is available below every small figure. A tap on a
+    // particular bar or label centres it while preserving native pan/zoom.
+    canvas.addEventListener('click',event=>{
+      if(canvas.classList.contains('large')||!button.offsetWidth||
+         !event.target.closest('svg')||event.ctrlKey||event.metaKey||
+         event.altKey||event.shiftKey||window.getSelection()?.isCollapsed===false)return;
+      const rect=canvas.querySelector('svg').getBoundingClientRect();
+      if(rect.width>0)setSize(true,(event.clientX-rect.left)/rect.width);
+    });
+    canvas.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&canvas.classList.contains('large')){
+        event.preventDefault();
+        setSize(false);
+      }
     });
   });
   // A single operation at a time, with all intermediate results available

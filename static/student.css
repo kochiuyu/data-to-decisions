@@ -181,6 +181,8 @@ html:has(.student-lesson){scroll-padding-top:74px}
 .short-example:focus{outline:none}
 .short-example .calculation{padding:7px 15px;margin:10px 0 16px;max-width:none}
 .short-example .math-line math{font-size:1.22em;margin:auto}
+/* Symbols drawn above an arrow can extend past the font's line box. */
+.math-line:has(mover > mpadded){padding-bottom:.64em}
 .quick-study .hint,.quick-study .worked-answer{font-size:16px;margin:6px 0}
 .quick-study .hint{margin-top:12px}
 .hint summary,.method-sources summary{color:var(--green)}
@@ -252,6 +254,101 @@ figure.lesson-art figcaption{margin:.7rem 0 0;border-top:1px solid #dce5d9;paddi
 @media print{figure.lesson-art{break-inside:avoid;max-width:100%}#printed-slides .lesson-art svg{height:96mm}}
 figure.lesson-art text{paint-order:stroke fill;stroke:#fffef8;stroke-width:3.1px;stroke-linejoin:round}
 figure.lesson-art text[fill="#fffef8"]{stroke:none}
+/* Give each plotted quantity the same place in reading, projection and print. */
+figure.visual-case{scroll-margin-block-start:7.25rem}
+/* Students arriving directly from a shorter example need the new assumptions.
+   Those who have just read the section already have them. */
+figure.visual-case .case-context,figure.visual-case .case-back{display:none}
+/* A new technical example needs its assumptions even on a sequential read. */
+main figure.appendix-picture>.case-context{display:block;margin:.1rem .3rem .65rem;line-height:1.5;text-align:left;font-size:1rem}
+.extra-figure>summary{font-weight:650;color:#165a48;cursor:pointer}
+.extra-figure[open]{background:transparent}
+.extra-figure .appendix-picture{margin:.6rem auto}
+figure.visual-case .small-python.py-guide{font-size:1rem;max-width:100%;font-style:normal}
+figure.visual-case .small-python pre{font-style:normal;line-height:1.5}
+figure.visual-case .small-python .py-whole{margin:0}
+main figure.visual-case .figure-tools .practice-cell{
+  border-block:1px solid #cddcd0;margin:.4rem 0;scroll-margin-block-start:6rem
+}
+main .visual-case .practice-cell .practice-results caption{
+  text-align:left;font-weight:650;color:#153f35;font-size:1rem;line-height:1.4;
+  background:transparent;padding:.45rem 0
+}
+main .visual-case .practice-cell .practice-results :is(th,td){font-variant-numeric:tabular-nums}
+main .visual-case .practice-cell .practice-results th:first-child{width:43%}
+main .visual-case .practice-cell .practice-results td{white-space:nowrap}
+main .visual-case .practice-results td:has(strong){background:#e7f2e8}
+main .visual-case .practice-cell .cell-file{font-size:.94rem;color:#36584f}
+main .visual-case .practice-cell .cell-marker{font-size:.9rem;color:#315849;font-weight:600;margin-bottom:.18rem}
+main .visual-case .practice-cell .cell-marker+pre{margin-top:0}
+@media screen and (max-width:430px){
+  main .visual-case .practice-cell .practice-results :is(th,td){font-size:.9rem;padding:.32rem .23rem;line-height:1.4}
+  main .visual-case .practice-cell .practice-results th:first-child{width:39%}
+}
+figure.appendix-picture .art-lesson .figure-evidence ul{margin-block:.25rem;font-size:1rem;line-height:1.48}
+@media screen{
+ main figure.visual-case:is(:target,.arrived)>.case-context{display:block;margin:0 .3rem .65rem;line-height:1.5;text-align:left;font-size:1rem}
+ main figure.visual-case:is(:target,.arrived) .case-back{display:inline-flex;align-items:center;min-height:44px;margin-top:.4rem;font-weight:600}
+}
+#quick .picture-link{font-size:1rem;line-height:1.45}
+#quick .picture-link a{font-weight:650;text-underline-offset:.2em}
+figure.visual-case text{stroke:none}
+figure.visual-case .case-prompt{margin:0 .3rem .75rem;color:#183f36;line-height:1.45;font-weight:650;font-size:1.04rem;max-width:60ch;text-align:left}
+.art-lesson .paired-precision{margin:1rem 0;padding:.1rem 0;border-block:1px solid #ccdccd;font-variant-numeric:tabular-nums}
+.art-lesson .paired-precision p.precision-pair{display:flex;flex-wrap:wrap;gap:.25rem .7rem;justify-content:space-between;margin:.8rem 0 .32rem}
+.art-lesson .paired-precision p.precision-formula{font-size:.96em;margin:.15rem 0 .8rem}
+.paired-precision .precision-scale{display:block;background:#e3ebea;height:10px;border-radius:2px}
+.precision-scale>span{display:block;background:#27567c;height:100%;border-radius:inherit}
+.precision-scale:last-of-type>span{background:#12644f}
+.art-lesson .figure-to-code a{text-underline-offset:.19em;font-weight:600}
+.case-choices[hidden]{display:none!important}
+.case-choices{display:grid;grid-template-columns:repeat(var(--choices,3),minmax(0,1fr));gap:.36rem;max-width:32rem;margin:.6rem auto .3rem}
+.case-choices>span{grid-column:1/-1;text-align:center;color:#183f36;font:600 1rem/1.3 "Segoe UI",Arial,sans-serif}
+.slide-body .case-choices>span{font-size:clamp(1rem,1.35vw,1.26rem)}
+.case-choices button{min-height:44px;margin:0;padding:.45rem .25rem;border-radius:6px;border:1px solid #88a598;background:transparent;color:#154a3b;font:650 .96rem/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.case-choices button:hover{background:#e3efe4}
+.case-choices button[aria-pressed=true]{background:#155a48;border-color:#155a48;color:white}
+.case-choices button:focus-visible{outline:3px solid #a74724;outline-offset:2px}
+.slide-body .case-choices button{font-size:clamp(.96rem,1.3vw,1.2rem)}
+@media screen and (max-width:480px){.case-choices button,.slide-body .case-choices button{font-size:.92rem}}
+@media(forced-colors:active){.case-choices button[aria-pressed=true]{border:3px double ButtonText}}
+@media print{.case-choices{display:none!important}}
+@media(forced-colors:active){.precision-scale>span{background:CanvasText;forced-color-adjust:none}}
+@media print{.precision-scale>span{print-color-adjust:exact}}
+@media screen and (max-width:520px){
+ main .teaching-visual>figure.visual-case,main .fold>figure.visual-case{margin-inline:-10px}
+ main figure.visual-case :is(.case-prompt,figcaption){margin-inline:.55rem}
+}
+figure.visual-case .figure-evidence,.slide-notes .figure-evidence{margin:.85rem 0}
+:is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll{margin:.5rem 0;max-width:100%;overflow-x:auto;border:0;padding:0}
+:is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll table{width:100%;max-width:none;min-width:0;margin:0;line-height:1.4}
+:is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll :is(th,td){text-align:left;word-break:normal;overflow-wrap:normal;hyphens:auto}
+:is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll .number{text-align:right;font-variant-numeric:tabular-nums}
+:is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll caption{color:#183f36;text-align:left;background:transparent;padding:.35rem 0;font-size:1em;line-height:1.4}
+:is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll:focus-visible{outline:2px solid #12644f;outline-offset:2px}
+/* Short calculation labels stay with the quantities they describe. */
+:is(.slide-body.source-view,.figure-evidence) .calculation .math-prose{font:inherit;font-size:.95em;line-height:1.42}
+@media screen and (max-width:455px){
+ :is(figure.visual-case,.slide-notes) .figure-evidence .table-scroll :is(th,td){padding:.45em .2em}
+ :is(.slide-body.source-view,.figure-evidence) .calculation{padding:.55em .45em;font-size:1rem}
+ :is(.slide-body.source-view,.figure-evidence) .calculation .math-line math{font-size:1.12rem}
+}
+.slide-toolbar .slide-view{white-space:nowrap;min-width:8.5em}
+.slide-view-message{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+/* Keep the selector stable when switching between the figure and the table. */
+@media screen and (max-width:545px){
+ .slide-layout:has(.slide-body figure.visual-case){padding-block:10px 8px}
+ .slide-card:has(figure.visual-case) .slide-phase{margin-bottom:5px}
+ .slide-card:has(figure.visual-case) .slide-title{margin-bottom:9px}
+ .slide-body figure.visual-case .case-choices{margin-top:.38rem}
+ .slide-toolbar:has(.slide-view:not([hidden])) .slide-chooser{flex-basis:calc(100% - 72px);max-width:none;min-width:0}
+ .slide-toolbar .slide-view{margin-right:auto}
+}
+@media screen and (max-width:800px){
+ .slide-body.source-view .table-scroll table{width:100%;min-width:0;font-size:clamp(15px,2.5vw,19px);line-height:1.35}
+ .slide-body.source-view .table-scroll :is(th,td){padding:.35em .3em;overflow-wrap:normal;word-break:normal;hyphens:auto}
+ .slide-body.source-view .table-scroll caption{font-size:1em;line-height:1.35;text-align:left;padding:.4em}
+}
 
 .student-lesson details.recall,#quick details.recall{background:transparent;border:0;border-radius:0;max-width:76ch;margin:8px 0}
 .student-lesson details.recall>summary,#quick details.recall>summary{color:#365c52;font-size:1rem;font-weight:600;cursor:pointer;line-height:1.45;padding:10px 0}
@@ -486,6 +583,26 @@ figure:is(.lesson-art,.course-plot) .art-lesson thead th,.slide-notes .art-lesso
 .py-guide .py-shortcuts p,.py-guide .py-shortcuts ul{padding:0;margin:0;line-height:1.5}
 .py-guide .py-shortcuts ul{list-style:none}
 .py-guide .py-shortcuts li{padding:0;margin:.2rem 0}
+.py-guide .py-shortcuts .py-visual-links{margin-bottom:.55rem}
+.py-guide .py-visual-links a{font-weight:650}
+.py-guide .py-step .py-picture{background:#fffef8;margin-block:.7rem 1.2rem;scroll-margin-block-start:.4rem}
+.py-guide .py-step .py-picture .case-prompt{margin:0 .3rem .7rem}
+.py-guide .py-picture-check .py-whole{margin:0}
+.py-picture .case-result{display:block;margin-inline:auto;max-width:58ch}
+.py-picture .line-cue{margin:.9rem 0 1.1rem;text-align:left;font-size:.96rem;line-height:1.45;color:#164b3c}
+.py-guide .line-cue pre.py-fragment{border-left-color:#12644f;white-space:pre-wrap;overflow-wrap:anywhere}
+.py-guide .line-cue pre.py-fragment code{white-space:inherit;overflow-wrap:inherit}
+.py-guide .py-line.linked-line{background:#fce8d0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.py-guide .py-line.linked-line:before{color:#873508;font-weight:750;box-shadow:inset .21em 0 currentColor}
+@media (forced-colors:active){
+ .py-guide .py-line.linked-line:before{border-left:.21em solid currentColor}
+}
+@media screen and (max-width:540px){
+ .py-guide .py-step .py-picture{margin-inline:-.85rem;border-inline:0;border-radius:0}
+ .py-guide .py-step .py-picture .case-prompt{margin-inline:.55rem}
+ .py-picture .case-choices button{overflow-wrap:anywhere}
+}
+@media print{main .py-picture [data-scene]:has(> rect[fill="none"]){display:none}}
 .py-guide details.py-split{padding:0;border-top:1px solid var(--line);background:transparent;scroll-margin-top:.5rem}
 .py-guide .py-split>summary{font-size:1rem;color:#245946;padding:.55rem 0;line-height:1.46}
 .py-guide .py-split[open]{margin:.75rem 0 .2rem;padding:.25rem .95rem .9rem;background:#ecf2e6;border-radius:8px;border:0}
@@ -678,3 +795,43 @@ figure:is(.lesson-art,.course-plot) .art-lesson thead th,.slide-notes .art-lesso
  .bill-check .money-track b{border-width:6px}
 }
 @media print{.bill-check .money-grid>input:not(:checked)+label{display:none}.bill-check .money-panel{break-inside:avoid}}
+
+/* Give the labels the space otherwise taken by nested borders on phones. */
+@media screen and (max-width:540px){
+  main .brief figure.lesson-art{margin:1rem -17px 0;background:transparent;padding:0 4px .25rem;border:none;border-radius:0}
+  main .brief figure.lesson-art figcaption{margin-inline:.5rem}
+  main .lesson-step .teaching-visual>figure:is(.course-plot,.lesson-art),
+  main .py-guide>figure.lesson-art{margin-inline:-11px;padding:11px 4px 8px}
+  main .lesson-step .teaching-visual:has(>figure.course-plot){padding-left:0;border:none}
+  main .course-plot figcaption{margin-inline:.5rem}
+  main .py-guide .py-step figure.py-picture{padding-inline:3px}
+  main figure:has(.art-size) .art-canvas:not(.large){cursor:zoom-in}
+  main .figure-tools button.art-size{min-height:44px}
+  main .figure-tools .figure-reading>summary{min-height:48px}
+}
+.figure-tools:has(.art-size[aria-pressed=true]) .figure-reading>summary{margin-right:5.15rem}
+
+/* Let a student increase text size without losing the question or the code. */
+@media screen{
+  main :is(h1,h2,h3,h4,summary,.teaching-visual,figcaption,.case-result,.case-choices button){overflow-wrap:anywhere}
+  main :is(h1,h2,h3,h4,summary){hyphens:auto}
+  main .py-guide .py-step>summary span:not(.py-index){min-width:0}
+  main .py-guide .py-steps{container:lab-steps / inline-size}
+  @container lab-steps (max-width:14rem){
+    .py-guide .py-step>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.14rem .5rem}
+    .py-guide .py-step>summary span:not(.py-index){grid-column:1/-1;grid-row:2}
+    .py-guide .py-step>summary:after{grid-column:2;grid-row:1}
+  }
+  main .py-guide .cmp-data,main .warmup .warm-view{overflow-x:auto}
+  main .hand-data{max-width:100%;overflow-x:auto}
+  main .py-try label{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  main .py-try label:before{flex-shrink:0}
+  main .case-choices{container:example-choices / inline-size}
+  @container example-choices (max-width:13rem){
+    main .case-choices button{grid-column:1/-1}
+  }
+  @container (max-width:12.5rem){
+    main figure .figure-tools button.art-size{position:static;max-width:100%}
+    main figure:is(.course-plot,.lesson-art) .figure-tools .figure-reading>summary{margin-right:0}
+  }
+}

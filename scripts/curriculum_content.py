@@ -187,9 +187,15 @@ def add_later_lessons(n,c,r):
             'A long right tail can make the mean exceed the median. Kurtosis does not simply measure how tall the centre looks. Use the graph, the summary table, and the underlying rows together, especially when there are few extreme stores.')+
           teach('Use the same scale for a fair comparison',bullets('Use common bin boundaries for both delivery groups.','Show percentages or density when group counts differ.','Keep axis ranges and the observation period fixed.','State any filtering rule before interpreting the difference.'),
             'A density curve is a smoothed distribution estimate whose area is one. Histogram counts describe numbers of stores; density describes relative concentration. Filtering to a particular location or delivery segment changes the population represented, so retain its denominator in the comparison.')))
+        # One column per starting group keeps the entire comparison on a phone.
+        groups=d['composition']
+        waits=[g['group'].split('(')[1].rstrip(')') for g in groups]
+        bands=['Up to 10%','Over 10% to 15%','Above 15%']
+        rows=[['All stores']+[g['n'] for g in groups]]
+        rows+=[[name]+[f(g['percent'][i])+'%' for g in groups] for i,name in enumerate(bands)]
         before(c,'act',section('association','Connect composition and association to the review decision',
-          teach('Compare composition within each group',table(['Delivery group','Stores','At/below 10%','10–15%','Above 15%'],[[g['group'],g['n']]+[f(v)+'%' for v in g['percent']] for g in d['composition']],'Within-group stockout bands'),
-            'The percentages in each row sum to 100. A 100% stacked bar would show the same composition, using a consistent order from lower to higher stockout burden. Ordered categories preserve that meaning when tables are reshaped or plotted.')+
+          teach('Compare composition within each group',table(['Delivery time']+waits,rows,'Stockout rates by delivery time'),
+            'For the next chart, keep delivery time as the starting group. Read down one column of the table under the tree. Rates of 15% or less split into two bands, up to 10% and above 10% through 15%. The three percentages in a column add to 100%. Keep the bands in order from low to high when drawing a stacked bar.')+
           teach('Conditional means answer a narrower question',formula('E[stockout rate | delivery group] = average rate within that group'),
             'The overall mean describes the chain. A conditional mean describes stores sharing a named characteristic. Description asks what those stores look like; prediction asks what we expect for another observation; a causal question asks what would change if management altered a policy. The same association can support the first two without identifying the third.')+
           teach('Use bins to make a broad relationship visible',scatter_figure([x['demand'] for x in d['bins']],[x['rate'] for x in d['bins']],'Binned demand–stockout relationship','Mean demand index','Mean stockout rate (%)',unit='demand bin')+table(['Mean demand index','Mean baseline rate (%)','Stores'],[[f(x['demand']),f(x['rate']),x['n']] for x in d['bins']],'Five quantile bins of baseline demand'),

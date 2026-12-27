@@ -147,7 +147,48 @@ def probe(node, expected, context, where):
     return answer
 
 
+def default_text(root):
+    """Only the initial diagram belongs in the static notebook image."""
+    for node in root.elements():
+        if node.attrs.get('style')=='display:none':
+            continue
+        if node.tag=='text':
+            yield node.text()
+        else:
+            yield from default_text(node)
+
+
+def check_notebook_images(n, lab_cells, lab, appendix, tracing, pictures, counts):
+    default = first(appendix,'lesson-art')
+    assert not default.has('py-picture')
+    images={default.attrs['data-art']:tracing['step']}
+    images.update({key:i for i,(key,_) in pictures.items()})
+    seen=set()
+    for cell in lab_cells:
+        for filename,data in cell.get('attachments',{}).items():
+            key=filename.removesuffix('.svg')
+            assert filename==key+'.svg' and key in images and key not in seen
+            assert cell['id']==f'walkthrough-{n}-{images[key]}'
+            assert lab[cell['id']].count('](attachment:'+filename+')')==1
+            svg=ET.fromstring(b64decode(data['image/svg+xml'],validate=True))
+            web=part(appendix.find(lambda el:el.attrs.get('data-art')==key),'svg')
+            assert svg.attrib['aria-label']==web.attrs['aria-label']
+            assert svg.attrib['viewBox']==web.attrs['viewbox']
+            assert svg.attrib['viewBox'].split()[2:]==[svg.attrib['width'],svg.attrib['height']]
+            labels=[x.text for x in svg.iter() if x.tag.endswith('}text')]
+            assert labels==list(default_text(web)) and len(labels)>=3,key
+            assert all(not x.tag.endswith(('}script','}foreignObject')) for x in svg.iter())
+            seen.add(key)
+    assert set(images)==seen,(n,seen)
+    counts['notebook_figures']+=len(seen)
+    return default
+
+
 def check_lesson(n, counts, stories, execute):
+    from visual_cases import CASES
+    from appendix_examples import OPENERS
+    from python_figures import PYTHON_VIEWS
+    pictures=PYTHON_VIEWS.get(n,{})
     from check_hand_tables import check_values
     hands={h['step']:h for h in spec('hand-checks') if h['n']==n}
     splits={h['step']:h for h in spec('one-line') if h['n']==n}
@@ -157,7 +198,7 @@ def check_lesson(n, counts, stories, execute):
     page = Tree(source(SITE/(base+'.html'))).root
     check_readings(page,n,counts)
     appendix = Tree(source(SITE/(base+'-appendix.html'))).root
-    for node,expected,count in [(page,MAIN[n-1],2),(appendix,LAB[n-1],1)]:
+    for node,expected,count in [(page,MAIN[n-1],2+len(CASES.get(n,()))),(appendix,LAB[n-1],1+len(pictures)+(n in OPENERS))]:
         slides = sum(len(json.loads(a.attrs['data-slide-titles'])) for a in node.walk()
                      if 'data-slide-titles' in a.attrs)
         assert slides == expected, (n,slides,expected)
@@ -168,6 +209,21 @@ def check_lesson(n, counts, stories, execute):
             key=check_figure(figure,stories)
             assert key not in counts['keys']
             counts['keys'].add(key)
+    if n in OPENERS:
+        view=first(appendix,'appendix-picture')
+        card=stories[view.attrs['data-art']]
+        assert first(view,'case-context').text()==card['setup']
+        program=first(view,'small-python')
+        snippet=first(first(program,'py-whole'),'py-list').text()
+        assert snippet==card['snippet']
+        counts['opening_lines']+=analyze_cells(snippet,classes(program,'py-explain'),f'opener-{n}')
+        shown=part(first(program,'small-output'),'pre').text()
+        assert shown==card['result']
+        if execute:
+            with redirect_stdout(io.StringIO()) as stream:
+                exec(compile(snippet,'illustration','exec'),{})
+            assert stream.getvalue().rstrip()==shown
+        counts['opening_examples']+=1
     assert len(classes(page,'recall')) == 4 and len(classes(page,'recall-near'))==2
     assert all(x.find(lambda c:c.tag=='details') for x in classes(page,'recall'))
     assert len([x for x in page.walk() if x.attrs.get('href')==base+'-appendix.html#python']) >= 2
@@ -180,19 +236,7 @@ def check_lesson(n, counts, stories, execute):
     extension=spec('extensions')[n-1]
     lab=notebook(n,'lab')
     lab_cells=json.loads(source(SITE/'assets'/f'lesson{n}-lab.ipynb'))['cells']
-    attached=[cell for cell in lab_cells if cell.get('attachments')]
-    assert len(attached)==1 and attached[0]['id']==f'walkthrough-{n}-{tracing["step"]}', n
-    attachments=attached[0]['attachments']
-    assert len(attachments)==1
-    filename,data=next(iter(attachments.items()))
-    diagram=ET.fromstring(b64decode(data['image/svg+xml'],validate=True))
-    web=first(appendix,'lesson-art')
-    assert web.attrs['data-art']+'.svg'==filename
-    assert diagram.attrib['aria-label']==part(web,'svg').attrs['aria-label']
-    assert ('](attachment:'+filename+')') in lab[attached[0]['id']]
-    labels=[x.text for x in diagram.iter() if x.tag.endswith('}text')]
-    assert labels==[x.text() for x in web.walk() if x.tag=='text'] and len(labels)>=3
-    counts['notebook_figures']+=1
+    web=check_notebook_images(n,lab_cells,lab,appendix,tracing,pictures,counts)
     student=notebook(n,'practice')
     solution=notebook(n,'practice-solutions')
     assert 'Need help reading the starter?' in student[f'p-reconstruct-{n}']
@@ -281,6 +325,35 @@ def check_lesson(n, counts, stories, execute):
             counts['hand_tables']+=len(hands[i]['tables'])
         pres = [p.text() for p in reading.walk() if p.tag=='pre']
         assert entry['probe'] in pres and answer in pres,(name,'notebook check')
+        if i in pictures:
+            key = pictures[i][0]
+            data = stories[key]
+            diagram = first(step,'py-picture')
+            assert diagram.attrs['data-art']==key and diagram.attrs['id']==f'python-visual-{i}'
+            needle=diagram.attrs['data-code-line']
+            assert needle==complete.splitlines()[data['line']-1].strip()
+            assert sum(needle==line.strip() for p in pieces for line in p.text().splitlines())==1
+            # Number from the start of the complete cell, even if it spans
+            # several slides. Every marked statement must be on this slide.
+            assert int(diagram.attrs['data-anchor-line'])==data['line']
+            block=next(p.text().rstrip().splitlines() for p in pieces
+                       if needle in [line.strip() for line in p.text().splitlines()])
+            first_line=data['line']-next(k for k,s in enumerate(block) if s.strip()==needle)
+            assert block==complete.splitlines()[first_line-1:first_line-1+len(block)],key
+            linked=[int(b.attrs['data-source-line']) for b in diagram.walk() if 'data-choice' in b.attrs]
+            assert len(linked)>=2 and all(first_line<=line<first_line+len(block) for line in linked)
+            assert linked=={'join-profile':[6,5,7],'match-index':[5,6,7]}.get(key,[data['line']]*len(linked))
+            assert first(diagram,'case-prompt').text()==data['question']
+            assert data['question'] in lab[f'walkthrough-{n}-{i}']
+            assert data['answer'] in reading.text()
+            assert appendix.find(lambda x:x.attrs.get('href')==f'#python-visual-{i}').text()==data['link']
+            check = first(diagram,'py-picture-check')
+            listings=[p.text() for p in check.walk() if p.tag=='pre']
+            assert listings==[data['snippet'], data['result']] and all(code in pres for code in listings)
+            assert data['read'].replace(chr(96),'') in check.text()
+            if execute:
+                assert inspect_cell(data['snippet'],context)==data['result'],key
+            counts['illustrated_steps']+=1
         counts['worked_steps'] += 1
         if i==tracing['step']:
             figure_check=first(web,'py-trace')
@@ -375,7 +448,11 @@ def reading_examples(counts,execute):
     assert len(samples)==9
     for filename,items in (('lesson-1.html',samples[:7]),('resources.html',samples[7:])):
         doc=Tree(source(SITE/filename)).root
-        codes=classes(doc,'py-whole')
+        # The new self-contained diagram cells have a separate coverage check.
+        diagram_cells = {id(pre) for cell in classes(doc,'practice-cell')
+                         for pre in classes(cell, 'py-whole')}
+        assert len(diagram_cells)==(1 if filename=='lesson-1.html' else 0), filename
+        codes=[code for code in classes(doc,'py-whole') if id(code) not in diagram_cells]
         details=classes(doc,'py-context')
         assert len(codes)==len(details)==len(items),filename
         context=None
@@ -565,7 +642,11 @@ def check(execute=False):
     for n in range(1,11):
         check_lesson(n,counts,stories,execute)
     keys=counts.pop('keys')
-    assert set(stories)==keys and len(keys)==30
+    from visual_cases import CASES
+    from python_figures import PYTHON_VIEWS
+    extras=sum(map(len,PYTHON_VIEWS.values()))
+    assert counts['opening_examples']==4 and counts['opening_lines']==20
+    assert set(stories)==keys and len(keys)==30+sum(map(len,CASES.values()))+extras+counts['opening_examples']
     counts['diagrams']=len(keys)
     reading_examples(counts,execute)
     primer=Tree(source(SITE/'python-bridge.html')).root
@@ -597,7 +678,8 @@ def check(execute=False):
     assert counts['hand_traces']==11 and counts['hand_tables']==16
     assert counts['setup_checks']==10 and counts['setup_extracts']==18 and counts['setup_blocks']==78
     assert counts['split_cells']==11 and counts['split_steps']==45
-    assert counts['notebook_figures']==counts['figure_checks']==10
+    assert counts['notebook_figures']==10+extras
+    assert counts['figure_checks']==10 and counts['illustrated_steps']==extras
     print(json.dumps(dict(counts,executed=execute),sort_keys=True))
 
 

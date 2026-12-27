@@ -22,8 +22,25 @@ PRACTICE_LINK = {
     10: 'Explain how two groups could finish at the same rate',
 }
 
+# These links live after the student's own attempt, and in the teacher's
+# existing disclosure. They take no space away from the opening activity.
+PICTURE_LINK = {
+    1: ('reshape-keys', 'Follow a weekly count from a row to a column'),
+    2: ('two-starts', 'Reverse the question about long waits'),
+    3: ('paired-gaps', 'Compare two readings from the same store'),
+    4: ('moving-store', 'Move one store and watch the line change'),
+    5: ('remaining-variation', 'See why a delivery slope can be hard to pin down'),
+    6: ('forecast-handoff', 'Follow a result from week 14 into the next forecast'),
+    7: ('pilot-units', 'Find the 50 stores behind 400 reports'),
+    8: ('path-switches', 'Trace a path through a stock warning'),
+    9: ('shrinking-pool', 'See which stores lose their last match'),
+    10: ('competing-savings', 'Test whether extra staffing could explain the saving'),
+}
+
+
 def short_lesson(n):
     r=READINGS[n-1]
+    key, label = PICTURE_LINK[n]
     assets=Path(__file__).resolve().parents[1]/'static'
     css=(assets/'experiment.css').read_text(encoding='utf8')
     script='experiment.js' if n in (1,3,10) else 'activities.js'
@@ -49,8 +66,11 @@ def short_lesson(n):
     <div id="quick-practice"><p class="eyebrow">Your turn</p><p>{esc(r['task'])}</p>{exercise}
     <details><summary>Hint</summary><p>{esc(r['hint'])}</p></details>
     <details><summary>Check your decision</summary><p>{answer}</p><p><strong>Check your reasoning.</strong> {esc(r["check"])}</p>
+    <p class="picture-link">Diagram · <a href="#visual-{key}">{esc(label)} →</a></p>
     <p>In the full lesson, <a href="#practice">try a new case</a>. {esc(PRACTICE_LINK[n])}.</p></details></div></details>
-    <details class="quick-notes"><summary>Teaching notes</summary>{r['notes']}<p><b>Before moving on.</b> {esc(r['prompt'])}</p></details>
+    <details class="quick-notes" id="quick-notes"><summary>Teaching notes</summary>{r['notes']}<p><b>Before moving on.</b> {esc(r['prompt'])}</p>
+    <p class="picture-link"><a class="project-case" href="#visual-{key}"><span>Diagram</span> · {esc(label)}</a></p>
+    <p>For a paper exercise, print page {n} of the <a href="assets/diagram-practice.pdf" download>illustrated worksheets (PDF)</a>. Keep page {n+10} for the discussion.</p></details>
     <div class="quick-tools"><a href="#full-reading">Show full lesson</a>
     <a href="lesson-{n}-appendix.html#python">Python guide</a>
     <a href="lesson-{n}.html?present=1&amp;slide=1">View as slides</a></div>

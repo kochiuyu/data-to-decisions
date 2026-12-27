@@ -8,26 +8,25 @@ def weeks_to_store():
     mean=100*sum(weekly)/(8*140)
     assert round(mean,2)==12.68
     d.label(14,23,'S051 · weekly stockout rates',21,INK,'start')
-    d.label(580,23,'Mean',21,MUTED,'end')
-    d.line(47,209,373,209)
+    d.label(519,23,'Mean',21,MUTED)
     for tick in (0,10,20):
         y=209-tick*8.4
-        d.label(43,y+6,f'{tick}%',16,MUTED,'end')
-        d.line(49,y,373,y)
+        d.label(51,y+6,f'{tick}%',17,MUTED,'end')
+        d.line(57,y,376,y)
     for i,num in enumerate(weekly):
-        x=54+i*40
+        x=61+i*40
         h=num*6
         d.box(x,209-h,28,h,BLUE,3)
         d.label(x+14,234,17+i,18,MUTED)
-    d.label(186,265,'Week',19,MUTED)
-    d.line(48,209-mean*8.4,373,209-mean*8.4,PAPER,6)
-    d.line(48,209-mean*8.4,373,209-mean*8.4,RUST,3,'6 6')
+    d.label(215,265,'Week',19,MUTED)
+    d.line(57,209-mean*8.4,376,209-mean*8.4,PAPER,6)
+    d.line(57,209-mean*8.4,376,209-mean*8.4,RUST,3,'6 6')
     d.arrow(383,130,436,130,GREEN,3)
     d.box(445,69,148,123,MINT)
     d.label(519,109,'S051',22,INK)
     d.label(519,151,f'{mean:.2f}%',27,GREEN)
     d.label(515,226,'1 store row',19,GREEN)
-    return d.figure('The dashed line is the average of eight weekly rates for S051. The code does this for every store, so 400 weekly rows become 50 adoption decisions.')
+    return d.figure('The dashed line marks the average of the eight rates for S051. The code repeats that calculation for each store. The 400 weekly reports become 50 rows, one for each store that made an adoption decision.')
 
 
 def repairs():
@@ -225,7 +224,8 @@ def rollout_counterfactual():
             d.dot(x,y(v),8,color)
         d.label(x,y(v)+offset,f'{v:.2f}%',19,color,halo=True)
     d.dot(after,y(hypothetical),7,PAPER,RUST,3)
-    d.label(419,27,'14.97% if parallel',19,RUST,'start')
+    d.label(524,26,'14.97%',22,RUST)
+    d.label(524,55,'no alerts',19,RUST)
     d.line(389,y(hypothetical),456,y(hypothetical),RUST,2,'4 5')
     d.line(389,y(tb),456,y(tb),GREEN,2,'4 5')
     d.arrow(452,y(hypothetical)+4,452,y(tb)-3,INK,2.5)
@@ -237,7 +237,7 @@ def rollout_counterfactual():
     d.label(220,329,'Comparison',19,BLUE,'start')
     d.line(389,322,427,322,RUST,3,'6 5')
     d.label(440,329,'Assumed',19,RUST,'start')
-    return d.figure('In the rollout data, the comparison group worsens by 1.239 points. Add that change to the adopters’ starting rate to predict their path without alerts. Subtract the observed rate using unrounded values. The dashed path is an assumption.')
+    return d.figure('In the rollout data, the comparison group gets worse. Add its 1.239-point rise to the adopters’ starting rate. The dashed path assumes they would have faced that rise without alerts. Use unrounded rates to get the 4.59-point gap.')
 
 
 TRACES = {1:repairs, 2:risk_grid, 3:audit_gaps, 4:loss_curve, 5:slope_uncertainty,

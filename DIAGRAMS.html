@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a diagram by question · Data to decisions</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142e29;--green:#145943;--muted:#475f59;--line:#c5d2c8;--accent:#864a2b;--code:#225a73;--paper:#fffef9}
+body{margin:0;color:var(--ink);background:#f5f4ed;font:1rem/1.55 "Segoe UI",system-ui,sans-serif}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:.13em}
+a:focus-visible,summary:focus-visible{outline:3px solid #b9601e;outline-offset:3px}
+main{margin:0 auto;max-width:60rem;padding:2.5rem 2rem 3rem}
+h1,h2,.number{font-family:Georgia,serif;font-weight:400;line-height:1.15;letter-spacing:-.022em;margin:0}
+h1{font-size:clamp(2.1rem,6vw,3.35rem);max-width:18em}
+h2{font-size:clamp(1.57rem,3.2vw,2rem)}
+.intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1.2rem}
+.intro p,.set,.label{color:var(--green);letter-spacing:.105em;text-transform:uppercase;font-weight:700;font-size:.77rem;margin:0}
+.intro p{letter-spacing:.15em}
+nav{display:flex;gap:.3rem 1rem;flex-wrap:wrap}
+nav a,.aux a,summary{font-weight:600;font-size:.955rem}
+nav a{display:inline-flex;align-items:center;min-height:2.8rem}
+header>p{font-size:1.11rem;max-width:66ch;line-height:1.52;margin:.75rem 0}
+header .intro{border-bottom:1px solid var(--line);padding-bottom:.5rem}
+.set{color:var(--muted);padding:2rem 0 .4rem}
+article{display:grid;grid-template-columns:4rem minmax(0,1fr);padding:1.35rem 1.35rem .95rem;background:var(--paper);border-top:1px solid var(--line)}
+article:last-of-type{border-bottom:1px solid var(--line)}
+article:target{outline:3px solid var(--green);position:relative}
+.number{font-size:1.69rem;color:var(--accent);font-variant-numeric:lining-nums}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem 1.2rem;margin-bottom:.6rem}
+.aux{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.aux a{display:inline-flex;align-items:center;min-height:2.8rem}
+.row{display:grid;grid-template-columns:6.4rem minmax(0,1fr) 7.9rem;gap:.5rem;align-items:center;border-top:1px solid #e3e8df}
+.row a{font-weight:600;display:flex;align-items:center;min-height:2.78rem;padding:.45rem 0;line-height:1.37}
+.row a:nth-of-type(1){color:var(--ink);text-decoration-color:#97b2a7}
+.row a:nth-of-type(2){justify-content:end;text-align:right;font-size:.94rem;font-variant-numeric:tabular-nums}
+.row a:hover{color:#074732;text-decoration-color:currentColor}
+.label{letter-spacing:.065em}
+.python .label{color:var(--code)}
+.appendix .label{color:var(--accent)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--green);min-height:2.75rem;padding:.68rem 0}
+details p{max-width:68ch;margin:.1rem 0 .8rem}
+details strong{display:block;color:var(--ink);margin-bottom:.35rem}
+details p:last-child{display:flex;align-items:center;gap:.45rem 1.35rem;flex-wrap:wrap;margin-bottom:.2rem}
+details p a{display:inline-flex;align-items:center;min-height:2.8rem}
+footer{margin-top:1rem;font-size:.94rem;color:var(--muted);max-width:80ch}
+.paper{display:none}
+.for-ears{position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+section:nth-child(2) header.paper h2{font-size:20pt}
+@media screen and (max-width:760px){
+ main{padding:1.15rem .8rem 2rem}
+ .intro{gap:.08rem}
+ .intro nav{gap:.75rem}
+ .intro nav a{font-size:.9rem}
+ h1{font-size:2.1rem}
+ h2{font-size:1.5rem}
+ article{grid-template-columns:2.7rem minmax(0,1fr);padding:1rem .75rem .65rem}
+ .topic{display:contents}
+ .head{grid-column:2;margin:0 0 .3rem}
+ .number{font-size:1.37rem;padding-top:.06rem}
+ .row,details{grid-column:1 / -1}
+ .row{grid-template-columns:minmax(0,1fr) auto;gap:0 .6rem;padding:.13rem 0 .45rem}
+ .row .label{grid-column:1;grid-row:1}
+ .row a:nth-of-type(1){grid-column:1 / -1;grid-row:2;padding:.12rem 0 .4rem}
+ .row a:nth-of-type(2){grid-column:2;grid-row:1;align-self:stretch}
+ .aux{gap:.1rem .86rem}
+ .aux a{min-height:2.8rem}
+ .label{font-size:.73rem}
+ .set{font-size:.73rem;letter-spacing:.075em}
+ header>p{font-size:1.02rem}
+}
+@media screen and (max-width:380px){
+ article{padding-inline:.58rem}
+ .row a:nth-of-type(2){font-size:.9rem}
+ .aux{gap:0 .72rem}
+ .head h2{max-width:13em}
+ .intro nav{gap:0 1rem}
+}
+@page{size:A4 portrait;margin:13mm 14mm}
+@media print{
+ :root{--paper:white;--ink:#10221e;--green:#124836;--line:#a1ada7}
+ body,main,article{background:white;color:var(--ink);padding:0;margin:0;max-width:none}
+ .paper{display:block}
+ article .row a span[aria-hidden]{display:none}
+ details,footer,.aux,header .intro,header>p:not(.paper){display:none}
+ body{font-size:10pt;line-height:1.24}
+ h1{font-size:20pt}
+ h2,.number{font-size:14pt}
+ .sheet{break-before:page}
+ .sheet:first-child{break-before:auto}
+ .set{padding:0 0 2.5mm;color:#3d504a;font-size:8.5pt}
+ header p.paper{font-size:10pt;max-width:none;margin:2mm 0 4mm;line-height:1.3}
+ article{grid-template-columns:9mm auto;padding:3.5mm 0 3mm;break-inside:avoid}
+ .head{margin:0 0 1.2mm}
+ .row{grid-template-columns:24mm 1fr 28mm;gap:1.5mm;border-top:0}
+ .row a,.row a:nth-of-type(2){min-height:0;font-size:10.4pt;text-decoration:none;line-height:1.22;padding:1.34mm 0}
+ .row a:nth-of-type(1){font-weight:400}
+ .label{font-size:9pt;letter-spacing:0;text-transform:none}
+ .topic .paper{font-size:10pt;margin:1.3mm 0 .7mm;color:#334b42}
+ .topic .paper b{color:var(--accent)}
+}
+
+@media screen{
+  main{container:locator / inline-size;overflow-wrap:anywhere;hyphens:auto}
+  .head>*{min-width:0}
+  @container locator (max-width:14rem){
+    article{display:block;padding-inline:.4rem}
+    .head{display:block}
+    .row{display:block}
+    .row a:nth-of-type(2){justify-content:start;text-align:left}
+    .row a{padding-block:.35rem}
+  }
+}</style></head>
+<body><main><section class="sheet">
+          <header>
+          <div class="intro"><p>Data to decisions</p>
+          <nav aria-label="Study options">
+          <a href="dist/index.html">Full course</a>
+          <a href="visual-guide.html">Portable guide</a>
+          <a href="dist/assets/diagram-practice.ipynb" download>Practice notebook</a>
+          </nav></div>
+          <h1>Find a diagram by question</h1>
+          <p>Choose a question to read the diagram. Choose a slide number to project it. In the lab, switch between the diagram and the code on the same slide.</p>
+          <p>Try a practice sheet before opening the teaching prompt. The answers start on page 11.</p>
+          <p class="paper">Data to decisions &nbsp;·&nbsp; Main and Appendix give the slide numbers in each lesson. Sheet and lesson numbers match. For answers, add 10 to the sheet number.</p>
+          </header>
+          <p class="set">Lessons 1–5 &nbsp; / &nbsp; From measuring to modelling</p>
+          <article id="lesson-1" aria-labelledby="topic-1">
+    <span class="number">01</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-1">Counting shortages</h2>
+        <div class="aux"><a href="dist/lesson-1.html#practice-python-1">Try 6 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=1">Sheet 1</a></div>
+      </div>
+      <div class="row lesson" data-key="reshape-keys"><span class="label">Idea</span><a class="reading" href="dist/lesson-1.html#visual-reshape-keys">Both reports say 9. Which one should change?</a><a class="project" href="dist/lesson-1.html?present=1&amp;slide=11" aria-label="Lesson 1, main slide 11. Both reports say 9. Which one should change?">Main 11<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="join-profile"><span class="label">Lab step 4</span><a class="reading" href="dist/lesson-1-appendix.html#python-visual-4">Should adding delivery times change the row count?</a><a class="project" href="dist/lesson-1-appendix.html?present=1&amp;slide=7&amp;view=diagram" aria-label="Lesson 1, appendix slide 7. Should adding delivery times change the row count?">Appendix 7<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;A file contains two entries for S001 in week 2. Would you add them?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Counting shortages</span></summary>
+      <p><strong>A file contains two entries for S001 in week 2. Would you add them?</strong> Ask which report is current. One correction changes the number of stockouts but leaves the 560 product-days checked alone. A repeated count in a different store is a separate observation.</p>
+      <p><a href="dist/lesson-1.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=11">Worked answer on page 11</a></p></details>
+    </div>
+    </article><article id="lesson-2" aria-labelledby="topic-2">
+    <span class="number">02</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-2">Conditional probability</h2>
+        <div class="aux"><a href="dist/lesson-2.html#practice-python-2">Try 4 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=2">Sheet 2</a></div>
+      </div>
+      <div class="row lesson" data-key="two-starts"><span class="label">Idea</span><a class="reading" href="dist/lesson-2.html#visual-two-starts">Why can the same 28 stores give 35% and 97%?</a><a class="project" href="dist/lesson-2.html?present=1&amp;slide=43" aria-label="Lesson 2, main slide 43. Why can the same 28 stores give 35% and 97%?">Main 43<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="area-share"><span class="label">Lab step 4</span><a class="reading" href="dist/lesson-2-appendix.html#python-visual-4">Which part of a histogram counts stores?</a><a class="project" href="dist/lesson-2-appendix.html?present=1&amp;slide=8&amp;view=diagram" aria-label="Lesson 2, appendix slide 8. Which part of a histogram counts stores?">Appendix 8<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row appendix" data-key="average-cost"><span class="label">Maths</span><a class="reading" href="dist/lesson-2-appendix.html#visual-average-cost">Can an expected cost be a bill nobody pays?</a><a class="project" href="dist/lesson-2-appendix.html?present=1&amp;slide=12" aria-label="Lesson 2, appendix slide 12. Can an expected cost be a bill nobody pays?">Appendix 12<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;A manager can only review stores with long waits. Which group belongs below the line?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Conditional probability</span></summary>
+      <p><strong>A manager can only review stores with long waits. Which group belongs below the line?</strong> Start with the 79 long waits. Of these, 28 have high rates. Starting with the 29 high rates answers a different question. Ask for the group before asking for a percentage.</p>
+      <p><a href="dist/lesson-2.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=12">Worked answer on page 12</a></p></details>
+    </div>
+    </article><article id="lesson-3" aria-labelledby="topic-3">
+    <span class="number">03</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-3">Sampling and uncertainty</h2>
+        <div class="aux"><a href="dist/lesson-3.html#practice-python-3">Try 5 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=3">Sheet 3</a></div>
+      </div>
+      <div class="row lesson" data-key="paired-gaps"><span class="label">Idea</span><a class="reading" href="dist/lesson-3.html#visual-paired-gaps">Do the system and the auditor see the same shortage?</a><a class="project" href="dist/lesson-3.html?present=1&amp;slide=35" aria-label="Lesson 3, main slide 35. Do the system and the auditor see the same shortage?">Main 35<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="above-target"><span class="label">Lab step 6</span><a class="reading" href="dist/lesson-3-appendix.html#python-visual-6">Does exactly 10% count as above 10%?</a><a class="project" href="dist/lesson-3-appendix.html?present=1&amp;slide=10&amp;view=diagram" aria-label="Lesson 3, appendix slide 10. Does exactly 10% count as above 10%?">Appendix 10<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row appendix" data-key="target-spread"><span class="label">Maths</span><a class="reading" href="dist/lesson-3-appendix.html#visual-target-spread">Can a very precise estimate miss the target?</a><a class="project" href="dist/lesson-3-appendix.html?present=1&amp;slide=14" aria-label="Lesson 3, appendix slide 14. Can a very precise estimate miss the target?">Appendix 14<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;What would happen if we sorted the audit counts without moving the store IDs?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Sampling and uncertainty</span></summary>
+      <p><strong>What would happen if we sorted the audit counts without moving the store IDs?</strong> The two column means would stay the same. The individual gaps and their spread could change. Keep both readings for the same store together before you calculate the uncertainty.</p>
+      <p><a href="dist/lesson-3.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=13">Worked answer on page 13</a></p></details>
+    </div>
+    </article><article id="lesson-4" aria-labelledby="topic-4">
+    <span class="number">04</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-4">Reading a regression line</h2>
+        <div class="aux"><a href="dist/lesson-4.html#practice-python-4">Try 6 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=4">Sheet 4</a></div>
+      </div>
+      <div class="row lesson" data-key="moving-store"><span class="label">Idea</span><a class="reading" href="dist/lesson-4.html#visual-moving-store">Which extra store tilts the fitted line further?</a><a class="project" href="dist/lesson-4.html?present=1&amp;slide=35" aria-label="Lesson 4, main slide 35. Which extra store tilts the fitted line further?">Main 35<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="hinge-switch"><span class="label">Lab step 6</span><a class="reading" href="dist/lesson-4-appendix.html#python-visual-6">Why does the forecast bend when demand passes 110?</a><a class="project" href="dist/lesson-4-appendix.html?present=1&amp;slide=12&amp;view=diagram" aria-label="Lesson 4, appendix slide 12. Why does the forecast bend when demand passes 110?">Appendix 12<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row appendix" data-key="log-middle"><span class="label">Maths</span><a class="reading" href="dist/lesson-4-appendix.html#visual-log-middle">Which average should we use to plan stock?</a><a class="project" href="dist/lesson-4-appendix.html?present=1&amp;slide=19" aria-label="Lesson 4, appendix slide 19. Which average should we use to plan stock?">Appendix 19<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;What if the most distant store lands exactly on the old line?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Reading a regression line</span></summary>
+      <p><strong>What if the most distant store lands exactly on the old line?</strong> At six days a rate of 16% is right on the old line. The slope stays at two points a day. A distant store can move the line, but a large gap from the old line is also needed for a large change.</p>
+      <p><a href="dist/lesson-4.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=14">Worked answer on page 14</a></p></details>
+    </div>
+    </article><article id="lesson-5" aria-labelledby="topic-5">
+    <span class="number">05</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-5">Interactions</h2>
+        <div class="aux"><a href="dist/lesson-5.html#practice-python-5">Try 5 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=5">Sheet 5</a></div>
+      </div>
+      <div class="row lesson" data-key="remaining-variation"><span class="label">Idea</span><a class="reading" href="dist/lesson-5.html#visual-remaining-variation">Can we tell wait and location apart in the model?</a><a class="project" href="dist/lesson-5.html?present=1&amp;slide=4" aria-label="Lesson 5, main slide 4. Can we tell wait and location apart in the model?">Main 4<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="moving-zero"><span class="label">Lab step 5</span><a class="reading" href="dist/lesson-5-appendix.html#python-visual-5">Does zero on this scale mean same-day delivery?</a><a class="project" href="dist/lesson-5-appendix.html?present=1&amp;slide=9&amp;view=diagram" aria-label="Lesson 5, appendix slide 9. Does zero on this scale mean same-day delivery?">Appendix 9<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row appendix" data-key="paired-slopes"><span class="label">Maths</span><a class="reading" href="dist/lesson-5-appendix.html#visual-paired-slopes">Can two uncertain slopes add to a steady one?</a><a class="project" href="dist/lesson-5-appendix.html?present=1&amp;slide=16" aria-label="Lesson 5, appendix slide 16. Can two uncertain slopes add to a steady one?">Appendix 16<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;If every city store waits two days and every other store waits five, where can we vary the wait alone?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Interactions</span></summary>
+      <p><strong>If every city store waits two days and every other store waits five, where can we vary the wait alone?</strong> There is no comparison within either group. With just a little variation left, the separate delivery slope can be very uncertain. A larger standard error does not imply a steeper slope.</p>
+      <p><a href="dist/lesson-5.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=15">Worked answer on page 15</a></p></details>
+    </div>
+    </article>
+          </section><section class="sheet">
+          <header class="paper">
+          <div class="intro"><p>Data to decisions</p>
+          <nav aria-label="Study options">
+          <a href="dist/index.html">Full course</a>
+          <a href="visual-guide.html">Portable guide</a>
+          <a href="dist/assets/diagram-practice.ipynb" download>Practice notebook</a>
+          </nav></div>
+          <h2>Find a diagram by question</h2>
+          <p>Choose a question to read the diagram. Choose a slide number to project it. In the lab, switch between the diagram and the code on the same slide.</p>
+          <p>Try a practice sheet before opening the teaching prompt. The answers start on page 11.</p>
+          <p class="paper">Data to decisions &nbsp;·&nbsp; Main and Appendix give the slide numbers in each lesson. Sheet and lesson numbers match. For answers, add 10 to the sheet number.</p>
+          </header>
+          <p class="set">Lessons 6–10 &nbsp; / &nbsp; From forecasts to decisions</p>
+          <article id="lesson-6" aria-labelledby="topic-6">
+    <span class="number">06</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-6">Choosing a forecast</h2>
+        <div class="aux"><a href="dist/lesson-6.html#practice-python-6">Try 6 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=6">Sheet 6</a></div>
+      </div>
+      <div class="row lesson" data-key="forecast-handoff"><span class="label">Idea</span><a class="reading" href="dist/lesson-6.html#visual-forecast-handoff">When can week 14 help us predict week 15?</a><a class="project" href="dist/lesson-6.html?present=1&amp;slide=34" aria-label="Lesson 6, main slide 34. When can week 14 help us predict week 15?">Main 34<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="soft-threshold"><span class="label">Lab step 6</span><a class="reading" href="dist/lesson-6-appendix.html#python-visual-6">Why does the slope stop at zero?</a><a class="project" href="dist/lesson-6-appendix.html?present=1&amp;slide=10&amp;view=diagram" aria-label="Lesson 6, appendix slide 10. Why does the slope stop at zero?">Appendix 10<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;Which number from the test period may cross into the next forecast?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Choosing a forecast</span></summary>
+      <p><strong>Which number from the test period may cross into the next forecast?</strong> Once week 14 has closed, its actual rate is known. Updating the previous week’s value follows the agreed rule. Choosing a different rule after seeing the results gives up the independent test.</p>
+      <p><a href="dist/lesson-6.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=16">Worked answer on page 16</a></p></details>
+    </div>
+    </article><article id="lesson-7" aria-labelledby="topic-7">
+    <span class="number">07</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-7">Randomised offers</h2>
+        <div class="aux"><a href="dist/lesson-7.html#practice-python-7">Try 5 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=7">Sheet 7</a></div>
+      </div>
+      <div class="row lesson" data-key="pilot-units"><span class="label">Idea</span><a class="reading" href="dist/lesson-7.html#visual-pilot-units">Did the lottery assign 50 stores or 400 reports?</a><a class="project" href="dist/lesson-7.html?present=1&amp;slide=27" aria-label="Lesson 7, main slide 27. Did the lottery assign 50 stores or 400 reports?">Main 27<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="counting-weeks"><span class="label">Lab step 3</span><a class="reading" href="dist/lesson-7-appendix.html#python-visual-3">Does the pilot rule out a small loss?</a><a class="project" href="dist/lesson-7-appendix.html?present=1&amp;slide=7&amp;view=diagram" aria-label="Lesson 7, appendix slide 7. Does the pilot rule out a small loss?">Appendix 7<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;What changes if the same 50 stores report for 12 weeks?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Randomised offers</span></summary>
+      <p><strong>What changes if the same 50 stores report for 12 weeks?</strong> There would be 600 reports and still 50 assigned stores. Ask what might affect several weeks at one store. Treating all weeks as independent can make the interval too narrow.</p>
+      <p><a href="dist/lesson-7.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=17">Worked answer on page 17</a></p></details>
+    </div>
+    </article><article id="lesson-8" aria-labelledby="topic-8">
+    <span class="number">08</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-8">Causal diagrams</h2>
+        <div class="aux"><a href="dist/lesson-8.html#practice-python-8">Try 5 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=8">Sheet 8</a></div>
+      </div>
+      <div class="row lesson" data-key="path-switches"><span class="label">Idea</span><a class="reading" href="dist/lesson-8.html#visual-path-switches">Can a stock warning link queues and delays?</a><a class="project" href="dist/lesson-8.html?present=1&amp;slide=12" aria-label="Lesson 8, main slide 12. Can a stock warning link queues and delays?">Main 12<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="reversed-slope"><span class="label">Lab step 5</span><a class="reading" href="dist/lesson-8-appendix.html#python-visual-5">Why can the sign of a slope reverse?</a><a class="project" href="dist/lesson-8-appendix.html?present=1&amp;slide=8&amp;view=diagram" aria-label="Lesson 8, appendix slide 8. Why can the sign of a slope reverse?">Appendix 8<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;Either high sales or a delay triggers a warning in the example. With low sales and a warning, what can you infer?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Causal diagrams</span></summary>
+      <p><strong>Either high sales or a delay triggers a warning in the example. With low sales and a warning, what can you infer?</strong> If those are the only triggers, the warning tells us there was a delay. Selecting stores by a common outcome can create an association between its causes.</p>
+      <p><a href="dist/lesson-8.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=18">Worked answer on page 18</a></p></details>
+    </div>
+    </article><article id="lesson-9" aria-labelledby="topic-9">
+    <span class="number">09</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-9">Matching stores</h2>
+        <div class="aux"><a href="dist/lesson-9.html#practice-python-9">Try 4 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=9">Sheet 9</a></div>
+      </div>
+      <div class="row lesson" data-key="shrinking-pool"><span class="label">Idea</span><a class="reading" href="dist/lesson-9.html#visual-shrinking-pool">Who loses their last match?</a><a class="project" href="dist/lesson-9.html?present=1&amp;slide=31" aria-label="Lesson 9, main slide 31. Who loses their last match?">Main 31<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row lesson" data-key="same-adopters"><span class="label">Idea</span><a class="reading" href="dist/lesson-9.html#visual-same-adopters">Does the estimate rise for the same 13 stores?</a><a class="project" href="dist/lesson-9.html?present=1&amp;slide=33" aria-label="Lesson 9, main slide 33. Does the estimate rise for the same 13 stores?">Main 33<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row lesson" data-key="partner-change"><span class="label">Idea</span><a class="reading" href="dist/lesson-9.html#visual-partner-change">If one pair drops out, do the other 18 stay the same?</a><a class="project" href="dist/lesson-9.html?present=1&amp;slide=41" aria-label="Lesson 9, main slide 41. If one pair drops out, do the other 18 stay the same?">Main 41<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="group-mean"><span class="label">Lab step 1</span><a class="reading" href="dist/lesson-9-appendix.html#python-visual-1">Which line turns 400 reports into 50 stores?</a><a class="project" href="dist/lesson-9-appendix.html?present=1&amp;slide=4&amp;view=diagram" aria-label="Lesson 9, appendix slide 4. Which line turns 400 reports into 50 stores?">Appendix 4<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="match-index"><span class="label">Lab step 3</span><a class="reading" href="dist/lesson-9-appendix.html#python-visual-3">How can control position 8 point to row 13?</a><a class="project" href="dist/lesson-9-appendix.html?present=1&amp;slide=6&amp;view=diagram" aria-label="Lesson 9, appendix slide 6. How can control position 8 point to row 13?">Appendix 6<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="control-weights"><span class="label">Lab step 6</span><a class="reading" href="dist/lesson-9-appendix.html#python-visual-6">Should the same control count four times?</a><a class="project" href="dist/lesson-9-appendix.html?present=1&amp;slide=9&amp;view=diagram" aria-label="Lesson 9, appendix slide 9. Should the same control count four times?">Appendix 9<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;Can a closer match tell us more about every adopter?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Matching stores</span></summary>
+      <p><strong>Can a closer match tell us more about every adopter?</strong> The tighter rule leaves only 13 of 26 adopters. None of the six five-day adopters had a match under either rule. A larger estimate for the remaining stores tells us little about the six we lost.</p>
+      <p><a href="dist/lesson-9.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=19">Worked answer on page 19</a></p></details>
+    </div>
+    </article><article id="lesson-10" aria-labelledby="topic-10">
+    <span class="number">10</span>
+    <div class="topic">
+      <div class="head"><h2 id="topic-10">Changes over time</h2>
+        <div class="aux"><a href="dist/lesson-10.html#practice-python-10">Try 5 lines of Python</a>
+          <a href="dist/assets/diagram-practice.pdf#page=10">Sheet 10</a></div>
+      </div>
+      <div class="row lesson" data-key="competing-savings"><span class="label">Idea</span><a class="reading" href="dist/lesson-10.html#visual-competing-savings">How much of the saving could extra staff explain?</a><a class="project" href="dist/lesson-10.html?present=1&amp;slide=29" aria-label="Lesson 10, main slide 29. How much of the saving could extra staff explain?">Main 29<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row lesson" data-key="return-to-usual"><span class="label">Idea</span><a class="reading" href="dist/lesson-10.html#visual-return-to-usual">Could we see an eight-point gain with no alerts?</a><a class="project" href="dist/lesson-10.html?present=1&amp;slide=31" aria-label="Lesson 10, main slide 31. Could we see an eight-point gain with no alerts?">Main 31<span aria-hidden="true">&nbsp;↗</span></a></div><div class="row python" data-key="cluster-score"><span class="label">Lab step 5</span><a class="reading" href="dist/lesson-10-appendix.html#python-visual-5">Why add a store’s two errors before squaring?</a><a class="project" href="dist/lesson-10-appendix.html?present=1&amp;slide=9&amp;view=diagram" aria-label="Lesson 10, appendix slide 9. Why add a store’s two errors before squaring?">Appendix 9<span aria-hidden="true">&nbsp;↗</span></a></div>
+      <p class="paper"><b>Ask</b> &nbsp;Extra staff account for 2.20 percentage points. Would you recommend expansion?</p>
+      <details><summary>Teaching prompt<span class="for-ears"> for Changes over time</span></summary>
+      <p><strong>Extra staff account for 2.20 percentage points. Would you recommend expansion?</strong> Only 0.04 currency units per store-week remain. A small change in cost or the staffing assumption can reverse the decision. Ask which stores changed staffing and when.</p>
+      <p><a href="dist/lesson-10.html#quick-notes">Teaching notes</a>
+      <a href="dist/assets/diagram-practice.pdf#page=20">Worked answer on page 20</a></p></details>
+    </div>
+    </article>
+          </section>
+<footer>These 29 diagrams use simulated data and teaching examples. Extract the course archive before following the links. The full course and portable guide work offline. The slides need JavaScript.</footer>
+</main></body></html>

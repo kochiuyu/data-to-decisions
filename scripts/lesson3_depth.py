@@ -173,7 +173,7 @@ def restore(c):
     sec['body']=sec['body'].replace('A critical-value rule and a p-value rule make the same decision when they use the same test and significance level.', 'At α=0.05 with 29 degrees of freedom, 2.39 exceeds the right-sided cutoff 1.699 and also the two-sided cutoff 2.045. Both p-values are below 0.05, so both rules reject their respective nulls. The reported two-sided 95% interval corresponds to the two-sided test; a right-sided test instead matches a 95% lower confidence bound.')
     pairrows=[[v.store_id,f'{v.stockout_rate_audit:.2f}',f'{v.stockout_rate_system:.2f}',f'{v.difference:.2f}'] for v in paired.head(4).itertuples()]
     add('paired-analysis','Preserve each store’s two measurements',
-        block('Matching by store and week defines the paired comparison',table(['Store','Audit (%)','System (%)','Difference (points)'],pairrows,'First four matched stores; difference = audit − system'),
+        block('Matching by store and week defines the paired comparison',table(['Store','Audit (%)','System (%)','Gap'],pairrows,'First four pairs. Gap in percentage points = audit rate − system rate'),
         'Filter the system file to week 16 and match each audited store once by ID. For S030 the audit found 21 stockouts and the system recorded 24. Audit minus system gives (21 − 24) ÷ 140 × 100 ≈ −2.14 percentage points. The negative sign means the audit found fewer shortages. Repeat for all stores to get 30 differences from 60 readings.')+
         # A true five-point gap can be stored as 4.999999999999999.
         # Stabilise histogram boundaries only. The paired test keeps all digits.

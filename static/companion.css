@@ -2,6 +2,7 @@
 html:has(body.review){scroll-behavior:auto;scroll-padding-top:6.3rem}
 .review .for-ears{position:absolute;inset:auto;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .review .reader-head{position:sticky;top:0;background:#fafbf3;z-index:6}
+.review .reader-head.unpinned{position:static}
 .reader-tools{width:min(100% - 3rem,66rem);margin:auto;display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;padding:1rem 0}
 .reader-brand{display:inline-flex;gap:.65rem;align-items:center;font-size:1rem;text-decoration:none;color:#163e36;line-height:1.15}
 .reader-brand span{font:italic 700 2.25rem/1 Georgia,serif}

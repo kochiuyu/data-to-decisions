@@ -650,13 +650,17 @@
     "\\text{Weighted reduction}=1.234244-(-3.351935)=4.586178\\text{ points}"
   ],
   "Let s = a separate favorable adopter change in points\nReduction attributable to alerts = 4.585714 − s\nAccounting saving = 8.4 × (4.585714 − s) − 20": [
-    "s=\\text{separate favorable adopter change in points}",
-    "\\text{Reduction attributable to alerts}=4.585714-s",
-    "\\text{Accounting saving}=8.4(4.585714-s)-20"
+    "\\text{Let s be the separate staffing gain in percentage points. The remaining reduction attributed to alerts is r.}",
+    "r=4.585714-s",
+    "\\text{Net saving in currency units per adopter-week}",
+    "\\text{Net}=8.4\\times r-20"
   ],
   "Break-even reduction = 20 / (140×0.01×6) = 2.380952\nPoint-estimate break-even shock = 4.585714 − 2.380952\n= 2.204762 points": [
-    "\\text{Break-even reduction}=\\frac{20}{140\\times0.01\\times6}=2.380952",
-    "\\text{Break-even shock}=4.585714-2.380952=2.204762\\text{ points}"
+    "\\text{Minimum alert reduction in points}",
+    "\\frac{20}{140\\times0.01\\times6}=2.380952",
+    "\\text{Staffing gain that leaves zero saving}",
+    "4.585714-2.380952",
+    "=2.204762\\text{ points}"
   ],
   "DiD = E[Yafter(1)−Ybefore(0)|D=1] − E[ΔY(0)|D=0]\nAdd and subtract E[Yafter(0)|D=1]\n= E[Yafter(1)−Yafter(0)|D=1] + E[ΔY(0)|D=1] − E[ΔY(0)|D=0]\n= ATT + δ": [
     "\\operatorname{DiD}=\\mathbb E[Y_{\\text{after}}(1)-Y_{\\text{before}}(0)\\mid D=1]-\\mathbb E[\\Delta Y(0)\\mid D=0]",

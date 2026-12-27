@@ -13,6 +13,8 @@ from lecture_structure import reorganize
 import student_route as route
 from short_lessons import short_lesson
 from learning_art import PLATES, illustration, replace_points, guide_existing_figures
+from visual_cases import illustrate
+from appendix_examples import illustrate_opening
 from refreshers import review, prerequisites
 from python_walkthrough import Walkthrough
 from additional_guides import ExtensionGuide
@@ -147,6 +149,7 @@ def publish_lesson(n,result):
         assert body.count('class="lesson-art"') == 2, (n, 'Check opening and method illustrations')
     body=add_skim_outline(body,n)
     body=guide_existing_figures(n,body)
+    body=illustrate(n,body)
     raw=f'<a href="lesson-{n}-appendix.html#calculation">'
     assert body.count(raw)==1, (n,'Expected the original appendix link')
     body=body.replace(raw,f'<a href="lesson-{n}-appendix.html#python">Read the Python step by step</a> · '+raw)
@@ -170,6 +173,7 @@ def publish_lesson(n,result):
     app=app.replace('</div></main>','<details class="coverage-info"><summary>Original slide coverage</summary>'+c.get('coverage','')+'</details></div></main>')
     app=appendix_questions(n,app)
     app=annotate_sections(app,{**appendix_points,**EXTRA_POINTS})
+    app=illustrate_opening(n,app)
     for page in (body,app):
         assert '<template data-slide-outline>' in page.split('<h1>',1)[1].split('</div>',1)[0], f'Lesson {n} needs an opening slide'
     app=app.replace('<summary>Inspect the numerical mechanism</summary>','<summary>Inspect the numerical mechanism</summary>'+outline(GENERATION_REVEAL,'answer'))
@@ -216,6 +220,9 @@ def publish_data():
     for name,frame in data.items(): write('assets/'+name,frame.to_csv(index=False,float_format='%.8f',lineterminator='\n'))
     write('assets/retail_case.py',(ROOT/'scripts/retail_case.py').read_text(encoding='utf-8'))
     (ASSETS/'python-by-hand.pdf').write_bytes((ROOT/'static/python-by-hand.pdf').read_bytes())
+    (ASSETS/'diagram-practice.pdf').write_bytes((ROOT/'static/diagram-practice.pdf').read_bytes())
+    from diagram_practice import publish_diagram_notebook
+    publish_diagram_notebook(write)
     write('assets/requirements.txt',(ROOT/'requirements.txt').read_text(encoding='utf-8'))
     write('assets/case-spec.json',json.dumps(dict(**SPEC,data_fingerprint=w['fingerprint']),indent=2,ensure_ascii=False)+'\n')
     write('assets/course-results.json',json.dumps(all_results(),indent=2,ensure_ascii=False,allow_nan=False)+'\n')

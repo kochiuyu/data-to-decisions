@@ -18,6 +18,7 @@ from pathlib import Path
 from data_diagrams import trace_data
 from experiment_chart import comparison
 from learning_art import READINGS, PAPER, read_figure
+from python_figures import PYTHON_VIEWS, illustrated_step, make_diagram
 
 ROOT = Path(__file__).resolve().parents[1]
 esc = html.escape
@@ -187,9 +188,11 @@ def worked_table(item, notebook):
         labels = ''.join(f'<th scope="col">{inline(v)}</th>' for v in heading)
         body = ''.join('<tr><th scope="row">'+inline(row[0])+'</th>'+
                        ''.join(f'<td>{inline(v)}</td>' for v in row[1:])+'</tr>' for row in rows)
-        bits.append(f'<table><caption>{inline(here["caption"])}</caption>'
-                    f'<thead><tr>{labels}</tr></thead><tbody>{body}</tbody></table>'
-                    f'<p>{inline(here["after"])}</p>')
+        table = (f'<table><caption>{inline(here["caption"])}</caption>'
+                 f'<thead><tr>{labels}</tr></thead><tbody>{body}</tbody></table>')
+        if not notebook:
+            table = f'<div class="hand-data">{table}</div>'
+        bits.append(f'{table}<p>{inline(here["after"])}</p>')
     bits.append(f'<details class="hand-answer"><summary>{inline(item["ask"])}</summary>'
                 f'<p>{inline(item["answer"])}</p></details>')
     if not notebook:
@@ -256,6 +259,64 @@ def inspect_cell(source, env):
     result=captured.getvalue().rstrip()
     assert result and len(result)<1000, result
     return result
+
+
+def notebook_image(cell, key, svg):
+    """Embed a static image, independent of external files and notebook theme."""
+    from xml.dom.minidom import parseString
+    with parseString(svg) as doc:
+        root = doc.documentElement
+        # Leave exactly one example if an interactive choice changes the data.
+        for layer in list(root.getElementsByTagName('g')):
+            if layer.hasAttribute('data-scene') and layer.getAttribute('style')=='display:none':
+                layer.parentNode.removeChild(layer)
+        w,h = root.getAttribute('viewBox').split()[2:]
+        root.setAttribute('width',w)
+        root.setAttribute('height',h)
+        root.setAttribute('font-family','Arial, sans-serif')
+        backing = doc.createElement('rect')
+        for k,v in (('width',w), ('height',h), ('fill',PAPER)):
+            backing.setAttribute(k,v)
+        root.insertBefore(backing,root.firstChild)
+        alt = root.getAttribute('aria-label').replace('[','(').replace(']',')')
+        encoded = base64.b64encode(root.toxml().encode('utf8')).decode('ascii')
+    name = f'{key}.svg'
+    attached = cell.setdefault('attachments',{})
+    assert name not in attached
+    attached[name] = {'image/svg+xml':encoded}
+    return f'![{alt}](attachment:{name})'
+
+
+class VisualStep:
+    """Keep the short print check in the exact state used to draw the picture."""
+    def __init__(self, n, i, source, env):
+        self.step = i
+        self.d = make_diagram(n,i,source,env)
+        self.item = READINGS[self.d.name]
+        self.result = inspect_cell(self.item['snippet'],env)
+        assert self.result==self.item['result'], (self.d.name,self.result)
+
+    def reading(self, notebook=False):
+        s = self.item
+        source = (nbcode(s['snippet']) if notebook else
+                  '<div class="py-whole">'+paint(s['snippet'],False)+'</div>')
+        output = nbcode(self.result,True) if notebook else printed(self.result)
+        code = (f'<details class="py-picture-check"><summary>Check the example in Python</summary>'
+                f'<p>Run through step {self.step}. Predict the output, then try these lines in a new cell.</p>'
+                f'{source}<details><summary>Compare your output</summary>{output}'
+                f'<p>{inline(s["read"])}</p></details></details>')
+        return read_figure(self.d.name,code,title='Read the figure and try it')
+
+    def html(self):
+        return illustrated_step(self.step,self.d,self.reading())
+
+    def attach(self,cell):
+        svg = getattr(self.d,'paper_svg',self.d.svg)()
+        image = notebook_image(cell,self.d.name,svg)
+        # In Jupyter a Markdown image must be outside a raw HTML block.
+        block = (f'**{self.item["question"]}**\n\n{image}\n\n'
+                 f'{self.reading(notebook=True)}\n\n')
+        cell['source'][:0] = block.splitlines(keepends=True)
 
 
 def setup_text():
@@ -344,6 +405,7 @@ class Walkthrough:
         assert self.hand and self.hand.keys()==self.split.keys()
         self.experiment=Experiment(n)
         self.figure=FigureCheck(n)
+        self.pictures={}
         self.shared=SetupReading(n)
         self.steps=[]
 
@@ -397,6 +459,8 @@ class Walkthrough:
         trial=self.experiment.notebook(env) if i==self.experiment.step else ''
         if i==self.figure.step:
             self.figure.run(env)
+        if i in PYTHON_VIEWS.get(self.n,{}):
+            self.pictures[i]=VisualStep(self.n,i,source,env)
         if i==self.shared.step:
             self.shared.run(env)
         more='\n\n'+self.shared.html(notebook=True)+'\n' if i==len(self.guide['steps']) else ''
@@ -404,6 +468,12 @@ class Walkthrough:
                 '<p>Read each fragment in its original cell. The line numbers include comments. Run the complete cell before trying the check below.</p>'
                 +guide+f'<p><b>Try this in a new cell.</b> {inline(entry["question"])}</p>'
                 +nbcode(probe)+'<details><summary>Compare your output</summary>'+nbcode(output,True)+reading+'</details></details>\n'+trial+more)
+
+    def attach_figures(self,i,cell):
+        if i==self.figure.step:
+            self.figure.attach(cell)
+        if i in self.pictures:
+            self.pictures[i].attach(cell)
 
     def html(self):
         n=self.n
@@ -417,6 +487,7 @@ class Walkthrough:
             <summary><span class="py-index">{i:02}</span> <span>{esc(step['title'])}</span></summary>
             <div class="py-inner"><p>{inline(step['prompt'])}</p>
             <details class="py-whole"><summary>See the complete cell</summary>{paint(step['source'])}</details>
+            {self.pictures[i].html() if i in self.pictures else ''}
             <dl>{explanations}</dl>
             <div class="py-probe"><h4>Try it in a new cell</h4><p>{inline(step['question'])}</p>
             {paint(step['probe'],False)}
@@ -425,13 +496,18 @@ class Walkthrough:
         first=min(self.hand)
         close_up=''.join(f'<li><a href="#python-split-{j}">Step {j} · {esc(item["heading"])}</a></li>'
                          for j,item in sorted(self.split.items()))
+        routes=''
+        if self.pictures:
+            links = [f'<a href="#python-visual-{j}">{esc(p.item["link"])}</a>'
+                     for j,p in sorted(self.pictures.items())]
+            routes='<p class="py-visual-links">Trace the data · '+' · '.join(links)+'</p>'
         return f"""<section id="python" class="py-guide" tabindex="-1">
         <p class="eyebrow">Lesson {n} · {len(self.steps)} steps</p>
         <h2>Read the Python step by step</h2>
         <p>{inline(self.guide["goal"])}</p>
         {self.figure.html()}
         <p>Start on paper with <a href="#python-hand-{first}">step {first} · {esc(self.hand[first]["title"])}</a>.</p>
-        <div class="py-shortcuts"><p>Follow one line of Python in small steps</p><ul>{close_up}</ul></div>
+        <div class="py-shortcuts">{routes}<p>Follow one line of Python in small steps</p><ul>{close_up}</ul></div>
         <p>To run the code, open the <a href="assets/lesson{n}-lab.ipynb" download>worked notebook</a> and start at the top. Line numbers restart for each cell. Each step has a short check with its output.</p>
         {self.intro()}{self.experiment.html()}<div class="py-steps">{''.join(cards)}</div>
         {self.shared.html()}
@@ -592,22 +668,12 @@ class FigureCheck:
         return self.markup.replace(before,read_figure(self.key,self.exercise()))
 
     def attach(self,cell):
-        # Jupyter Markdown attachments travel with each .ipynb. Give the SVG a
-        # definite size and paper background, even in dark notebook themes.
-        from xml.etree import ElementTree as ET
         svg=re.search(r'<svg .*?</svg>',self.markup,re.S).group()
-        attributes=ET.fromstring(svg).attrib
-        w,h=attributes['viewBox'].split()[2:]
-        head,body=svg.split('>',1)
-        svg=(f'{head} width="{w}" height="{h}" font-family="Arial, sans-serif">'
-             f'<rect width="{w}" height="{h}" fill="{PAPER}"/>{body}')
-        name=f'{self.key}.svg'
-        cell['attachments']={name:{'image/svg+xml':base64.b64encode(svg.encode('utf8')).decode('ascii')}}
+        image=notebook_image(cell,self.key,svg)
         art=READINGS[self.key]
         # Separate Markdown blocks by blank lines so attachments render in
         # nbconvert and in the interactive notebook.
-        alt=attributes['aria-label'].replace('[','(').replace(']',')')
-        block=(f'\n\n**{art["name"]}**\n\n![{alt}](attachment:{name})\n\n'
+        block=(f'\n\n**{art["name"]}**\n\n{image}\n\n'
                f'{read_figure(self.key)}\n\n{self.exercise(True)}\n')
         cell['source'].extend(block.splitlines(keepends=True))
 

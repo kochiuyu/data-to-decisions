@@ -629,7 +629,7 @@
     "section": "reasoning-worked",
     "index": 0,
     "old": "Complete the location-constrained matching redesign before opening outcomes",
-    "title": "Exact location matching retains eighteen adopters under the original logit caliper"
+    "title": "Requiring the same city status reduces 19 pairs to 18"
   },
   {
     "lesson": 9,
@@ -989,7 +989,7 @@
     "section": "regression-details",
     "index": 0,
     "old": "Derive OLS geometry and reconstruct the same model comparisons",
-    "title": "OLS geometry links residual properties to comparisons between model forms"
+    "title": "Undoing a log prediction can understate the average rate"
   },
   {
     "lesson": 5,
@@ -1093,7 +1093,7 @@
     "section": "multiple-regression-details",
     "index": 0,
     "old": "Reconstruct covariance, contrasts, and joint comparisons",
-    "title": "Coefficient covariance connects individual estimates to joint comparisons"
+    "title": "The two slopes can move together or offset each other"
   },
   {
     "lesson": 6,
@@ -1526,5 +1526,110 @@
     "index": 0,
     "old": "Compare the rollout estimate with the same adopters' known effect",
     "title": "The same adopters' known effect supplies the target for the rollout estimate"
+  },
+  {
+    "lesson": 1,
+    "appendix": false,
+    "section": "theory-method",
+    "index": 0,
+    "old": "Tidy data and explicit keys make transformations traceable",
+    "title": "Store and week keep each count in the right cell"
+  },
+  {
+    "lesson": 2,
+    "appendix": false,
+    "section": "association",
+    "index": 0,
+    "old": "High stockout rates are more common among long-lead stores",
+    "reading": "Compare composition within each group",
+    "title": "Reversing the question changes the group we count"
+  },
+  {
+    "lesson": 3,
+    "appendix": false,
+    "section": "paired-analysis",
+    "index": 0,
+    "old": "Matching by store and week defines the paired comparison",
+    "title": "The audit needs the same store in the same week"
+  },
+  {
+    "lesson": 4,
+    "appendix": false,
+    "section": "residual-patterns",
+    "index": 1,
+    "old": "An unusual record and an influential record are different findings",
+    "title": "A large error need not tilt the line"
+  },
+  {
+    "lesson": 5,
+    "appendix": false,
+    "section": "theory-foundations",
+    "index": 1,
+    "old": "Overlapping predictors make separate coefficient estimates less precise",
+    "title": "Overlapping predictors make a slope less precise"
+  },
+  {
+    "lesson": 6,
+    "appendix": false,
+    "section": "interpret",
+    "index": 0,
+    "old": "The final forecast improves on the mean-rate benchmark",
+    "title": "A result from week 14 can inform the week 15 forecast"
+  },
+  {
+    "lesson": 7,
+    "appendix": false,
+    "section": "read-data",
+    "index": 0,
+    "old": "The pilot randomizes fifty stores to an alert offer or usual operation",
+    "title": "The lottery assigned 50 stores, each with eight reports"
+  },
+  {
+    "lesson": 8,
+    "appendix": false,
+    "section": "combined-paths",
+    "index": 3,
+    "old": "Conditioning on the noncollider reblocks the opened route",
+    "title": "Selecting flagged stores can link queues and delays"
+  },
+  {
+    "lesson": 9,
+    "appendix": false,
+    "section": "exact-matching",
+    "index": 0,
+    "old": "Exact matching on delivery and location retains twenty adopters",
+    "title": "Matching on wait and location leaves 20 of 26 adopters"
+  },
+  {
+    "lesson": 10,
+    "appendix": false,
+    "section": "sensitivity",
+    "index": 0,
+    "old": "An unrelated favorable adopter shock would inflate the reported reduction",
+    "title": "Extra staff could explain part of the saving"
+  },
+  {
+    "lesson": 10,
+    "appendix": false,
+    "section": "reasoning-worked",
+    "index": 0,
+    "old": "Selecting temporarily high outcomes can create a false improvement",
+    "title": "A return to normal can mimic an alert effect"
+  },
+  {
+    "lesson": 2,
+    "appendix": true,
+    "section": "probability",
+    "index": 0,
+    "old": "Probability connects event definitions with weighted numerical summaries",
+    "title": "Expected loss can differ from every possible bill"
+  },
+  {
+    "lesson": 3,
+    "appendix": true,
+    "section": "inference-details",
+    "index": 0,
+    "old": "Sampling design links the estimator to its uncertainty calculation",
+    "title": "A precise estimate can still miss the target"
   }
 ]

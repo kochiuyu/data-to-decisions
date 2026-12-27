@@ -25,14 +25,16 @@ CHART_FOCUS = json.loads((Path(__file__).resolve().parents[1] / 'content' /
                          'chart-focus.json').read_text(encoding='utf-8'))
 
 
-def read_figure(name, extra=''):
+def read_figure(name, extra='', **options):
     """Narrate the marks, then ask for a fresh decision. Works without JavaScript."""
-    return figure_tools(READINGS[name], extra)
+    return figure_tools(READINGS[name], extra, **options)
 
 
-def figure_tools(item, extra=''):
-    table = ''
+def figure_tools(item, extra='', *, title=None, evidence='', after_work=''):
+    """Use the same accessible disclosure for original and illustrated examples."""
+    table = evidence
     if 'table' in item:
+        assert not evidence, 'Supply either the teaching table or a small figure table'
         labels,*rows = item['table']
         assert all(len(row)==len(labels) for row in rows)
         head = ''.join(f'<th scope="col">{escape(t)}</th>' for t in labels)
@@ -41,11 +43,12 @@ def figure_tools(item, extra=''):
                        '</tr>' for row in rows)
         table = (f'<table aria-label="{escape(item["name"])}"><thead><tr>{head}</tr></thead>'
                  f'<tbody>{data}</tbody></table>')
-    title = 'Read the figure and check it in Python' if extra else 'Read the figure'
+    if title is None:
+        title = 'Read the figure and check it in Python' if extra else 'Read the figure'
     return (f'<div class="figure-tools"><details class="figure-reading">'
-            f'<summary>{title}<span class="art-context"> · {escape(item["name"])}</span></summary>'
+            f'<summary>{escape(title)}<span class="art-context"> · {escape(item["name"])}</span></summary>'
             f'<div class="art-lesson"><p><strong>{escape(item["name"])}</strong></p>'
-            f'<p>{escape(item["look"])}</p>{table}<p>{escape(item["work"])}</p>'
+            f'<p>{escape(item["look"])}</p>{table}<p>{escape(item["work"])}</p>{after_work}'
             f'<p class="figure-question"><strong>Try it.</strong> {escape(item["ask"])}</p>'
             f'<details class="figure-answer"><summary>Check your reasoning</summary>'
             f'<p>{escape(item["answer"])}</p></details>{extra}</div></details></div>')
@@ -254,9 +257,9 @@ def delivery_tree():
     d.band(423,37,171,'4 empty',PEACH,RUST)
     d.band(423,105,171,'16 in stock')
     d.line(383,203,418,203,MUTED,2,'4 5')
-    d.label(508,198,'Count',20,MUTED)
-    d.label(508,223,'unknown',20,MUTED)
-    return d.figure('The four cases stay the same. Starting at all deliveries gives 4 ÷ 50 = 8%. Starting at the late branch gives 4 ÷ 20 = 20%.')
+    d.label(508,196,'Empty shelf',19,MUTED)
+    d.label(508,224,'count unknown',18,MUTED)
+    return d.figure('The four late deliveries followed by a shortage make up 4 ÷ 50 = 8% of all deliveries and 4 ÷ 20 = 20% of late deliveries. Which group does your question start with?')
 
 
 def equal_means():
@@ -545,7 +548,7 @@ def parallel_trends():
         d.label(71,y(p)+8,f'{p}%',22,c,'end')
         d.dot(356,y(a),7,c)
     d.label(299,56,'Copy the 3-point fall',19,RUST)
-    d.label(377,y(15)-4,'15% without alerts',21,RUST,'start')
+    d.label(377,y(15)-4,'15% assumed',21,RUST,'start')
     d.line(384,y(15)+11,384,y(11)-11,INK,2)
     for p in (y(15)+11,y(11)-11):d.line(378,p,390,p,INK,2)
     d.label(397,172,'4 points',21,INK,'start')
@@ -553,7 +556,7 @@ def parallel_trends():
     d.label(377,250,'10% comparison',20,BLUE,'start')
     d.label(93,280,'Before',21,MUTED)
     d.label(343,280,'After',21,MUTED)
-    return d.figure('Only the dashed path is estimated. If the alert stores would have shared the other stores’ decline, their rate without alerts would be 15%.')
+    return d.figure('In this example the comparison stores improve. If the alert stores would have shared that three-point fall, their rate without alerts would be 15%. The dashed line marks that assumption.')
 
 
 def cost_threshold():

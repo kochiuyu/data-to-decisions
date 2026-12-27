@@ -144,7 +144,7 @@ def restore(c):
     a=next(v for v in c['sections'] if v['id']=='association')
     tree=Tree(a['body']);first=tree.root.elements()[0]
     title='A stacked bar makes the within-group composition visible'
-    extra=block(title,composition(s),'The table first counts stores in each ordered stockout band, divides each count by its own delivery-group total, and multiplies by 100. The chart displays those percentages as adjacent segments. Keep the category order and colours consistent across groups. Equal bar lengths compare composition; group counts remain visible beside the bars.')
+    extra=block(title,composition(s),'Start with the segment above 15%. It covers 28 of the 79 stores waiting four or five days, but only one of the 71 stores waiting two or three days. Divide each band count by its delivery-group total and multiply by 100. Both bars span 100% even though the groups have different sizes. Use the same order and colours for each group.')
     a['body']=a['body'][:first.stop]+extra+a['body'][first.stop:]
     c['headlines']['association'].insert(1,title)
     dx=x-x.mean();dy=y-y.mean();products=dx*dy;cov=products.sum()/(len(s)-1);corr=np.corrcoef(x,y)[0,1]

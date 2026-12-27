@@ -6,8 +6,11 @@
   const nav=document.querySelector('.reader-nav');
   const header=document.querySelector('.reader-head');
   function anchorSpace(){
+    // Large text can turn the menu into several rows. Keep the exercise visible.
+    const height=Math.ceil(header.getBoundingClientRect().height);
+    header.classList.toggle('unpinned',height>window.innerHeight/3);
     const pinned=getComputedStyle(header).position==='sticky';
-    const space=(pinned?Math.ceil(header.getBoundingClientRect().height):0)+16;
+    const space=(pinned?height:0)+16;
     document.documentElement.style.scrollPaddingTop=space+'px';
   }
   if(window.ResizeObserver)new ResizeObserver(anchorSpace).observe(header);
@@ -111,6 +114,9 @@
     const start=document.getElementById(n?'quick':'begin');
     const given=document.getElementById(to);
     const item=given&&main.contains(given)?given:start;
+    main.querySelectorAll('figure.visual-case').forEach(f=>{
+      f.classList.toggle('arrived','visual-'+f.dataset.art===item.id);
+    });
     let cursor=item;
     while(cursor&&cursor!==main){
       if(cursor.tagName==='DETAILS')cursor.open=true;

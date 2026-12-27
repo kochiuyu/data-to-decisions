@@ -1,4 +1,352 @@
 {
+  "reshape-keys": {
+    "practice": {
+      "prompt": "Start again from the original four reports. This time S002 corrects its week 2 count to 11. S001 keeps its 9. Will changing one count also change the number of product-days checked?",
+      "labels": [
+        "Give each report a key",
+        "Finish the four reports",
+        "Replace one count",
+        "Add the four counts",
+        "Use every product-day",
+        "Show the total and the rate"
+      ],
+      "caption": "The denominator stays at 560 product-days",
+      "rows": [
+        "Stockout product-days",
+        "Stockout rate (%)"
+      ]
+    },
+    "python": [
+      4,
+      "Reshape the four reports in Python"
+    ],
+    "name": "Follow the store and the week",
+    "question": "Two reports both say 9. Can we discard one as a duplicate?",
+    "setup": "A shop checks 20 products a day. If one product is missing for three days, that counts as three stockout product-days. Here are four weekly reports from two stores.",
+    "look": "Read the outlined row as a sentence. In week 2, S001 recorded 9 stockout product-days. Follow the arrow to row S001 and column Wk 2. The other 9 belongs to S002. Keep both.",
+    "work": "Moving the weeks into columns is called reshaping. Both layouts contain 18 + 9 + 12 + 9 = 48 stockout product-days. Four reports of 20 products over seven days cover 4 × 140 = 560 product-days. The overall rate stays at 48 ÷ 560 × 100 ≈ 8.57%. Even a correct total can hide two swapped cells, so check the store and week as well.",
+    "ask": "A second report for S001 in week 2 says 11. Should the cell now say 20? What happens to the total if 11 is a verified correction?",
+    "answer": "Check the source before combining anything. The store and week already identify a full report. A correction replaces 9 with 11 in just one cell. The total rises from 48 to 50, and the denominator stays at 560.",
+    "teach": "Cover the store IDs. Ask which 9 to replace when S001 corrects its week 2 count. Reveal the IDs, then ask why the number of rows can fall while the number of reports stays the same."
+  },
+  "two-starts": {
+    "practice": {
+      "prompt": "Keep the 28 stores in both groups in the numerator. Divide by 79 long-wait stores, then 29 high-rate stores, then all 150. Which calculation answers a manager who already knows the wait is long?",
+      "labels": [
+        "Count the overlap",
+        "Choose a group",
+        "Calculate a percentage",
+        "Print once per group"
+      ],
+      "caption": "Percentages for three starting groups",
+      "rows": [
+        "Among 79 long waits",
+        "Among 29 high rates",
+        "Among all 150 stores"
+      ]
+    },
+    "python": [
+      1,
+      "Compare the 10%, 12% and 15% cutoffs in Python"
+    ],
+    "name": "The same 28 stores, two starting groups",
+    "question": "Do most stores with long waits have high stockout rates? Do most stores with high rates wait that long?",
+    "setup": "For 150 stores, use the average stockout rate over weeks 1 to 8. Call a rate above 15% high. A long delivery wait is four or five days. A short wait is two or three days.",
+    "look": "Start at 150. The 79 stores with long waits split into 51 at or below 15% and 28 above it. Now start at the bottom. The 29 high-rate stores include those same 28 plus one store with a short wait.",
+    "work": "Read the vertical bar in P(high | long) as “given”. Restrict the count to the 79 long waits first. Then 28 ÷ 79 ≈ 35.44%. In P(long | high), the word after the bar selects the 29 high rates instead. Then 28 ÷ 29 ≈ 96.55%. Both questions count the same 28 stores on top.",
+    "ask": "A manager picks one store at random from all 150. What is the chance it has both a long wait and a high rate? Would shortening its wait necessarily lower its rate?",
+    "answer": "All 150 stores can be picked, so the chance is 28 ÷ 150 ≈ 18.67%. No change in delivery time was tested. Differences in demand, for example, could influence both delivery arrangements and stockouts.",
+    "teach": "Ask the room to finish the sentence “I am choosing a store from …” before dividing. Start with 79 stores, then 29, then all 150. Which count stays on top?"
+  },
+  "paired-gaps": {
+    "practice": {
+      "prompt": "For the four stores in the diagram, place the system count first and the audit count second. What is the mean signed gap? Each difference is in stockout product-days, out of 140 checked.",
+      "labels": [
+        "Keep each store together",
+        "Find the gap within each pair",
+        "Find the mean gap",
+        "Check the four signs",
+        "Convert counts to points"
+      ],
+      "caption": "First four gaps in product-days, then two means",
+      "rows": [
+        "S030",
+        "S149",
+        "S079",
+        "S004",
+        "Mean (product-days)",
+        "Mean (points)"
+      ]
+    },
+    "python": [
+      3,
+      "Match the 30 stores in Python"
+    ],
+    "name": "Subtract within the same store",
+    "question": "Where did the audit find more shortages than the system recorded?",
+    "setup": "In week 16, the system and the auditor each report how many of 140 product-days were out of stock at the same store. These are the first four of 30 pairs. The two readings are for the same week.",
+    "look": "Read across one line. The square is the audit count. Subtract the circle, the system count. At S030 the square sits to the left, giving 21 − 24 = −3. At S079 it sits to the right, giving 26 − 13 = +13.",
+    "work": "Across all 30 stores, high readings in one source tend to go with high readings in the other. Subtraction removes some of this shared variation. How much might the average gap move from one sample of stores to another? Compare two approximate standard errors.",
+    "ask": "For S079, 18.57% minus 9.29% gives 9.28 percentage points on a calculator. Why does the table report 9.29?",
+    "answer": "The displayed rates are already rounded. Subtract the original counts first. Then (26 − 13) ÷ 140 × 100 = 9.2857… percentage points. Round once at the end to get +9.29.",
+    "teach": "Ask the class to read one line in each direction, then agree on a sign convention. Would sorting the two lists separately preserve each store’s gap? Keep the store ID and week together."
+  },
+  "moving-store": {
+    "practice": {
+      "prompt": "Fit the line three times. Add just one store each time, first at three days and 16%, then at six days and 22%, then at six days and 16%. Which fit gives the steepest slope?",
+      "labels": [
+        "Load the fitting method",
+        "Set the delivery times",
+        "Pair each time with a rate",
+        "Choose one extra store",
+        "Fit the six-store line",
+        "Read the slope"
+      ],
+      "caption": "Slope in percentage points per day",
+      "rows": [
+        "3 days, 16% → 22%",
+        "6 days, 22%",
+        "6 days, 16%"
+      ]
+    },
+    "name": "Compare the line with and without one store",
+    "python": [
+      8,
+      "Test each of the 150 course stores in Python"
+    ],
+    "question": "If a new store sits six percentage points above the old line, does its delivery time matter?",
+    "setup": "Use five imaginary stores first. As delivery time increases from one to five days, the stockout rates rise from 6% to 14% in steps of two points. The square is a sixth store. Compare the slope before and after adding it.",
+    "look": "The five dots are made-up stores. Their rates are 6%, 8%, 10%, 12% and 14% at waits of one to five days. Follow the dashed line one day further to 16%. The square marks the new store. The +6 means six percentage points above the dashed line. The solid line uses all six stores.",
+    "work": "At three days, 16% instead of 10% lifts the line by one point without tilting it. At six days, 22% instead of 16% tilts the line. A wait far from the centre has more leverage, meaning more potential to tilt the line. Compare the gaps after refitting. The centre store still sits 5 points above the new line. The six-day store sits only 2.86 points above it, yet it changed the slope more.",
+    "ask": "Keep the sixth store at six days, but give it a rate of 16%. What slope do you expect? Would you automatically drop this store?",
+    "answer": "The five-store line already predicts 16% at six days. The slope stays at 2.00 points per day. The new store has leverage, but here it leaves the slope unchanged. Check the source before deciding whether an unusual record needs correction.",
+    "teach": "Begin at three days and ask which way the line will turn. Switch to six days with the same six-point gap. Then put the square on the old line. Ask which comparison isolates leverage and which isolates the gap."
+  },
+  "remaining-variation": {
+    "practice": {
+      "prompt": "Try a new base standard error of 0.30 points per day. Keep the number of stores, total spread of waits and error variance fixed. If only 16% of the variation in waits remains, what should the third line of output say?",
+      "labels": [
+        "Load the square root",
+        "Set the starting uncertainty",
+        "Read a share as a fraction",
+        "Scale the standard error",
+        "Compare the four results"
+      ],
+      "caption": "Standard error in points per day",
+      "rows": [
+        "100% left",
+        "25% left",
+        "16% → 1% left",
+        "4% left"
+      ]
+    },
+    "name": "Separate the information about delivery time",
+    "python": [
+      8,
+      "Find the unexplained variation in each Python column"
+    ],
+    "question": "If location almost tells us the delivery time, how precisely can we estimate a separate delivery slope?",
+    "setup": "Imagine most city stores wait two days and most other stores wait five. To compare waits at the same location type, we need stores whose waits differ within that type. The three examples keep the total spread of delivery times fixed.",
+    "look": "Each strip represents the same total variation in delivery time. Use the other inputs, including location, to predict delivery time. The solid part is the variation they leave unexplained. On the right, a longer line means a larger standard error, or more uncertainty about the delivery slope.",
+    "work": "In the middle row, 25% of the variation is left. Divide 1 by 0.25 to get 4. That is the variance inflation factor (VIF). Take its square root to get 2, the standard error multiplier. In the last row 1 ÷ 0.04 = 25, so the standard error is five times as large. Here R² describes how well the other inputs predict delivery time.",
+    "ask": "Suppose only 9% of delivery-time variation remains. Would a standard error of 0.12 percentage points per day rise above 0.30? Use the same assumptions as in the diagram.",
+    "answer": "Yes. The multiplier is 1 ÷ √0.09 = 1 ÷ 0.30. Divide 0.12 by 0.30 to get 0.40 percentage points per day. We have less precision. This calculation says nothing about the sign or size of the estimated slope itself.",
+    "teach": "Compare city stores with different waits. Where would we find such a pair if every city store waited exactly two days and every other store waited exactly five? Point to what would be left of the solid strip. Answer the variance question before asking for its square root."
+  },
+  "forecast-handoff": {
+    "practice": {
+      "prompt": "Using the displayed rates for S001, compare two forecasts. One uses the fitted model. The other repeats the prior rate. Which misses by less in each week?",
+      "labels": [
+        "Record week 14",
+        "Carry the result into week 15",
+        "Name the three entries",
+        "Measure the model’s miss",
+        "Measure the rival’s miss",
+        "Print both in the same order"
+      ],
+      "caption": "Errors in percentage points. The edit keeps the sign for the model.",
+      "rows": [
+        "Week 14 · model",
+        "Week 14 · prior rate",
+        "Week 15 · model",
+        "Week 15 · prior rate"
+      ]
+    },
+    "name": "Follow one result into the next forecast",
+    "python": [
+      2,
+      "Trace the changing input and the fixed fit in Python"
+    ],
+    "question": "Week 14 is in the final test. When can its stockout rate enter a forecast?",
+    "setup": "Each week, 150 stores need forecasts before that week starts. Use past weeks to pick a method and fit it once more. Follow S001 through the first two test weeks. Other inputs, including planned promotions, can also change.",
+    "look": "Read the upper boxes in order. Train each method on earlier weeks. Score on weeks 8–9, then 10–11, then 12–13, expanding the training period each time. That gives 900 forecasts per method. The additive model wins among five. Fit it once more using all 1,650 rows from weeks 3–13. Keep this equation fixed for 450 one-week-ahead forecasts.",
+    "work": "Read across S001’s row. Week 14 begins with week 13’s rate of 8.571%. Predict 13.032% before seeing week 14. Once it closes, 18 unavailable product-days out of 140 give 12.857%. Follow the arrow. This rate becomes an input for week 15. Keep the equation fixed. To judge accuracy we can compare with the mean from weeks 3–13. It gives every store 12.57%, so it cannot rank them. To choose five stores, compare with a second rule that uses each store’s own last rate.",
+    "ask": "Week 15 closes at 12.143%. You want to use that value for week 16. A colleague also wants to change models because of the week 15 errors. Which change preserves the original test?",
+    "answer": "Use 12.143% as the previous week’s rate for week 16. That update was part of the forecasting rule. Picking a different model after seeing the errors would use the test to choose a method. The new choice needs fresh, later weeks for evaluation.",
+    "teach": "Cover the Actual column and ask which numbers are known before week 14. Uncover the first result and follow the arrow into week 15. Ask what would go wrong if both forecasts had to be issued together at the end of week 13."
+  },
+  "pilot-units": {
+    "practice": {
+      "prompt": "Try 12 weeks for the same 50 stores. Then go back to eight weeks. One store recorded 70 stockout product-days out of 8 × 140. Find its rate. Finally, use the 95% interval based on 50 stores, from 2.355 to 4.616 points. Does it include the 2.381 points needed to pay for alerts?",
+      "labels": [
+        "Count assigned stores",
+        "Try a longer follow-up",
+        "Compute one store’s rate",
+        "Name the interval limits",
+        "Locate the break-even mark"
+      ],
+      "caption": "First use 50 stores. Then treat 400 reports as independent.",
+      "rows": [
+        "Reports in 12 weeks",
+        "Assigned stores",
+        "Example rate (%)",
+        "Break-even inside?"
+      ]
+    },
+    "python": [
+      3,
+      "Turn 400 weekly rows into 50 store averages in Python"
+    ],
+    "name": "Count the boxes before the dots",
+    "question": "If we follow the stores for longer, do we get more assignments?",
+    "setup": "A lottery put 25 stores in the alert group and 25 in the comparison group. Each store then reported its stockout rate once a week for eight weeks. Before counting the 400 rows, decide what a row represents.",
+    "look": "Cover the right half of the picture. Five rows of five boxes give 25 comparison stores. Eight dots inside each box give 25 × 8 = 200 reports. Every dot in a box shares one assignment.",
+    "work": "A broken refrigerator can affect several weeks at one store. Treating all 200 reports in a group as separate stores could make the estimate look too precise. Here, calculate one eight-week average for each store and compare the 25 averages on each side.",
+    "ask": "Suppose the same stores report for 16 weeks under their original assignments. How many rows and how many assigned stores would there be?",
+    "answer": "There would be 50 × 16 = 800 weekly rows and still 50 assigned stores. A longer follow-up can tell us more about each store. To see how other stores respond, we would have to include more stores in the lottery.",
+    "teach": "Point to one box. Could the offer change between the first dot and the eighth under this design? Ask the class to count the units the lottery assigned, then the rows the analyst received."
+  },
+  "path-switches": {
+    "practice": {
+      "prompt": "Use four equally likely combinations of high sales and delay. A 1 means yes and a 0 means no. Either event triggers a warning. Among stores with a warning, do low and high sales imply the same chance of delay?",
+      "labels": [
+        "List all four combinations",
+        "Keep the warnings",
+        "Compare two sales groups",
+        "Collect the delay flags",
+        "Turn flags into a proportion"
+      ],
+      "caption": "Fraction delayed, from 0 to 1",
+      "rows": [
+        "",
+        "Low sales",
+        "",
+        "High sales"
+      ]
+    },
+    "name": "Trace one route through a stock warning",
+    "python": [
+      4,
+      "Test the same controls in Python"
+    ],
+    "question": "Could queue length tell us something about a delivery delay if we looked only at stores with a stock warning?",
+    "setup": "Suppose more visits (C) lead to longer checkout queues (A) and more sales (B). High sales or a delivery delay (D) can trigger a stock warning (E). Treat the arrows as assumptions and suppose there are no other links.",
+    "look": "Read the same arrows in all three rows. Visits can lengthen queues and raise sales. Either high sales or a late delivery can trigger a low-stock flag. The arrows at E meet head to head. This is a collider. A square means we compare stores with the same value there. A cross shows where the path is blocked.",
+    "work": "First compare all stores. E blocks the only path. Next look only at flagged stores. If sales were slow, a late delivery could help explain the flag. A short queue may suggest fewer visits and lower sales, so it can now give a clue about delays. Finally compare flagged stores with equal visits. This closes the route at C, the common cause of queues and sales.",
+    "ask": "Among flagged stores, hold sales (B) fixed instead of visits (C). Can the path still connect queues to delays? Follow the arrows on both sides of B.",
+    "answer": "No. One arrow enters B and one leaves, so B is a noncollider on this path. Fixing it blocks the route even though fixing E opened it. With no other route, A and D are separated in this graph.",
+    "teach": "Read a row aloud without the letters. Ask what else might explain a low-stock flag when sales are slow. Then ask which arrow changed when we selected flagged stores. All four arrows stay the same. What changes is which stores we compare."
+  },
+  "shrinking-pool": {
+    "practice": {
+      "prompt": "The five control stores below match both S062 and S080 on wait and location. S062 starts at 11.52% and S080 at 7.50%. How many controls fall in the same five-point band as each adopter?",
+      "labels": [
+        "List the five control rates",
+        "Take each adopter in turn",
+        "Compare band numbers",
+        "Count the matches"
+      ],
+      "caption": "Number of controls still eligible",
+      "rows": [
+        "",
+        "S062 at 11.52%",
+        "",
+        "S080 at 7.50%"
+      ]
+    },
+    "name": "Trace one adopter through two matching rules",
+    "python": [
+      4,
+      "Inspect the retained adopters and their controls in Python"
+    ],
+    "question": "When we require a closer match, do we still learn about the same stores?",
+    "setup": "Among 50 stores free to choose alerts, 26 adopted them and 24 did not. A comparison store, or control, must have chosen no alerts. Each position follows one of the 26 adopters, ordered by the last rule it passes.",
+    "look": "Follow each dot down the page. A cross marks a store that just lost its last control. A dash marks an earlier loss. First require the same delivery time and city status. None of the six five-day adopters has a control. Add the same starting-rate band, five percentage points wide, and seven more adopters lose their controls.",
+    "work": "Follow the outlined store, S062. Its two-day wait and nonurban location give it five possible controls. Their starting rates range from 6.70% to 9.38%. S062 starts at 11.52%, in the band from 10% up to, but excluding, 15%. No control remains. The estimated reduction rises from 2.56205 to 2.79567 points, but it now describes 13 adopters instead of 20. The rule based on adoption scores starts again with all 26. That separate rule keeps 19.",
+    "ask": "S080 is another nonurban adopter with a two-day wait. Its starting rate was 7.50%. How many of the same five controls remain? Would the larger estimated reduction justify extending alerts to the five-day stores?",
+    "answer": "All five controls are in the same band as S080, from 5% up to 10%. No five-day adopter was retained under either rule. A larger gap in a different set of stores cannot tell us what would happen in those six.",
+    "teach": "Ask students to count only the solid dots after each rule. Trace S062, then try S080. Before revealing the two estimated reductions, ask which stores each estimate could describe."
+  },
+  "same-adopters": {
+    "name": "Compare the same 13 adopters",
+    "python": [
+      4,
+      "Inspect the two sets of controls in Python"
+    ],
+    "question": "The estimate went up. Did tighter matching raise it for the same stores?",
+    "setup": "For each store that adopted alerts, subtract its stockout rate from the average rate of its comparison stores. Average these gaps across adopters. The first rule matches delivery time and city status. The second also requires the same five-point band for the starting rate B.",
+    "look": "Start with the two circles. Keep the first rule but average only the 13 adopters who qualify under both rules. The estimate rises from 2.562 to 2.825 points. The seven left out had a smaller average gap, about 2.074 points. No comparison store has changed yet for the 13.",
+    "work": "Now compare the second circle with the square. Keep those 13 adopters and add the band. Only S099 gets a different set of controls. Its eight controls shrink to two and its gap falls from 2.433 to 2.054 points. The other twelve gaps stay put. The average therefore falls slightly, from 2.825 to 2.796 points.",
+    "ask": "By about how much should the average fall if just one gap falls by 0.379 points? Why would comparing the first and last marks alone give a different impression?",
+    "answer": "Share the change across all 13 adopters. The drop is about 0.379 ÷ 13 = 0.029 points. The first and last marks suggest a rise of 0.234 points because removing seven adopters raised the average by more than the tighter rule lowered it. Neither comparison tells us the effect for the stores left out.",
+    "teach": "Cover the middle circle. Ask what the first and last estimates suggest. Reveal 2.825 and ask the class to name the one change in each step. The connecting lines show changes in the analysis, not changes over time."
+  },
+  "partner-change": {
+    "name": "Follow a change of partner",
+    "python": [6, "Find the 19 original pairs in step 6"],
+    "question": "A new rule cuts 19 pairs to 18. Does that mean the other 18 stay the same?",
+    "setup": "A score estimates a store’s chance of adopting alerts. Compare scores on the log odds scale. Smaller gaps mean closer matches. Start with 26 adopters and 24 stores without alerts, called controls. First find the closest control for each adopter. Now try again, requiring both stores to be in the city or both outside.",
+    "look": "Read each bar from zero to the end mark. The dashed line is the largest gap we allow, about 0.17333. For S056, outside the city, the closest score belongs to S059 in the city. Restricting the search to stores outside the city makes S064 the closest. Its gap of 0.06385 still qualifies.",
+    "work": "Of the original 19 pairs, ten stay together and eight adopters switch controls. S088 alone loses its match. Its closest city control is 0.17735 away. That leaves 18 pairs. Check the starting characteristics again because a new partner can change the comparison even when the adopter stays.",
+    "ask": "For S062 the nearest control outside the city is S071, with a gap of 0.17026. Will it qualify? Would your answer change if you rounded just the limit to two decimals?",
+    "answer": "Yes, S071 qualifies. Its gap is below 0.17333. Using 0.17 as the limit would wrongly exclude it. Compare the original values before rounding. S062 lost its match in the earlier five-point band example. This is a different rule, using a score instead of a band.",
+    "teach": "Ask how many partners could change if we lose only one adopter. Try S056, then S088. Use S062 to test the effect of rounding just the cutoff. After matching, check whether other starting differences got smaller."
+  },
+  "competing-savings": {
+    "practice": {
+      "prompt": "Allow extra staff to explain 0, 1, 2.20 or 2.50 points of the measured gap. Alerts save 8.40 CU per point and cost 20 CU per store per week. Which scenarios still pay for alerts?",
+      "labels": [
+        "Start from the estimated gap",
+        "Set the staffing assumption",
+        "Find the part left for alerts",
+        "Subtract the weekly cost",
+        "Display money to two decimals"
+      ],
+      "caption": "Net saving in CU per adopter-week",
+      "rows": [
+        "No staffing gain",
+        "1 point",
+        "2.20 points",
+        "2.50 points"
+      ]
+    },
+    "name": "What portion of the improvement belongs to alerts?",
+    "python": [
+      7,
+      "Reproduce the break-even calculation in Python"
+    ],
+    "question": "How much of the apparent improvement could come from extra staff before alerts stop paying for themselves?",
+    "setup": "Across 25 adopting stores, the estimated reduction is 4.585714 percentage points after allowing for the comparison trend. Imagine a separate staffing change helped only the adopters. The amount left for alerts must cover 20 currency units (CU) per adopter each week.",
+    "look": "The full strip is the same 4.586-point reduction in every scenario. The solid portion is what we attribute to alerts if the rest came from staffing. Select a staffing gain in percentage points. The marker shows how much must remain for alerts to cover their weekly cost. CU means currency units.",
+    "work": "One point on 140 product-days is 1.4 fewer stockout product-days. At 6 CU each, that saves 8.40 CU per adopter-week. From the estimate of 4.585714 points, subtract the assumed staffing gain. A gain of 1 leaves 3.585714 points for alerts, worth 30.12 CU before costs and 10.12 CU after costs. A gain of 2.50 leaves 2.085714 points, worth 17.52 CU before costs. That is a loss of 2.48 CU.",
+    "ask": "A manager rounds the break-even staffing gain to 2.20 points. Would exactly 2.20 erase the estimated saving? What evidence would you seek before expanding?",
+    "answer": "At 2.20 points, the saving is still 18.52 − 2.20 × 8.40 = 0.04 CU. It reaches zero at about 2.204762 points. That small margin gives little reassurance. Check when staffing changed and which stores it covered. This calculation cannot tell us whether the staffing change happened.",
+    "teach": "Start with no separate improvement. Ask how the split would move if staffing helped. Try one point, then 2.50. Return to 2.20 to discuss rounding and the difference between a positive estimate and a reliable saving."
+  },
+  "return-to-usual": {
+    "name": "Separate a return to normal from a genuine effect",
+    "python": [
+      2,
+      "Compare the order of subtraction with the rollout code"
+    ],
+    "question": "Could two groups suggest an eight-point benefit when no store received alerts?",
+    "setup": "In this separate illustration, both groups usually have a stockout rate of 14%. A supply disruption puts one group at 18% while the other group has a good week at 10%. Choose the first group because it just had a bad week.",
+    "look": "Start with the 18% and 10% readings. Both groups go back to their usual 14%. The solid line falls by four percentage points. The dashed line rises by four. Neither group gets alerts.",
+    "work": "Subtract before from after in each group. The signed contrast is (14 − 18) − (14 − 10) = −4 − 4 = −8 points. As a reduction, this would read as +8. Choosing one group at a temporary peak and the other at a low point set up opposite changes even without an intervention.",
+    "ask": "Keep the first group’s 18% to 14% change. Suppose the comparison group was at 14% both times. Would the apparent improvement disappear?",
+    "answer": "No. The signed contrast becomes −4 − 0 = −4 points, still an apparent four-point reduction. Selection on a temporary spike in just one group can distort the comparison. Look at more earlier weeks and the rule used to select stores.",
+    "teach": "Cover the after column. Ask students to predict the next rates if 14% is normal. After comparing the changes, ask whether anyone received alerts. Contrast this illustration with the actual rollout sample."
+  },
   "daily-checks": {
     "name": "A fair comparison needs a denominator",
     "look": "Read one mark as one day with a report. A fills one row of ten marks. B fills four rows, so B has four times as many chances to record an empty shelf.",
@@ -36,7 +384,7 @@
   },
   "store-grid": {
     "name": "Read a grid of stores as a probability",
-    "look": "Each mark is one store. Count all marks within a delivery group before dividing. The long-wait group has 79 stores and the short-wait group has 71.",
+    "look": "The tree in the full lesson used a 15% cutoff and found 29 stores above it. Here the manager lowers the cutoff to 10%, so 130 stores qualify. The starting groups have not changed. Each mark is one store, with 79 in the long-wait group and 71 in the short-wait group.",
     "work": "Among stores waiting four or five days, 78 ÷ 79 ≈ 98.7% exceed the limit. In the shorter group, 52 ÷ 71 ≈ 73.2% do. The risk gap is about 25.5 percentage points.",
     "ask": "Of all stores above the limit, what fraction waited four or five days?",
     "answer": "There are 78 + 52 = 130 flagged stores, so 78 ÷ 130 = 60%. This conditions on being flagged. The much larger 98.7% conditions on having a long wait.",
@@ -275,6 +623,337 @@
     "work": "The observed adopter rate is about 10.39%. Subtract it from the assumed rate. The full data give a benefit of 4.585714… points, which rounds to 4.59. Subtracting the rounded labels gives 4.58.",
     "ask": "Why is the estimated benefit larger than the observed fall among adopters?",
     "answer": "Adopters improved while the comparison group worsened. The calculation credits the programme with avoiding the rise as well as delivering the fall, conditional on parallel trends. Multiply the unrounded reduction by 8.40 CU per point and subtract 20 CU to get 18.52 CU per adopter-week."
+  },
+  "join-profile": {
+    "line": 6,
+    "name": "One delivery time, two weekly reports",
+    "question": "If two reports use one store profile, how many rows should come back?",
+    "look": "Start at the top. In weeks 1 and 2, S001 recorded 18 and 9 stockout product-days. Follow each arrow down. The four-day delivery time comes from a separate table with one row per store.",
+    "work": "Line 6 joins on store_id. Both reports keep their counts and gain a delivery time. The merge uses all 1,200 rows in clean, even though the earlier reshaping example used only four.",
+    "ask": "Suppose S001 has no profile. Would getting 1,200 rows back prove that the join worked?",
+    "answer": "No. A left join keeps all eight S001 reports even when there is no match. Their delivery time is missing and their _merge value is left_only. A second S001 profile would instead break the many_to_one check and stop the merge.",
+    "teach": "Ask the class to predict the row count if S001 is missing from the profiles. Switch from code to the diagram. Ask which test on line 7 would catch the problem.",
+    "snippet": "print(len(clean), len(stores), len(joined))\nprint(joined.loc[joined.store_id == 'S001', 'lead_days'].tolist())\nprint(joined['_merge'].eq('both').sum())",
+    "result": "1200 150 1200\n[4, 4, 4, 4, 4, 4, 4, 4]\n1200",
+    "read": "Read the first print as reports in, profiles available and rows out. The second uses `.loc[rows, column]` to select S001 and list its delivery times. The last counts each `both` as one match. Every report needs a match.",
+    "link": "Join weekly reports"
+  },
+  "group-mean": {
+    "line": 5,
+    "name": "Follow one group through line 5",
+    "question": "Which operation turns eight weekly rates into one store rate?",
+    "look": "Find S051 in the voluntary rollout. Its status stays 0 for all eight reports because the store did not adopt. Each store keeps one status, so the two keys identify 50 groups. There are 26 adopters and 24 controls.",
+    "work": "Grouping gathers rows. The mean reduces each group to one number. For S051 the weeks each cover 140 product-days, so averaging the unrounded rates gives the same 12.68% as 142 ÷ 1,120 × 100. Resetting the index moves store_id and offer into ordinary columns.",
+    "ask": "The first data row in the new table contains two zeros. What does each one tell us?",
+    "answer": "Only the zero under offer means nonadoption. The other zero is the first row label Python supplies. If you sort and renumber the rows, S051 can receive a different label without changing its status or its mean rate.",
+    "teach": "Ask which command reduces the row count. Follow the labels before and after reset_index. Ask what would happen if someone grouped by offer alone.",
+    "snippet": "print(l9_post.groupby(['store_id','offer']).ngroups)\nprint(l9_post.groupby(['store_id','offer']).stockout_rate.mean().reset_index().shape)\nprint(l9_v.shape)",
+    "result": "50\n(50, 3)\n(50, 6)",
+    "read": "The first print counts groups. The second reruns line 5 before the join. Its three columns are the two keys and the mean. By the last print, line 7 has added delivery time, location and the starting rate. The row count stays at 50.",
+    "link": "Group by store"
+  },
+  "match-index": {
+    "line": 6,
+    "name": "Move from a position to a store",
+    "question": "Try another adopter, S056. Its best match is in position 8. Is that row 8 in the full table?",
+    "look": "This rule gives all 26 adopters their nearest control on three starting characteristics. The code lists candidates for S053. Now follow S056 to see why line 6 matters. The middle column is position 8 among 24 controls. Filtering kept the original row labels, so that position points to row 13, store S064.",
+    "work": "S056 and S064 both wait three days and are outside the city. Only their starting rates differ. Divide that gap by the standard deviation, then square it. This gives ((9.8214 − 10.6250) ÷ 2.4578)² ≈ 0.107. Now compare outcomes. The control has 85 stockout product-days and the adopter has 78, each out of 1,120. The gap is 7 ÷ 1,120 × 100 = 0.625 points.",
+    "ask": "What mistake would using the position directly in the full outcome array make?",
+    "answer": "It would use S059 at 11.52% instead of S064 at 7.59%. The apparent reduction would jump to about 4.55 points. The lookup would work but return the wrong store for this rule. You will see S059 again in step 6. There a different rule, based on adoption scores, really does pair S056 with S059.",
+    "teach": "Ask how a valid row number can yield the wrong store. Find the minimum, move down its column to the original label and then explain the rate difference. Here we use the unrestricted distance rule.",
+    "snippet": "print(l9_tr.iloc[2].store_id, int(l9_nearest[2]))\nprint(int(l9_ct.index[8]), l9_ct.iloc[8].store_id)\nprint('Row 8 would give', l9_v.loc[8, 'store_id'])\nprint('S064 minus S056', round(float(l9_y[13] - l9_y[5]), 3))",
+    "result": "S056 8\n13 S064\nRow 8 would give S059\nS064 minus S056 0.625",
+    "read": "The third adopter is at position 2. Its closest control is at position 8. `.iloc[8]` asks for the ninth row in the filtered order. `.loc[8]` asks for label 8. Line 6 translates the position to label 13, which also indexes the outcome array built in the original row order. The last print measures the gap in percentage points.",
+    "link": "Find a match"
+  },
+  "control-weights": {
+    "line": 8,
+    "name": "Why four matches count four times",
+    "question": "Should S052 contribute one rate or four when we average the pairs?",
+    "look": "Start again with all 26 adopters. This time, limit the gap between adoption scores on the log odds scale. Nineteen adopters find a match among ten controls. Each square counts one appearance of a control. S052 is used for S072, S091, S094 and S100.",
+    "work": "S052 supplies 4/19 of the control average. Subtract the 19 adopters’ mean of 8.4023% from the paired control mean of 11.9455%. The estimated reduction of 3.54 points describes these 19 adopters. The redesign in the full lesson first requires the same city status, then applies the score rule. That gives 18 pairs and changes some partners.",
+    "ask": "What changes if you remove repeated control IDs before taking the control mean?",
+    "answer": "Each of ten controls gets weight 1/10. Their mean becomes 11.3571% and the gap falls to about 2.95 points. That comparison discards the original pair weights. Reusing S052 does not create independent observations.",
+    "teach": "Ask students to count the controls, then their appearances. Switch to counting each control once. Ask which mean changed and whether discarding repetitions can fix dependence between pairs.",
+    "snippet": "print(len(l9_used), len(set(l9_used)), l9_used.count(1))\nprint(round(float(l9_y[l9_used].mean()), 4))\nprint(round(float(l9_y[sorted(set(l9_used))].mean()), 4))\nprint(round(float(l9_y[l9_kept].mean()), 4))\nprint(l9_v.loc[dict(l9_ps_pairs)[5], 'store_id'])",
+    "result": "19 10 4\n11.9455\n11.3571\n8.4023\nS059",
+    "read": "Row label 1 belongs to S052. `.count(1)` counts its appearances. Line 2 repeats each control as often as it was used. In line 3, `set` removes repeats and `sorted` puts the labels in order. Line 4 averages the same 19 adopters. Now check S056. In the last line, `dict(l9_ps_pairs)` maps each retained adopter to its control. `[5]` asks for the partner of row 5, S056. `.loc` reads the partner’s store ID. The score rule picks S059. Step 3 used a different distance and picked S064.",
+    "link": "Count repeat matches"
+  },
+  "area-share": {
+    "line": 5,
+    "name": "One share, two bar widths",
+    "question": "How many stores have a stockout rate of at least 8% but less than 12%?",
+    "look": "Read left to right along the stockout rates. The first bar covers 8% up to 10%. The next covers 10% up to 12%. A bar includes its left edge and leaves its right edge to the next bar. Only this slice of the histogram is shown.",
+    "work": "Seventeen stores plus 42 gives 59. Heights here are densities, the share per percentage point. A single four-point bar has height 59 ÷ (150 × 4), about 0.0983. Its area is height times width, about 0.393, or 39.3% of the stores. Joining the two bars changes the height but keeps that area.",
+    "ask": "If the taller narrow bar has height 0.14, what share of stores lies in its two-point band?",
+    "answer": "0.14 × 2 = 0.28. That gives 28% of the stores, or 42 out of 150. Reading 0.14 as a share would miss half of them.",
+    "teach": "Ask for the number of stores in the taller bar before changing widths. Then cover the counts, leave the densities visible and ask students to recover the original total.",
+    "link": "Check histogram area",
+    "snippet": "print(((rates >= 8) & (rates < 10)).sum())\nprint(((rates >= 10) & (rates < 12)).sum())\nprint(round(float(density[1] * width), 4))",
+    "result": "17\n42\n0.3933",
+    "read": "Each comparison gives one yes or no per store. `&` keeps a yes only if both comparisons are true. `.sum()` counts the yes answers. The loop finishes at width 4, so `density[1]` is the second bar, from 8% to just below 12%. Multiplying by `width` returns a share."
+  },
+  "above-target": {
+    "line": 3,
+    "name": "One store on the boundary",
+    "question": "If 14 of 140 product-days were out of stock, did the store exceed 10%?",
+    "look": "The columns show three of the 30 audited stores. One product on one day counts as one product-day. The middle store was out of stock on exactly 10% of its product-days. Read the rule before you count it.",
+    "work": "With the strict rule, 19 of 30 stores exceed 10%. The dot marks 63.3% of stores. The line is a 95% Wilson interval for the population share. It includes 50%, so the audit leaves open whether a majority of all stores exceed the limit. The 10% limit applies within each store.",
+    "ask": "What if the manager counts stores at 10% as well as those above it?",
+    "answer": "One more store counts. The sample share rises to 20/30, or 66.7%. Recalculating the interval for this new rule gives about 48.8% to 80.8%. It still includes 50%.",
+    "teach": "Use 13, 14 and 15 product-days to take a vote before switching the rule. Ask what is being counted in the denominator of 14/140 and again in 19/30.",
+    "link": "Check the 10% boundary",
+    "snippet": "print((audit > 10).sum(), (audit == 10).sum())\nprint((audit >= 10).sum())\nprint(round(float((audit > 10).mean()), 4))",
+    "result": "19 1\n20\n0.6333",
+    "read": "`>` excludes equality. `==` checks equality and `>=` includes it. The comparison makes a list of truth values. `.sum()` counts the true values and `.mean()` divides that count by 30. The audit contains an exact 10.0, so a direct equality check works here."
+  },
+  "hinge-switch": {
+    "line": 2,
+    "name": "Build one row for a prediction",
+    "question": "When demand passes 110, which column makes the fitted line bend?",
+    "look": "The top number in each column is one entry of a new row. The first is always 1. Every ten demand points above 100 adds one to z. The third entry keeps only the amount of z above 1, which is the amount of demand above 110 measured in tens.",
+    "work": "At 115, z = 1.5. The hinge is the larger of 0.5 and zero. Multiply 1, 1.5 and 0.5 by their fitted coefficients. Add the three results. The hinge subtracts about 0.482 percentage points from the straight-line prediction. The fitted rate still rises above 110, just more slowly. Only the displayed values are rounded.",
+    "ask": "At demand 120, should the last entry be 1 or 2? What rate does the row predict?",
+    "answer": "z is 2. The hinge is 2 − 1 = 1, so the row is [1, 2, 1]. It predicts about 13.624%. The original slope still contributes on both sides of the bend. The knot at 110 was chosen for this example.",
+    "teach": "Read one column at a time at 115. Ask for the row at 110 before switching. Move to 105 and have a student explain why the last contribution stays at zero.",
+    "link": "Build a fitted row",
+    "snippet": "print(np.maximum(np.array([0.5, 1., 1.5]) - 1, 0))\nprint(round(float([1, 1.5, 0.5] @ spline_coef), 3))\nprint(round(float([1, 2, 1] @ spline_coef), 3))",
+    "result": "[0.  0.  0.5]\n13.544\n13.624",
+    "read": "`np.maximum` compares each entry with zero separately. It leaves three values in order, one for each demand index of 105, 110 and 115. For a single row, `@` pairs each entry with the corresponding fitted coefficient and adds the three products. Python uses the unrounded coefficients."
+  },
+  "moving-zero": {
+    "line": 2,
+    "name": "The same wait on two scales",
+    "question": "When the new delivery variable is zero, how long is the actual wait?",
+    "look": "The delivery times in the data run from two to five days. Read the same column on both scales. Subtracting three labels a three-day wait as zero. The original zero-day wait sits outside the data.",
+    "work": "Compare an urban store with a nonurban store at the same demand, promotion share and wait. Begin with the gap at the old zero, 0.99695 points. Add 0.22834 points per day for three days. That gives about 1.682 points, the new starting gap. The code keeps the full precision of both coefficients.",
+    "ask": "At a four-day wait, how many daily differences do you add to the new starting gap? Does centring change the estimated gap?",
+    "answer": "Four days is one day above the new zero. Add one daily difference to 1.68196, or four to 0.99695. Both give about 1.910 percentage points. Each store’s fitted rate stays the same.",
+    "teach": "Ask the class to read the lower scale as days relative to three. Compare five days, then two. Ask why a negative number on the lower scale can still mean waiting for a delivery.",
+    "link": "Move the reference day",
+    "snippet": "print(round(float(b[2] + 3*b[5]), 5))\nprint(round(float(bc[2]), 5))\nprint(round(float(bc[2] + bc[5]), 5))\nprint(np.allclose(C @ bc, fitted))",
+    "result": "1.68196\n1.68196\n1.91029\nTrue",
+    "read": "Python counts from zero. Entry `[2]` is the urban coefficient and `[5]` is the change in the urban gap per day. `bc` belongs to the centred model. The third line moves one day forward. `np.allclose` checks that all 150 fitted rates agree up to numerical rounding."
+  },
+  "soft-threshold": {
+    "line": 6,
+    "name": "Why the slope stops at zero",
+    "question": "If the signal is +2 and the penalty reaches 3, will the slope turn negative?",
+    "look": "This example has one predictor. Its four values are −1, −1, 1 and 1. Multiply each by its centred outcome, twice that value. Every product is 2. Their mean is the signal at the start of the blue arrow.",
+    "work": "Line 6 starts with the size of the signal. Subtract the penalty, labelled α, then keep the larger of the result and zero. With a penalty of 3, the subtraction gives −1. The second line stops at zero. Restore the original sign only after this step.",
+    "ask": "Suppose the signal were −2. What slope would a penalty of 0.5 give? What about a penalty of 3?",
+    "answer": "Start with size 2. With 0.5 removed, the size is 1.5. Restore the negative sign to get −1.5. With a penalty of 3 the size is zero, so the slope stays at zero. This shortcut applies to the standardised one-predictor example.",
+    "teach": "Invite a prediction for α = 3. Point to −1 on the first scale and ask whether a size can be negative. Use the same steps on a signal of −2.",
+    "link": "See the zero cutoff",
+    "snippet": "print(float(covariance))\nprint([float(b) for b in soft_coefficients])\nprint(-1 * max(abs(-2) - 0.5, 0))",
+    "result": "2.0\n[2.0, 1.5, 1.0, 0.0, 0.0]\n-1.5",
+    "read": "The list prints one slope for each penalty in the loop, in order 0, 0.5, 1, 2, 3. `abs` takes the magnitude and `max` sets a lower limit of zero. In the last line, multiplying by −1 does the job of `np.sign` for a negative signal."
+  },
+  "counting-weeks": {
+    "line": 7,
+    "name": "What counts as an independent observation?",
+    "question": "Can counting eight weeks separately make the pilot look more convincing?",
+    "look": "Each dot marks a drop of 3.486 percentage points, usual minus offered. Every store supplies eight reports, so averaging the reports or the store means gives the same gap. The dashed vertical marks show how much the rate must drop to cover the cost of the offer.",
+    "work": "Use the solid interval. The lottery assigned 25 stores per group. Line 7 divides each group’s variance of store averages by 25. Treating the 200 weekly rows per group as independent gives a misleadingly narrow interval here. More reports help measure each store but do not repeat the lottery.",
+    "ask": "Each point saves 8.40 currency units. An offer costs 20 per store-week. Would you tell the director that the interval rules out a small loss?",
+    "answer": "No. The break-even drop is 20 ÷ 8.40, about 2.381 points. The store-based interval starts at 2.355, or about −0.22 currency units net per store-week. The wrong calculation starts at 2.854 points, giving false reassurance.",
+    "teach": "Ask what was assigned and which observations might move together. Compare the dots, then the left ends against the cost mark. Both results use the same reports.",
+    "link": "Compare the intervals",
+    "snippet": "print(len(panel), len(stores))\nprint(len(control), len(offered))\nprint(round(float(se), 3))\nprint(round(float(8.4 * pilot_interval[0] - 20), 2))",
+    "result": "400 50\n25 25\n0.562\n-0.22",
+    "read": "The first line counts weekly rows and store averages. `control` and `offered` hold one mean per store. `se` measures uncertainty in the difference. `[0]` selects its lower interval endpoint. Use the full endpoint to calculate the saving before rounding."
+  },
+  "reversed-slope": {
+    "line": 3,
+    "name": "Two contributions to one slope",
+    "question": "How can T raise Y at fixed X, yet go with a lower Y in the data?",
+    "look": "In this teaching example X is a shared cause of T and Y. Start the blue arrow at zero. Changing T by one unit while holding X fixed adds 1 to Y. For the orange arrow, compare observations that differ in T by one. The linear prediction of X is 0.4 higher for the observation with higher T.",
+    "work": "In Y = T − 5X + e, the X difference contributes −5 × 0.4 = −2. Start the second arrow at +1 and move two units left to −1. The simple regression mixes the two contributions. The arrows add terms in a calculation. They do not imply that changing T changes X.",
+    "ask": "If the coefficient of X in the outcome equation were −3, would the simple slope still be negative?",
+    "answer": "Yes. With the same relation between X and T, the contribution is −3 × 0.4 = −1.2. Adding it to +1 gives −0.2. The effect of changing T in this model remains +1.",
+    "teach": "Trace the arrows with a finger. Have students predict the X slope that makes the association exactly zero. Ask why changing the strength of the shared cause changes the comparison but leaves the effect of T alone.",
+    "link": "Follow a sign reversal",
+    "snippet": "print(l8_var_t, l8_sorting)\nprint(l8_short)\nprint(1 - 2.5*l8_sorting)\nprint(round(1 - 2*l8_sorting, 1))",
+    "result": "1.25 0.4\n-1.0\n0.0\n0.2",
+    "read": "`l8_sorting` is the slope from predicting X using T. Divide their covariance of 0.5 by the variance of T, 1.25. `l8_short` is the slope when X is left out of the regression of Y on T. The last two lines replace −5 with −2.5 and −2, keeping the same 0.4."
+  },
+  "cluster-score": {
+    "line": 5,
+    "name": "Keep one store’s two errors together",
+    "question": "Why does the code add the two rows for a store before it multiplies them?",
+    "look": "For each period, subtract the fitted stockout rate from the observed rate. Each difference is a residual in percentage points. The first model column is all ones, so its score adds both residuals with equal weight. The diagram rounds each value for display. Python rounds only at the end.",
+    "work": "Line 5 combines two rows into four numbers for the store, one per model column. Line 6 multiplies each number by each of the four, including itself. Here we follow only the top-left entry. Squaring a sum keeps both squares and twice the product of the two residuals. Adding the squares alone loses that product.",
+    "ask": "S114 has residuals of about −1.411 and +1.132 points. Which calculation gives the smaller value? Must clustering always increase uncertainty?",
+    "answer": "For S114 the errors partly cancel. Using the rounded numbers gives (−1.411 + 1.132)² ≈ 0.078 and 1.411² + 1.132² ≈ 3.272. Python keeps all digits and gives 0.0776 and 3.2719. For S101 the errors reinforce each other. Clustering can move uncertainty either way. The calculation here gives one matrix entry. The final standard error uses all 50 stores, the model columns and a sample size correction.",
+    "teach": "Ask for the sign of the product before revealing S114. Keep the comparison to one entry. The standard error for the rollout coefficient comes from a different entry in the final matrix.",
+    "link": "Combine two residuals",
+    "snippet": "print(l10_periods.store_id.iloc[:2].tolist())\nprint(l10_resid[:2].round(5).tolist())\nprint(round(float(l10_resid[:2].sum()**2), 4))\nprint(round(float((l10_resid[:2]**2).sum()), 4))",
+    "result": "['S101', 'S101']\n[-0.69643, -0.20714]\n0.8164\n0.5279",
+    "read": "`[:2]` takes the first two rows, both for S101. `.tolist()` displays the entries as a list. `**2` squares a number. In line three it acts after `.sum()`. In line four the parentheses square each residual first. The calculations use the original values before rounding."
+  },
+  "average-cost": {
+    "name": "Spread one possible loss across all the cases",
+    "question": "If a stockout costs 6 CU, how can the expected loss be 0.90 CU?",
+    "setup": "One product is either available or missing on a given day. A stockout costs 6 currency units (CU). A stocked day costs 0 CU here. Compare two possible stockout risks.",
+    "look": "Treat each square as one equally likely possibility for a single product-day. Three of the twenty squares carry a loss. You will see either 0 CU or 6 CU on the bill.",
+    "work": "At 15% risk the weighted average is 0.15 × 6 + 0.85 × 0 = 0.90 CU. This is the expected loss per product-day. At 5% risk, only one square carries a 6, so the expected loss falls to 6 ÷ 20 = 0.30 CU. These are model probabilities. A run of twenty actual days could contain more or fewer stockouts.",
+    "ask": "A supplier offers to cut the risk from 15% to 5% for 0.40 CU per product-day. If this claim holds and only expected cost matters, should we pay?",
+    "answer": "Yes. The new expected cost is 0.30 + 0.40 = 0.70 CU per product-day. That saves 0.90 − 0.70 = 0.20 CU on average. A single day with a stockout would still cost 6.40 CU.",
+    "teach": "Ask what the smallest possible bill is and who could receive a bill for 0.90 CU. Count the zeroes before dividing. Move to 5% risk and ask for the highest fee the retailer could pay without increasing expected cost.",
+    "snippet": "for missing in (3, 1):\n    risk = missing / 20\n    cost = risk * 6\n    print(round(cost, 2))",
+    "lines": [
+      [
+        1,
+        "Read the two risk scenarios",
+        "Take the cases in the picture in turn. `missing` first holds 3, then 1. Repeat the three indented lines for each value."
+      ],
+      [
+        2,
+        "Turn the count into a probability",
+        "Divide by all 20 possibilities. For 3 marked squares, `risk` is 0.15. Dividing by the 3 marked squares would give 1 and ignore every zero."
+      ],
+      [
+        3,
+        "Weight the bill",
+        "Multiply the chance of a stockout by its cost. The other outcome contributes zero, so it adds nothing here."
+      ],
+      [
+        4,
+        "Show one amount per case",
+        "`round` keeps up to two decimal places for display. Python prints 0.9 for 0.90 CU. The second line of output belongs to the lower risk."
+      ]
+    ],
+    "result": "0.9\n0.3",
+    "try": "Change the loss from 6 to 8. The fee still costs 0.40 CU. What is the new saving?",
+    "check": "The expected losses are now 1.20 and 0.40 CU. After the fee, the saving is 1.20 − 0.40 − 0.40 = 0.40 CU per product-day."
+  },
+  "target-spread": {
+    "name": "Separate a steady answer from a well-centred one",
+    "question": "Would you trust the method that gives the most consistent readings?",
+    "setup": "Suppose we know the true stockout rate is 10% in a simulation. Imagine repeating an audit of the same size many times. Each rule has two possible estimates, each with a 50% chance.",
+    "look": "The two marks in a row are possible estimates from repeated audits. The vertical line is the true rate. Rule A can report 6% or 14%. Rule B can report 9% or 11%. Both average 10%.",
+    "work": "B is more precise than A because its results vary less. C can report 12% or 14%. Its results are just as close to one another as B’s, yet their average is 13%. Its bias is +3 percentage points. If a separate calibration test establishes a fixed three-point error, subtracting 3 from both readings gives 9% and 11%. We rarely know the bias from a single audit.",
+    "ask": "With the original readings, which has the smaller average squared error, A or C? The errors are measured from 10%.",
+    "answer": "A is off by 4 points either way, so its average squared error is 16. C is off by 2 or 4, so its average is (4 + 16) ÷ 2 = 10 squared points. Even with bias, C beats A on that measure. B scores 1 and does best. This comparison uses one sample size. It cannot tell us what happens as the sample grows.",
+    "teach": "Ask for the most precise pair of rules. Then ask which rules hit 10% on average. Identify B as the only rule in both sets. Switch to the calibrated readings. Ask what evidence would justify that adjustment in a real audit.",
+    "snippet": "for pair in [(6, 14), (9, 11), (12, 14)]:\n    mean = sum(pair) / 2\n    first, second = pair\n    mse = ((first - 10)**2 + (second - 10)**2) / 2\n    print(mean - 10, mse)",
+    "lines": [
+      [
+        1,
+        "Read one rule",
+        "Read one row at a time, in order A, B, C. The first time round, `pair` holds the two numbers 6 and 14."
+      ],
+      [
+        2,
+        "Find its average",
+        "`sum` adds the two possible readings. Divide by 2 because both have probability one half. For A this gives 10."
+      ],
+      [
+        3,
+        "Name both readings",
+        "Give the two readings separate names. This is called unpacking. In the first row, `first` is 6 and `second` is 14."
+      ],
+      [
+        4,
+        "Square each miss",
+        "Subtract the true rate from each reading. `**2` squares the difference. Average both squares to get the mean squared error, or `mse`. For A, both contribute 16."
+      ],
+      [
+        5,
+        "Compare bias and error",
+        "The first column is bias in percentage points. The second is average squared error in squared points. A zero in the first column can sit beside a large second number."
+      ]
+    ],
+    "result": "0.0 16.0\n0.0 1.0\n3.0 10.0",
+    "try": "Change C to `(9, 11)` after the calibration. Which part of its error has disappeared?",
+    "check": "The last line becomes `0.0 1.0`. Removing the fixed three-point bias removes 3² = 9 from the average squared error. Individual estimates still vary by a point."
+  },
+  "log-middle": {
+    "name": "Find the middle on two scales",
+    "question": "If the fitted log rate converts back to 8%, should we budget for an average rate of 8%?",
+    "setup": "Two equally likely stockout rates apply to otherwise identical stores. Both stores have the same number of product-days. We fit a constant to the natural logs of the rates, using percentages such as 4 and 16.",
+    "look": "Along the top, each step adds the same number of points. Along the bottom, each step multiplies by the same factor. Starting at 4%, adding 6 points twice or doubling twice gets us to 16%. The two middle values differ.",
+    "work": "The ordinary mean is (4 + 16) ÷ 2 = 10%. A log fit averages the two logs. Undoing the log with the exponential gives √(4 × 16) = 8%, the geometric mean. For 6.4% and 10%, that value stays at 8% while the ordinary mean falls to 8.2%. The spread affects the correction we need.",
+    "ask": "For the 4% and 16% example, what do the two predictions imply for 1,000 product-days with equal exposure at each rate?",
+    "answer": "At 8% we would plan for 80 missing product-days. At the ordinary mean we expect 500 × 0.04 + 500 × 0.16 = 100. Here the rates are 0.5 and 2 times the log-based prediction. Their average multiplier is 1.25, so 8% × 1.25 = 10%. With real data, estimate the relevant multiplier from comparable residuals. It may differ across store types.",
+    "teach": "Cover the middle column and ask students to find it twice. First allow only addition, then only multiplication. Switch to the closer rates. Ask why a budget can change even though the log prediction stays the same.",
+    "snippet": "from math import log, exp\nfor low, high in [(4, 16), (6.4, 10)]:\n    centre = (log(low) + log(high)) / 2\n    back = exp(centre)\n    ordinary = (low + high) / 2\n    print(round(back, 2), ordinary)",
+    "lines": [
+      [
+        1,
+        "Switch between scales",
+        "Bring in the natural logarithm and its inverse. In Python, `exp(log(4))` gives 4, up to rounding. The logarithm needs a positive rate."
+      ],
+      [
+        2,
+        "Take the next pair",
+        "Unpack each pair into `low` and `high`. The inputs already use percentage units. A value of 4 represents 4%."
+      ],
+      [
+        3,
+        "Average on the log scale",
+        "Take the log of each number before averaging. A constant fitted by least squares to those two log outcomes is their average on that scale."
+      ],
+      [
+        4,
+        "Return to percentages",
+        "`exp` takes the fitted value back to the percentage scale. For the first pair the result is 8, up to a tiny numerical rounding error."
+      ],
+      [
+        5,
+        "Average on the original scale",
+        "Average the original rates directly. These equally weighted percentages answer the budgeting question because exposure is equal."
+      ],
+      [
+        6,
+        "Compare both answers",
+        "Print the transformed prediction beside the ordinary average. The first column stays at 8. The second changes."
+      ]
+    ],
+    "result": "8.0 10.0\n8.0 8.2",
+    "try": "Replace the second pair with `(8, 8)`. Can the two methods agree?",
+    "check": "Both columns now say `8.0`. With no spread between the two rates, there is no gap to correct."
+  },
+  "paired-slopes": {
+    "name": "Keep estimates from the same fit together",
+    "question": "How can two uncertain estimates add up to a very stable city slope?",
+    "setup": "Consider four equally likely samples in an illustration. Each fit gives a base delivery slope and an extra city slope, in percentage points per extra day. Add them within a row to get the city slope.",
+    "look": "Each row is one fit. The base estimate can be 1 or 2. The extra can be 0 or 1. With offsetting movements, 1 comes with 1 and 2 comes with 0. Every total is 2.",
+    "work": "Keep the same four base estimates and the same four extras. Pair them in all combinations and the city slopes become 2, 1, 3, 2. Pair low with low and high with high and the slopes become 1, 1, 3, 3. All three scenarios have a mean city slope of 2. Only the pairing changes.",
+    "ask": "The base and extra each have variance 0.25. If you just add these variances, which of the three cases do you describe?",
+    "answer": "Only the case with zero covariance, where all combinations occur equally often. The variance of a sum is the two variances plus twice their covariance. Here the covariances are −0.25, 0 and +0.25. They give total variances of 0, 0.50 and 1. The corresponding standard errors of the city slope are 0, about 0.71 and 1 point per day. The first case is deliberately extreme.",
+    "teach": "Read one row aloud. Keep the four base estimates fixed. Rearrange just the extras before asking the class for all four totals. Ask why sorting two columns separately would destroy the information we need for a standard error.",
+    "snippet": "from statistics import pvariance\nbase = [1, 1, 2, 2]\nextra = [1, 1, 0, 0]\ncity = [b + e for b, e in zip(base, extra)]\nprint(city, pvariance(city))",
+    "lines": [
+      [
+        1,
+        "Use the whole distribution",
+        "`pvariance` treats the list as the whole distribution. Here the four samples exhaust the equally likely possibilities. A sample variance from observed data would use a different divisor."
+      ],
+      [
+        2,
+        "List the base slopes",
+        "Store the four base slopes in their original order. Each position belongs to a different fit."
+      ],
+      [
+        3,
+        "Keep the fits aligned",
+        "Store the extra city slope in the same order. The first extra of 1 belongs to the first base of 1."
+      ],
+      [
+        4,
+        "Add within each fit",
+        "`zip` pairs items by position. For each pair it puts the base in `b` and the extra in `e`. Add them and collect the four results in a new list. The first two sums are 1 + 1 and the last two are 2 + 0."
+      ],
+      [
+        5,
+        "Measure the spread",
+        "Print the city slopes and their variance. All four totals are identical in the offsetting example, so the variance is zero."
+      ]
+    ],
+    "result": "[2, 2, 2, 2] 0",
+    "try": "Use `[1, 0, 1, 0]` for the extra slopes, then `[0, 0, 1, 1]`. What happens to the variance?",
+    "check": "Python prints `[2, 1, 3, 2] 0.5` and then `[1, 1, 3, 3] 1`. Each rearrangement describes a different hypothetical relationship. Never shuffle the coefficients from real fits."
   }
 }
-

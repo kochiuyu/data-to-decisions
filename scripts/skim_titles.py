@@ -19,7 +19,8 @@ def revise_lesson(number, content):
     # Keep authored reading headings aligned with the corresponding slide takeaway.
     for item in OVERRIDES:
         if item['lesson'] != number or item['appendix']: continue
-        old,new=escape(item['old'],quote=True),escape(item['title'],quote=True)
+        # A few original reading headings preceded the slide rewrite.
+        old,new=escape(item.get('reading',item['old']),quote=True),escape(item['title'],quote=True)
         for section in content['sections']:
             section['body']=section['body'].replace('data-presentation-title="'+old+'"','data-presentation-title="'+new+'"').replace('<h3>'+old+'</h3>','<h3>'+new+'</h3>')
     return content

@@ -138,6 +138,8 @@ def files(n):
     <a href="resources.html#notebooks">How to open a notebook</a>
     <details><summary>Solutions and lab files</summary>
     <a href="assets/lesson{n}-practice-solutions.ipynb" download>Practice solutions (.ipynb)</a>
+    <a href="assets/diagram-practice.pdf" download>Diagram practice · page {n} and answer on page {n+10} (PDF)</a>
+    <a href="assets/diagram-practice.ipynb" download>Diagram practice · run example {n} without setup (.ipynb)</a>
     <a href="assets/lesson{n}-lab.ipynb" download>Worked reference notebook (.ipynb)</a>
     <a href="lesson-{n}-appendix.html#extension">Open the appendix exercise</a>
     <a href="assets/lesson{n}-lab.py" download>Standalone Python lab (.py)</a>

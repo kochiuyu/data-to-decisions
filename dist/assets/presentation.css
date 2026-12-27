@@ -61,3 +61,31 @@
   .slide-phase{margin-bottom:7px}
 }
 
+/* The main reading has scrollable, verbatim Python. On a projection and
+   in a handout the rightmost arguments must stay on the page. */
+.slide-body pre code,#printed-slides pre code{
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:4;
+  font-family:Consolas,'Liberation Mono',ui-monospace,monospace;
+}
+/* The marked number always refers to the original notebook cell.
+   Keep numbers in the margin, separate from the selectable code. */
+.slide-body>pre.linked-listing,#printed-slides pre.linked-listing{padding-left:3.45em}
+.linked-listing .project-line{position:relative}
+.linked-listing .project-line:before{
+  content:attr(data-n);position:absolute;left:-3.15em;width:2.14em;text-align:right;
+  color:#4d6358;user-select:none;box-sizing:border-box;
+}
+.linked-listing .linked-line{background:#fbdfbf;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.linked-listing .linked-line:before{font-weight:700;color:#873508;border-left:.22em solid currentColor}
+@media screen and (max-width:540px){.slide-body>pre.linked-listing{padding-left:2.85em;padding-right:.5em}.linked-listing .project-line:before{left:-2.55em;width:1.9em}}
+@media print {
+  html.presenting{overflow:visible}
+  #printed-slides pre{overflow:visible;padding:4mm;line-height:1.39;font-size:13pt;margin:0}
+  #printed-slides pre code{font-size:inherit;line-height:inherit}
+  #printed-slides figure{padding:3mm 4mm;margin:0 auto;border:0;max-width:none}
+  #printed-slides figure svg{max-height:94mm;height:94mm;margin:0 auto}
+  #printed-slides figure figcaption{max-width:64rem;font-size:12pt;line-height:1.4;margin:3mm auto 0;padding-top:2mm}
+  #printed-slides .py-picture .case-result{max-width:none}
+  #printed-slides .lesson-art{print-color-adjust:exact}
+}
+

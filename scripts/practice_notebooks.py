@@ -353,8 +353,7 @@ def worked_cells(source,tail,n,technical,namespace,walk=None):
         if walk is not None:
             explanation=walk.record(i,part,namespace,title,prompt)
             cells.append(md(f'walkthrough-{n}-{i}',explanation))
-            if i==walk.figure.step:
-                walk.figure.attach(cells[-1])
+            walk.attach_figures(i,cells[-1])
     return cells
 
 STARTERS={

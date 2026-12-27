@@ -12,6 +12,7 @@ import json
 import re
 
 from slide_titles import Tree
+from learning_art import READINGS
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'dist'
@@ -49,6 +50,7 @@ def prepare(text, n):
         text=text.replace(f'href="python-bridge.html#{label}"',f'href="#0/{label}"')
     for step in (1,3):
         text=text.replace(f'href="lesson-9-appendix.html#python-split-{step}"',f'href="#9/python-split-{step}"')
+    text=re.sub(r'href="lesson-(10|[1-9])-appendix\.html#(python-\d+)"',r'href="#\1/\2"',text)
     text=text.replace('href="python-bridge.html"','href="#0/begin"')
     text=re.sub(r'href="assets/([\w.-]+)" download',r'data-file="\1" download="\1"',text)
     assert not re.search(r'href="(?!#\d+/)',text), re.findall(r'href="(?!#\d+/).*?"',text)
@@ -65,12 +67,34 @@ def topic(n):
                         f'<strong>Lesson {n} of 10</strong>')
     short=re.sub(r'<p>In the full lesson, <a href="#practice">.*?</p>','',short)
     short+='<p class="review-next"><a href="#figures">Follow the figures ↓</a></p></div>'
-    first,second=page.multi('lesson-art')
+    first,second=[page.raw(e) for e in page.root.walk() if e.has('lesson-art') and not e.has('visual-case')]
+    more=[]
+    for x in page.root.walk():
+        if x.has('visual-case'):
+            story=READINGS[x.attrs['data-art']]
+            # The same opening question becomes the heading in the portable reader.
+            prompt=x.find(lambda e:e.has('case-prompt'))
+            assert prompt is not None and prompt.text()==story['question']
+            anchor=escape(x.attrs['id'])
+            context=x.find(lambda e:e.has('case-context'))
+            assert context.text()==story['setup']
+            figure=page.raw(x).replace(page.raw(prompt),'',1).replace(page.raw(context),'',1)
+            figure=figure.replace(f' id="{anchor}" tabindex="-1"','',1)
+            more.append(f'<h3 id="{anchor}">{escape(story["question"])}</h3>'
+                        f'<p>{escape(story["setup"])}</p>{figure}')
+    # An optional numerical example precedes the longer appendix argument.
+    opening=lab.multi('appendix-picture')
+    if opening:
+        assert len(opening)==1
+        item=lab.root.find(lambda e:e.has('appendix-picture'))
+        name=READINGS[item.attrs['data-art']]['name']
+        more.append(f'<details class="extra-figure"><summary>{escape(name)}</summary>{opening[0]}</details>')
     _,basic,math_a,math_b=page.multi('recall')
     diagrams=f"""<section id="figures" class="fold" tabindex="-1">
         <p class="eyebrow">From the example to the method</p>
         <h2>{concept}</h2><p>{lead}</p>{first}{basic}
         <h3>{advanced}</h3><p>{why}</p>{second}
+        {''.join(more)}
         <h4>Review the maths as needed</h4>{math_a}{math_b}
         <p class="review-next"><a href="#python">Trace the calculation in Python ↓</a></p>
         </section>"""
@@ -86,8 +110,10 @@ def topic(n):
     if n==10:
         extra+=Document('synthesis').block('budget-intervals')
     files=f"""<section id="files" tabindex="-1"><h3>Practise independently</h3>
-          <p>Save a notebook to open in Jupyter. The worked example and the practice problem use different questions.
-          Run the folded setup cell in each file before starting.</p>
+          <p>On paper, open page {n} of the <a href="assets/diagram-practice.pdf" download>illustrated worksheets (PDF)</a>.
+          Check your work on page {n+10} or run example {n} in the <a href="assets/diagram-practice.ipynb" download>matching notebook</a>.
+          Each example runs on its own.</p>
+          <p>For the full lab and a fresh problem, use the two files below. Run the folded setup cell in each before starting.</p>
           <div class="file-links"><a href="assets/lesson{n}-lab.ipynb" download>Worked example</a>
           <a href="assets/lesson{n}-practice.ipynb" download>Practice notebook</a></div>
           <details><summary>After your attempt</summary>
@@ -133,14 +159,16 @@ def render():
                 else:
                     unit,part=c.attrs['href'][1:].split('/')
                     assert part in ids[int(unit)],(i,c.attrs)
-    assert len(files)==34 and {'python-warmup.ipynb','python-by-hand.pdf'}<=files.keys()
+    assert len(files)==36 and {'python-warmup.ipynb','python-by-hand.pdf',
+                               'diagram-practice.pdf','diagram-practice.ipynb'}<=files.keys()
     style='\n'.join((SITE/'assets'/f).read_text(encoding='utf-8')
                     for f in ('style.css','retail.css','student.css'))
     style+='\n'+'\n'.join((STATIC/f).read_text(encoding='utf-8') for f in ('experiment.css','companion.css'))
     script=(STATIC/'companion.js').read_text(encoding='utf-8')
     tools=(SITE/'assets'/'presentation.js').read_text(encoding='utf-8')
     anchor="  document.querySelectorAll('main figure.lesson-art,"
-    reader_tools=tools[tools.index(anchor):tools.rindex('})();')]
+    choices=tools.split('// Begin shared figure choices',1)[1].split('// End shared figure choices',1)[0]
+    reader_tools=choices+'\n  prepareChoices(main);\n'+tools[tools.index(anchor):tools.rindex('})();')]
     for marker,part in [('CHARTS','visual.js'),('TRIAL','experiment.js'),('CHOICES','activities.js')]:
         assert '/* '+marker+' */' in script
         script=script.replace('/* '+marker+' */',(STATIC/part).read_text(encoding='utf-8'))
